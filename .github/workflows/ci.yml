@@ -21,8 +21,11 @@ name: CI
 # sharing a name in one run is a 409, not a silent overwrite.
 
 on:
+  # Push any commit to a test/ branch to run the whole matrix on it without a
+  # pull request:
+  #   git push origin HEAD:test/<name>
   push:
-    branches: [main]
+    branches: [main, "test/**"]
   pull_request:
   schedule:
     - cron: "0 3 * * *"
