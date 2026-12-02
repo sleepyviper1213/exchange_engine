@@ -21,3 +21,7 @@ endif()
 if(EXCHANGE_BUILD_BENCHMARKS)
     find_package(benchmark CONFIG REQUIRED)
 endif()
+
+if(EXCHANGE_BUILD_VIEWER)
+    find_package(Qt6 CONFIG REQUIRED COMPONENTS Core Gui Quick QuickControls2)
+endif()

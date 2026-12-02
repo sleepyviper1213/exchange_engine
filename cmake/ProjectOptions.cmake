@@ -7,6 +7,7 @@ include_guard(GLOBAL)
 option(BUILD_SHARED_LIBS "Build the engine's modules as shared libraries" ON)
 option(EXCHANGE_BUILD_TESTS "Build tests" ${PROJECT_IS_TOP_LEVEL})
 option(EXCHANGE_BUILD_BENCHMARKS "Build benchmarks" ${PROJECT_IS_TOP_LEVEL})
+option(EXCHANGE_BUILD_VIEWER "Build the read-only Qt Quick viewer (needs Qt 6.5+ on CMAKE_PREFIX_PATH)" OFF)
 option(EXCHANGE_BUILD_FUZZERS "Build the libFuzzer harnesses (Clang or MSVC)" OFF)
 option(EXCHANGE_WITH_DPDK "Build the Linux DPDK kernel-bypass transport" OFF)
 option(EXCHANGE_WITH_NUMA

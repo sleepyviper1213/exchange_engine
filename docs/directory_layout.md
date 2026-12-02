@@ -40,8 +40,10 @@ exchange-engine/
     ├── strategy/            Order-generating algorithms
     │   └── backtest/        Offline harness: recorded venue, real engine
     ├── session/             The live topology: feeds, gate, router, venue
-    └── app/                 Composition root: CLI, configuration, logging
-        └── commands/        One driver per subcommand; cli.cpp only wires options
+    └── app/                 Executables, one folder per program
+        ├── tool/            exchange_tool: CLI, configuration, logging
+        │   └── commands/    One driver per subcommand; cli/ only wires options
+        └── viewer/          exchange_viewer: read-only Qt Quick depth replay
 ```
 
 Dependencies flow one way and never cycle:
@@ -59,7 +61,8 @@ Simulation ─────► Event + MarketData + Symbol
 Strategy ───────► Event + MarketData + Symbol    (no edge to Risk)
 StrategyBacktest ► Strategy + Simulation + Risk + Execution
 Session ────────► Simulation + Strategy + Risk + Execution + Transport + Venue
-App ────────────► Session + StrategyBacktest + everything below
+App/tool ───────► Session + StrategyBacktest + everything below
+App/viewer ─────► MarketData + Core              (optional; observes, never mutates)
 ```
 
 `market_data` and the trading engine are **siblings, not a chain**: neither links
@@ -714,15 +717,16 @@ writer per symbol, many readers, all relaxed — so an update is `mov/add/mov`
 with no `lock` prefix rather than a `fetch_add`. Everything else the gate owns
 is single-threaded by construction.
 
-### app/ — the composition root
+### app/ — the executables
 
-The only module allowed to name every other one. Everything here is either a
+One folder per program. `app/tool/` is `exchange_tool`, the composition root and
+the only module allowed to name every other one. Everything in it is either a
 driver for one subcommand or option parsing; the live topology those drivers
 assemble is `session/`, below.
 
 ```text
-app/
-├── cli.hpp/.cpp        one registrar per subcommand; options only, no logic
+app/tool/
+├── cli.hpp, cli/       one registrar per subcommand; options only, no logic
 ├── configuration.hpp/.cpp  defaults, then INI, then the command line
 ├── main.cpp            which commands exist, visible at the entry point
 └── commands/           one driver per subcommand

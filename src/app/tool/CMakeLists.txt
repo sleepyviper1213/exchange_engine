@@ -55,3 +55,5 @@ target_include_directories(exchange_tool
 )
 
 set_warnings(exchange_tool)
+
+exchange_install_runtime(exchange_tool tool)
