@@ -1,4 +1,4 @@
-add_library(strategy SHARED
+add_library(strategy
     command_writer.cpp
 )
 add_library(exchange_engine::strategy ALIAS strategy)

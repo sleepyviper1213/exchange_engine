@@ -11,7 +11,7 @@
 # Note what is *not* here: no market data, no risk, no strategy. A partition is
 # handed commands and reports what happened; who screened them and who wrote them
 # is somebody else's layer. That was true before and is now a link line.
-add_library(execution SHARED
+add_library(execution
 	dispatcher.cpp
 	book_manager.cpp
 	book_snapshot.cpp

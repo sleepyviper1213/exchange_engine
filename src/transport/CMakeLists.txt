@@ -1,4 +1,4 @@
-add_library(transport SHARED
+add_library(transport
     detail/trust_store.cpp
     rest/client.cpp
     rest/pipeline.cpp

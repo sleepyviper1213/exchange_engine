@@ -41,7 +41,7 @@ would receive from a sweep of a given size, computed with the matcher's own
 arithmetic under whichever policy is in force. Passive alpha is a queue
 question, so the book answers it rather than leaving strategies to guess.
 
-**Depth and price impact** — `EXCHANGE::estimate_sweep` and
+**Depth and price impact** — `order_book::estimate_sweep` and
 `l2_book::sweep_asks` / `sweep_bids` walk a side the way an aggressive order
 would: how much of the size is really there, how many levels it reaches through,
 where it leaves the touch, and what it pays. A book showing forty levels can
@@ -80,6 +80,32 @@ Sustained steady-state on one machine. Ingestion is an aggregate across sharded
 ingest cores — JSON decode alone exceeds the per-message budget on a single
 core. See [docs/performance.md](docs/performance.md) for the budget derivation,
 the current gaps against it, and how each target is measured.
+
+## By the numbers
+
+Measured on an i7-3770K (Ivy Bridge, 2012, no AVX2), `windows-msvc` Release,
+mean of 5 repetitions, 2026-10-21. Each figure links to the section that
+records its conditions, and lists what it does not cover.
+
+| | | |
+|---|---:|---|
+| Order processing, one thread | **4.6M orders/s** (217 ns) | [46x inside the 10 µs budget](docs/performance.md#order-processing--measured-and-over-30x-inside-budget) |
+| Queue + dispatch, no matching | 17M commands/s (60 ns) | same |
+| Crossing one price-time level | 49M fills/s (20.4 ns/fill) | same |
+| L2 update, feed-shaped mix, 128 levels | p50 49 ns · p99 118 ns | [L2 updates](docs/performance.md#l2-updates--the-cached-flat-book-measured) |
+| Pre-trade risk, batch of 16 | p50 32 ns · p99 84 ns per order | [Pre-trade risk](docs/performance.md#pre-trade-risk--measured): rule check alone is over its 50 ns budget at p99 |
+| Partition drain, batch of 64 | p50 2.0 µs · p99 4.8 µs | [metrics](docs/performance.md#production-systems--metrics-measured); a journal append adds ~190 ns/command |
+
+These are component figures. Nothing here is wire-to-wire, and no tail was
+taken on an isolated core.
+
+The codebase has about 28.5k lines of production C++ in 13 modules, with
+2,012 tests in 235 suites at 81% line and 67% branch coverage
+([docs/coverage.md](docs/coverage.md)). There are 102 benchmarks, and 83 CMake
+presets across six toolchains with ASan, TSan, UBSan, MSan and HWASan where each
+one actually instruments. On Binance's Demo network, the engine's position
+reconciles exactly against the venue's trade history with no orphaned orders,
+and a watchdog withdraws a dead process's orders within about 5 s.
 
 ## Architecture
 
@@ -147,8 +173,8 @@ A configure preset is `<toolchain>[-<purpose>]`. The toolchains are
 `linux-gcc` and `linux-clang`. The purposes narrow what the tree can do:
 *(none)* is the daily driver (unity batching, ccache, IPO), `-safety` turns on
 hardening and trapping UBSan, `-coverage` instruments, `-analysis` runs
-clang-tidy and cppcheck, and `-asan` / `-tsan` / `-ubsan` / `-lsan` / `-msan` /
-`-hwasan` each register exactly one sanitizer family.
+clang-tidy and cppcheck, and each sanitizer runs as a configuration of its OS's tree rather than a
+separate build directory.
 
 **A sanitizer preset exists only where that sanitizer actually instruments** —
 there is no TSan on Windows at all, and no ASan under MinGW. The lock-free work

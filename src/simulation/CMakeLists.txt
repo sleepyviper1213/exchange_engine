@@ -1,4 +1,4 @@
-add_library(simulation SHARED
+add_library(simulation
     depth_feed_bridge.cpp
     queue_position.cpp
 )

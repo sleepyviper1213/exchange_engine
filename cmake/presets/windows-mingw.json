@@ -27,7 +27,7 @@
         {
             "name": "windows-mingw-coverage",
             "displayName": "Windows x64 MinGW / coverage",
-            "description": "Debug and RelWithDebInfo with coverage instrumentation. Unity batching and ccache off. See docs/coverage.md.",
+            "description": "Debug with coverage instrumentation. Unity batching and ccache off. See docs/coverage.md.",
             "inherits": [
                 "coverage-options",
                 "mingw-toolchain"
@@ -70,11 +70,6 @@
             "configuration": "Debug"
         },
         {
-            "name": "windows-mingw-coverage-relwithdebinfo",
-            "configurePreset": "windows-mingw-coverage",
-            "configuration": "RelWithDebInfo"
-        },
-        {
             "name": "windows-mingw-analysis",
             "configurePreset": "windows-mingw-analysis",
             "configuration": "Debug"
@@ -110,12 +105,6 @@
             "inherits": "test-base",
             "configurePreset": "windows-mingw-coverage",
             "configuration": "Debug"
-        },
-        {
-            "name": "windows-mingw-coverage-relwithdebinfo",
-            "inherits": "test-base",
-            "configurePreset": "windows-mingw-coverage",
-            "configuration": "RelWithDebInfo"
         }
     ],
     "workflowPresets": [
@@ -206,24 +195,6 @@
                 {
                     "type": "test",
                     "name": "windows-mingw-coverage-debug"
-                }
-            ]
-        },
-        {
-            "name": "windows-mingw-coverage-relwithdebinfo",
-            "displayName": "Windows x64 MinGW / coverage / RelWithDebInfo",
-            "steps": [
-                {
-                    "type": "configure",
-                    "name": "windows-mingw-coverage"
-                },
-                {
-                    "type": "build",
-                    "name": "windows-mingw-coverage-relwithdebinfo"
-                },
-                {
-                    "type": "test",
-                    "name": "windows-mingw-coverage-relwithdebinfo"
                 }
             ]
         },

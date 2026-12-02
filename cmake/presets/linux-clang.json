@@ -9,11 +9,14 @@
         {
             "name": "linux-clang",
             "displayName": "Linux Clang",
-            "description": "Debug, Release and RelWithDebInfo. Unity batching, ccache and IPO on.",
+            "description": "One Ninja Multi-Config tree: Debug, Release, RelWithDebInfo, AddressSanitizer, ThreadSanitizer, UndefinedSanitizer, LeakSanitizer, MemorySanitizer and HWAddressSanitizer. Only the sanitizer configurations are instrumented.",
             "inherits": [
                 "dev-options",
                 "linux-clang-toolchain"
-            ]
+            ],
+            "cacheVariables": {
+                "EXCHANGE_SANITIZER": "Address;Thread;Undefined;Leak;Memory;HWAddress"
+            }
         },
         {
             "name": "linux-clang-safety",
@@ -34,56 +37,11 @@
             ]
         },
         {
-            "name": "linux-clang-asan",
-            "displayName": "Linux Clang / ASan",
-            "description": "AddressSanitizer. GCC and Clang fold UBSan into this config.",
+            "name": "linux-clang-fuzz",
+            "displayName": "Linux Clang / fuzz",
+            "description": "libFuzzer harnesses under ASan and UBSan. Clang only: GCC ships no libFuzzer runtime.",
             "inherits": [
-                "asan-options",
-                "linux-clang-toolchain"
-            ]
-        },
-        {
-            "name": "linux-clang-tsan",
-            "displayName": "Linux Clang / TSan",
-            "description": "ThreadSanitizer. The only check for core/concurrency/.",
-            "inherits": [
-                "tsan-options",
-                "linux-clang-toolchain"
-            ]
-        },
-        {
-            "name": "linux-clang-ubsan",
-            "displayName": "Linux Clang / UBSan",
-            "description": "UndefinedBehaviorSanitizer, standalone.",
-            "inherits": [
-                "ubsan-options",
-                "linux-clang-toolchain"
-            ]
-        },
-        {
-            "name": "linux-clang-lsan",
-            "displayName": "Linux Clang / LSan",
-            "description": "LeakSanitizer. Linux only; Leak.cmake bails on WIN32 and APPLE.",
-            "inherits": [
-                "lsan-options",
-                "linux-clang-toolchain"
-            ]
-        },
-        {
-            "name": "linux-clang-msan",
-            "displayName": "Linux Clang / MSan",
-            "description": "MemorySanitizer. Reports false positives against any uninstrumented code, which here includes libstdc++ and vcpkg.",
-            "inherits": [
-                "msan-options",
-                "linux-clang-toolchain"
-            ]
-        },
-        {
-            "name": "linux-clang-hwasan",
-            "displayName": "Linux Clang / HWASan",
-            "description": "HWAddressSanitizer. Needs Clang on aarch64.",
-            "inherits": [
-                "hwasan-options",
+                "fuzz-options",
                 "linux-clang-toolchain"
             ]
         }
@@ -115,33 +73,39 @@
             "configuration": "Debug"
         },
         {
+            "name": "linux-clang-fuzz",
+            "configurePreset": "linux-clang-fuzz",
+            "configuration": "Debug",
+            "targets": "exchange_fuzz"
+        },
+        {
             "name": "linux-clang-asan",
-            "configurePreset": "linux-clang-asan",
+            "configurePreset": "linux-clang",
             "configuration": "AddressSanitizer"
         },
         {
             "name": "linux-clang-tsan",
-            "configurePreset": "linux-clang-tsan",
+            "configurePreset": "linux-clang",
             "configuration": "ThreadSanitizer"
         },
         {
             "name": "linux-clang-ubsan",
-            "configurePreset": "linux-clang-ubsan",
+            "configurePreset": "linux-clang",
             "configuration": "UndefinedSanitizer"
         },
         {
             "name": "linux-clang-lsan",
-            "configurePreset": "linux-clang-lsan",
+            "configurePreset": "linux-clang",
             "configuration": "LeakSanitizer"
         },
         {
             "name": "linux-clang-msan",
-            "configurePreset": "linux-clang-msan",
+            "configurePreset": "linux-clang",
             "configuration": "MemorySanitizer"
         },
         {
             "name": "linux-clang-hwasan",
-            "configurePreset": "linux-clang-hwasan",
+            "configurePreset": "linux-clang",
             "configuration": "HWAddressSanitizer"
         }
     ],
@@ -173,37 +137,43 @@
         {
             "name": "linux-clang-asan",
             "inherits": "asan-test-base",
-            "configurePreset": "linux-clang-asan",
+            "configurePreset": "linux-clang",
             "configuration": "AddressSanitizer"
+        },
+        {
+            "name": "linux-clang-fuzz",
+            "inherits": "asan-test-base",
+            "configurePreset": "linux-clang-fuzz",
+            "configuration": "Debug"
         },
         {
             "name": "linux-clang-tsan",
             "inherits": "tsan-test-base",
-            "configurePreset": "linux-clang-tsan",
+            "configurePreset": "linux-clang",
             "configuration": "ThreadSanitizer"
         },
         {
             "name": "linux-clang-ubsan",
             "inherits": "ubsan-test-base",
-            "configurePreset": "linux-clang-ubsan",
+            "configurePreset": "linux-clang",
             "configuration": "UndefinedSanitizer"
         },
         {
             "name": "linux-clang-lsan",
             "inherits": "lsan-test-base",
-            "configurePreset": "linux-clang-lsan",
+            "configurePreset": "linux-clang",
             "configuration": "LeakSanitizer"
         },
         {
             "name": "linux-clang-msan",
             "inherits": "msan-test-base",
-            "configurePreset": "linux-clang-msan",
+            "configurePreset": "linux-clang",
             "configuration": "MemorySanitizer"
         },
         {
             "name": "linux-clang-hwasan",
             "inherits": "hwasan-test-base",
-            "configurePreset": "linux-clang-hwasan",
+            "configurePreset": "linux-clang",
             "configuration": "HWAddressSanitizer"
         }
     ],
@@ -295,12 +265,30 @@
             ]
         },
         {
+            "name": "linux-clang-fuzz",
+            "displayName": "Linux Clang / fuzz",
+            "steps": [
+                {
+                    "type": "configure",
+                    "name": "linux-clang-fuzz"
+                },
+                {
+                    "type": "build",
+                    "name": "linux-clang-fuzz"
+                },
+                {
+                    "type": "test",
+                    "name": "linux-clang-fuzz"
+                }
+            ]
+        },
+        {
             "name": "linux-clang-asan",
             "displayName": "Linux Clang / ASan",
             "steps": [
                 {
                     "type": "configure",
-                    "name": "linux-clang-asan"
+                    "name": "linux-clang"
                 },
                 {
                     "type": "build",
@@ -318,7 +306,7 @@
             "steps": [
                 {
                     "type": "configure",
-                    "name": "linux-clang-tsan"
+                    "name": "linux-clang"
                 },
                 {
                     "type": "build",
@@ -336,7 +324,7 @@
             "steps": [
                 {
                     "type": "configure",
-                    "name": "linux-clang-ubsan"
+                    "name": "linux-clang"
                 },
                 {
                     "type": "build",
@@ -354,7 +342,7 @@
             "steps": [
                 {
                     "type": "configure",
-                    "name": "linux-clang-lsan"
+                    "name": "linux-clang"
                 },
                 {
                     "type": "build",
@@ -372,7 +360,7 @@
             "steps": [
                 {
                     "type": "configure",
-                    "name": "linux-clang-msan"
+                    "name": "linux-clang"
                 },
                 {
                     "type": "build",
@@ -390,7 +378,7 @@
             "steps": [
                 {
                     "type": "configure",
-                    "name": "linux-clang-hwasan"
+                    "name": "linux-clang"
                 },
                 {
                     "type": "build",

@@ -1,5 +1,5 @@
 add_library(
-    core SHARED
+    core
     util/counted.cpp
     util/lowered.cpp
     util/owned_file.cpp

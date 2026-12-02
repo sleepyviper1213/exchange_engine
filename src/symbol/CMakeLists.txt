@@ -5,7 +5,7 @@
 # the vocabulary and on `reject_reason`, and nothing in `order_book`, `event` or
 # `execution` depends on it. Its own module for that reason: a listing's tick and
 # lot sizes are a deployment's facts, and a fact needs no engine to be true.
-add_library(symbol SHARED
+add_library(symbol
 	order_request.cpp
 	symbol_registry.cpp
 	symbol_spec.cpp

@@ -4,8 +4,14 @@ include_guard(GLOBAL)
 # Options
 # ---------------------------------------------------------------------------
 
+option(BUILD_SHARED_LIBS "Build the engine's modules as shared libraries" ON)
 option(EXCHANGE_BUILD_TESTS "Build tests" ${PROJECT_IS_TOP_LEVEL})
 option(EXCHANGE_BUILD_BENCHMARKS "Build benchmarks" ${PROJECT_IS_TOP_LEVEL})
+option(EXCHANGE_BUILD_FUZZERS "Build the fuzz harnesses" ${PROJECT_IS_TOP_LEVEL})
+set(EXCHANGE_FUZZ_ENGINE
+    "replay"
+    CACHE STRING "What drives the fuzz harnesses: replay | libFuzzer")
+set_property(CACHE EXCHANGE_FUZZ_ENGINE PROPERTY STRINGS replay libFuzzer)
 option(EXCHANGE_WITH_DPDK "Build the Linux DPDK kernel-bypass transport" OFF)
 option(EXCHANGE_WITH_NUMA
        "Bind arena pools to NUMA-local memory via libnuma (Linux only)" OFF)
@@ -50,7 +56,7 @@ option(EXCHANGE_HARDENING_UBSAN_TRAP
 
 set(EXCHANGE_SANITIZER
     "OFF"
-    CACHE STRING "Which sanitizer config to register (exactly one): Address | Thread | Undefined | Leak | Memory | HWAddress")
+    CACHE STRING "Which sanitizer configs to register (one or more, ';'-separated): Address | Thread | Undefined | Leak | Memory | HWAddress")
 
 set_property(
     CACHE EXCHANGE_SANITIZER
@@ -156,6 +162,7 @@ include(${CMAKE_CURRENT_LIST_DIR}/CCache.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/Linker.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/InterProceduralOptimisation.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/Sanitizers.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/Fuzzing.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/StaticAnalyzers.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/Warnings.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/Hardening.cmake)

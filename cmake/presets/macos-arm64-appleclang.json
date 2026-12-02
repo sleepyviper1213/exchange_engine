@@ -9,11 +9,14 @@
         {
             "name": "macos-arm64-appleclang",
             "displayName": "macOS arm64 AppleClang",
-            "description": "Debug, Release and RelWithDebInfo. Unity batching, ccache and IPO on.",
+            "description": "One Ninja Multi-Config tree: Debug, Release, RelWithDebInfo, AddressSanitizer and ThreadSanitizer. Only the sanitizer configurations are instrumented.",
             "inherits": [
                 "dev-options",
                 "appleclang-toolchain"
-            ]
+            ],
+            "cacheVariables": {
+                "EXCHANGE_SANITIZER": "Address;Thread"
+            }
         },
         {
             "name": "macos-arm64-appleclang-safety",
@@ -21,24 +24,6 @@
             "description": "Debug only, every safety option on: hardening at debug level, trapping UBSan and -Wunsafe-buffer-usage. IPO off.",
             "inherits": [
                 "safety-options",
-                "appleclang-toolchain"
-            ]
-        },
-        {
-            "name": "macos-arm64-appleclang-asan",
-            "displayName": "macOS arm64 AppleClang / ASan",
-            "description": "AddressSanitizer. GCC and Clang fold UBSan into this config.",
-            "inherits": [
-                "asan-options",
-                "appleclang-toolchain"
-            ]
-        },
-        {
-            "name": "macos-arm64-appleclang-tsan",
-            "displayName": "macOS arm64 AppleClang / TSan",
-            "description": "ThreadSanitizer. The only check for core/concurrency/.",
-            "inherits": [
-                "tsan-options",
                 "appleclang-toolchain"
             ]
         }
@@ -66,12 +51,12 @@
         },
         {
             "name": "macos-arm64-appleclang-asan",
-            "configurePreset": "macos-arm64-appleclang-asan",
+            "configurePreset": "macos-arm64-appleclang",
             "configuration": "AddressSanitizer"
         },
         {
             "name": "macos-arm64-appleclang-tsan",
-            "configurePreset": "macos-arm64-appleclang-tsan",
+            "configurePreset": "macos-arm64-appleclang",
             "configuration": "ThreadSanitizer"
         }
     ],
@@ -103,13 +88,13 @@
         {
             "name": "macos-arm64-appleclang-asan",
             "inherits": "asan-test-base",
-            "configurePreset": "macos-arm64-appleclang-asan",
+            "configurePreset": "macos-arm64-appleclang",
             "configuration": "AddressSanitizer"
         },
         {
             "name": "macos-arm64-appleclang-tsan",
             "inherits": "tsan-test-base",
-            "configurePreset": "macos-arm64-appleclang-tsan",
+            "configurePreset": "macos-arm64-appleclang",
             "configuration": "ThreadSanitizer"
         }
     ],
@@ -192,7 +177,7 @@
             "steps": [
                 {
                     "type": "configure",
-                    "name": "macos-arm64-appleclang-asan"
+                    "name": "macos-arm64-appleclang"
                 },
                 {
                     "type": "build",
@@ -210,7 +195,7 @@
             "steps": [
                 {
                     "type": "configure",
-                    "name": "macos-arm64-appleclang-tsan"
+                    "name": "macos-arm64-appleclang"
                 },
                 {
                     "type": "build",

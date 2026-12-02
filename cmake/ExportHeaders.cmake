@@ -53,4 +53,9 @@ function(generate_module_export_header target)
         PUBLIC
         $<BUILD_INTERFACE:${_export_dir}>
     )
+
+    get_target_property(_type ${target} TYPE)
+    if(_type STREQUAL "STATIC_LIBRARY")
+        target_compile_definitions(${target} PUBLIC ${_upper}_STATIC_DEFINE)
+    endif()
 endfunction()

@@ -1,6 +1,6 @@
 # The live pipeline: what turns the modules below into a running venue.
 
-add_library(session SHARED
+add_library(session
     engine_logger.cpp
     gate_logger.cpp
     ledger_view.cpp

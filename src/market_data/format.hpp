@@ -15,10 +15,10 @@
 #include "depth_sweep.hpp"
 #include "feed.hpp"
 #include "l2_book.hpp"
+#include "orders/units_format.hpp"
 #include "sequencer.hpp"
 #include "trade_print.hpp"
 #include "venue/format.hpp" // IWYU pragma: export - endpoint formatters
-#include "orders/units_format.hpp"
 
 #include <fmt/format.h>
 
@@ -70,10 +70,9 @@ inline std::string scaled_text(std::int64_t value, int decimals) {
 /// @brief One ladder cell, e.g. @c "@78.66 x 542.33700000".
 inline std::string level_text(const l2_book::price_level &level,
 							  int price_decimals, int qty_decimals) {
-	return fmt::format(
-		"@{} x {}",
-		scaled_text(scaled_of(level.price), price_decimals),
-		scaled_text(scaled_of(level.qty), qty_decimals));
+	return fmt::format("@{} x {}",
+					   scaled_text(scaled_of(level.price), price_decimals),
+					   scaled_text(scaled_of(level.qty), qty_decimals));
 }
 
 /// Column width for the bid cell. "@78.66 x 542.33700000" is 21 characters, so

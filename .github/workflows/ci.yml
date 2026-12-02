@@ -24,7 +24,13 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "0 3 * * *"
   workflow_dispatch:
+    inputs:
+      fuzz_seconds:
+        description: Seconds each fuzz harness runs
+        default: "600"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -196,17 +202,17 @@ jobs:
           # ASan on every platform that has a runtime.
           # Shares the windows-msvc tree as its AddressSanitizer configuration.
           - { os: windows-2025, preset: windows-msvc-asan, dir: windows-msvc, apt: "" }
-          - { os: macos-14, preset: macos-arm64-appleclang-asan, apt: "" }
-          - { os: ubuntu-24.04, preset: linux-gcc-asan, apt: ninja-build }
+          - { os: macos-14, preset: macos-arm64-appleclang-asan, dir: macos-arm64-appleclang, apt: "" }
+          - { os: ubuntu-24.04, preset: linux-gcc-asan, dir: linux-gcc, apt: ninja-build }
           # TSan: the only place the lock-free primitives in core/concurrency/
           # can be checked at all. Windows has no TSan.
-          - { os: macos-14, preset: macos-arm64-appleclang-tsan, apt: "" }
-          - { os: ubuntu-24.04, preset: linux-gcc-tsan, apt: ninja-build }
+          - { os: macos-14, preset: macos-arm64-appleclang-tsan, dir: macos-arm64-appleclang, apt: "" }
+          - { os: ubuntu-24.04, preset: linux-gcc-tsan, dir: linux-gcc, apt: ninja-build }
           # UBSan standalone. The ASan config folds UBSan in on GCC/Clang, so
           # this mainly covers what ASan cannot reach.
-          - { os: ubuntu-24.04, preset: linux-clang-ubsan, apt: ninja-build clang }
+          - { os: ubuntu-24.04, preset: linux-clang-ubsan, dir: linux-clang, apt: ninja-build clang }
           # LSan: Leak.cmake bails on WIN32 and APPLE, so Linux only.
-          - { os: ubuntu-24.04, preset: linux-gcc-lsan, apt: ninja-build }
+          - { os: ubuntu-24.04, preset: linux-gcc-lsan, dir: linux-gcc, apt: ninja-build }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/github-script@v7
@@ -248,6 +254,79 @@ jobs:
           path: build/${{ matrix.dir || matrix.preset }}/Testing/
           if-no-files-found: ignore
 
+  # ------------------------------------------------------------------ fuzz
+  #
+  # libFuzzer needs Clang, so this is linux-clang only; the replay driver covers
+  # every other toolchain through ctest. The workflow preset replays fuzz/corpus/
+  # first, so a checked-in crash fails in seconds before any time is spent
+  # searching. Each harness then runs for a fixed budget: 60 s on a PR, 15 min
+  # nightly, or whatever a dispatch asks for.
+  #
+  # The grown corpus is cached rather than committed, restored from the newest
+  # entry and saved under this run's id (cache entries are immutable). A crash
+  # is uploaded as an artifact; check it into fuzz/corpus/<harness>/ to make it
+  # a regression test.
+  fuzz:
+    name: libFuzzer
+    runs-on: ubuntu-24.04
+    env:
+      FUZZ_SECONDS: ${{ github.event_name == 'schedule' && '900' || inputs.fuzz_seconds || '60' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            core.exportVariable('ACTIONS_CACHE_URL', process.env.ACTIONS_CACHE_URL || '');
+            core.exportVariable('ACTIONS_RUNTIME_TOKEN', process.env.ACTIONS_RUNTIME_TOKEN || '');
+      - name: Use every core
+        shell: bash
+        run: echo "CMAKE_BUILD_PARALLEL_LEVEL=$(getconf _NPROCESSORS_ONLN)" >> "$GITHUB_ENV"
+      - name: Install toolchain
+        run: sudo apt-get update && sudo apt-get install -y ninja-build clang
+      - name: Bootstrap vcpkg
+        run: |
+          git clone --depth 1 https://github.com/microsoft/vcpkg "$VCPKG_ROOT"
+          "$VCPKG_ROOT/bootstrap-vcpkg.sh" -disableMetrics
+      - name: Configure, build and replay the corpus
+        run: cmake --workflow --preset linux-clang-fuzz
+      - name: Restore corpus
+        uses: actions/cache/restore@v4
+        with:
+          path: fuzz-corpus
+          key: fuzz-corpus-${{ github.run_id }}
+          restore-keys: fuzz-corpus-
+      - name: Fuzz
+        shell: bash
+        env:
+          ASAN_OPTIONS: abort_on_error=1:strict_string_checks=1:detect_stack_use_after_return=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          mkdir -p fuzz-crashes
+          failed=0
+          for harness in build/linux-clang-fuzz/bin/Debug/fuzz_*; do
+            name=${harness##*/fuzz_}
+            mkdir -p "fuzz-corpus/$name"
+            echo "::group::$name for ${FUZZ_SECONDS}s"
+            "$harness" -max_total_time="$FUZZ_SECONDS" -timeout=10 -rss_limit_mb=2048 \
+              -print_final_stats=1 -artifact_prefix="fuzz-crashes/$name-" \
+              "fuzz-corpus/$name" "fuzz/corpus/$name" || failed=1
+            echo "::endgroup::"
+          done
+          exit "$failed"
+      - name: Save corpus
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: fuzz-corpus
+          key: fuzz-corpus-${{ github.run_id }}
+      - name: Upload crashing inputs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-crashes
+          path: fuzz-crashes/
+          if-no-files-found: ignore
+
   # --------------------------------------------------- opt-in / known-caveat
   #
   # Neither of these gates a merge, which is why they are workflow_dispatch only.
@@ -269,8 +348,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-24.04-arm, preset: linux-clang-hwasan }
-          - { os: ubuntu-24.04, preset: linux-clang-msan }
+          - { os: ubuntu-24.04-arm, preset: linux-clang-hwasan, dir: linux-clang }
+          - { os: ubuntu-24.04, preset: linux-clang-msan, dir: linux-clang }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/github-script@v7
@@ -294,7 +373,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: logs-${{ matrix.preset }}
-          path: build/${{ matrix.preset }}/Testing/
+          path: build/${{ matrix.dir || matrix.preset }}/Testing/
           if-no-files-found: ignore
 
   # ------------------------------------------------- fourth declared toolchain
@@ -317,10 +396,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        preset:
-          - macos-arm64-llvm-safety
-          - macos-arm64-llvm-asan
-          - macos-arm64-llvm-tsan
+        include:
+          - { preset: macos-arm64-llvm-safety }
+          - { preset: macos-arm64-llvm-asan, dir: macos-arm64-llvm }
+          - { preset: macos-arm64-llvm-tsan, dir: macos-arm64-llvm }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/github-script@v7
@@ -346,5 +425,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: logs-${{ matrix.preset }}
-          path: build/${{ matrix.preset }}/Testing/
+          path: build/${{ matrix.dir || matrix.preset }}/Testing/
           if-no-files-found: ignore

@@ -72,7 +72,8 @@ macro(_exchange_register_sanitizer_config config_name)
 endmacro()
 
 # ---------------------------------------------------------------------------
-# Exactly one family
+# Families: each one registers its own configuration type, and its flags apply
+# only to that configuration, so several families can share one build tree.
 # ---------------------------------------------------------------------------
 function(_exchange_normalize_sanitizer_token token out_var)
     string(TOUPPER "${token}" _u)
@@ -110,25 +111,27 @@ function(_exchange_normalize_sanitizer_token token out_var)
     endif()
 endfunction()
 
-if(EXCHANGE_SANITIZER MATCHES "[,;]")
-    message(
-        FATAL_ERROR
-            "EXCHANGE_SANITIZER='${EXCHANGE_SANITIZER}' selects more than one family. "
-            "ASan, TSan, MSan and HWASan cannot be mixed — pick exactly one of: "
-            "Address, Thread, Undefined, Leak, Memory, HWAddress. "
-            "Use a second build tree for a second sanitizer.")
-endif()
+string(REPLACE "," ";" _ob_san_tokens "${EXCHANGE_SANITIZER}")
+set(_ob_san_families "")
+foreach(_ob_san_token IN LISTS _ob_san_tokens)
+    _exchange_normalize_sanitizer_token("${_ob_san_token}" _ob_san_family)
+    if(NOT _ob_san_family)
+        message(
+            FATAL_ERROR
+                "EXCHANGE_SANITIZER='${EXCHANGE_SANITIZER}' has '${_ob_san_token}', "
+                "which is not one of: Address, Thread, Undefined, Leak, Memory, HWAddress.")
+    endif()
+    list(APPEND _ob_san_families "${_ob_san_family}")
+endforeach()
+list(REMOVE_DUPLICATES _ob_san_families)
 
-_exchange_normalize_sanitizer_token("${EXCHANGE_SANITIZER}" _ob_san)
-if(NOT _ob_san)
-    message(
-        FATAL_ERROR
-            "EXCHANGE_SANITIZER='${EXCHANGE_SANITIZER}' is not one of: "
-            "Address, Thread, Undefined, Leak, Memory, HWAddress.")
-endif()
-
-include("${CMAKE_CURRENT_LIST_DIR}/sanitizers/${_ob_san}.cmake")
-unset(_ob_san)
+foreach(_ob_san_family IN LISTS _ob_san_families)
+    include("${CMAKE_CURRENT_LIST_DIR}/sanitizers/${_ob_san_family}.cmake")
+endforeach()
+unset(_ob_san_tokens)
+unset(_ob_san_token)
+unset(_ob_san_families)
+unset(_ob_san_family)
 
 set(EXCHANGE_SANITIZER_CONFIGS
     "${EXCHANGE_SANITIZER_CONFIGS}"

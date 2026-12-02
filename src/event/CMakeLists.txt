@@ -1,4 +1,4 @@
-add_library(event SHARED
+add_library(event
 	command.cpp
 	engine_event.cpp
 	journal_record.cpp

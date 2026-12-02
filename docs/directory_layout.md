@@ -1,10 +1,11 @@
 # Directory Layout
 
 The source tree and the responsibility of each module. Related subsystems are
-grouped under a few top-level buckets (`core/`, `transport/`, `market_data/`,
-``, `app/`); within each, every directory is one subsystem with a
-single responsibility, and dependencies point strictly downward so the graph
-stays acyclic. `transport/` is a top-level peer of `market_data/` — a system
+flat under `src/`, one directory per library target; within each, every
+directory is one subsystem with a single responsibility, and dependencies point
+strictly downward so the graph stays acyclic. The "trading engine" is not a
+directory but the five targets that match orders this process originates —
+`orders`, `symbol`, `order_book`, `event` and `execution`. `transport/` is a top-level peer of `market_data/` — a system
 ingress used by every external input, not a market_data sub-concern. See
 [architecture.md](architecture.md) for how the pieces interact at runtime.
 
@@ -29,15 +30,16 @@ exchange-engine/
     │   └── binance/         hosts, error envelope, exchangeInfo grid
     ├── market_data/         Feed ingestion and normalisation
     │   └── binance/
-    ├──       Order handling and matching
-    │   ├── event/           Command and event definitions
-    │   ├── execution/       Command routing and execution
-    │   ├── order_book/      Market state and matching
-    │   ├── orders/          The order vocabulary
-    │   └── symbol/          Listing reference data and validation
+    ├── orders/              The order vocabulary: ids, sides, trades, outcomes
+    ├── symbol/              Listing reference data and validation
+    ├── order_book/          Order-by-order matching state
+    ├── event/               Command and event definitions
+    ├── execution/           Command routing and execution
     ├── risk_management/     Pre-trade, post-trade and system risk hooks
+    ├── simulation/          The simulated venue: depth bridge, fill model, wire
     ├── strategy/            Order-generating algorithms
     │   └── backtest/        Offline harness: recorded venue, real engine
+    ├── session/             The live topology: feeds, gate, router, venue
     └── app/                 Composition root: CLI, configuration, logging
         └── commands/        One driver per subcommand; cli.cpp only wires options
 ```
@@ -45,33 +47,40 @@ exchange-engine/
 Dependencies flow one way and never cycle:
 
 ```text
-Transport ──► Core
-Venue ─────► Core                     (no edge to transport — see below)
-MarketData ─► Core + Venue            (no edge to the trading engine)
-Event ─► Execution ─► OrderBook ─► Memory ─► Util
-          ├─► Concurrency ─► Util
-          └─► Persistence ─► Util
-Risk ─────► TradingEngine
-Strategy ─► TradingEngine + Risk   (backtest/ additionally ─► MarketData)
-App ──────► Transport + Venue + MarketData + TradingEngine + Risk + Strategy
+Transport ──────► Core
+Venue ──────────► Orders + Core          (no edge to transport — see below)
+MarketData ─────► Venue + Orders + Core  (no edge to the trading engine)
+Orders ─────────► Core (headers only)
+OrderBook ──────► Orders + Core
+Event ──────────► Orders + Core          (vocabulary: below the book)
+Execution ──────► Event + OrderBook
+Risk ───────────► Event
+Simulation ─────► Event + MarketData + Symbol
+Strategy ───────► Event + MarketData + Symbol    (no edge to Risk)
+StrategyBacktest ► Strategy + Simulation + Risk + Execution
+Session ────────► Simulation + Strategy + Risk + Execution + Transport + Venue
+App ────────────► Session + StrategyBacktest + everything below
 ```
 
-`market_data` and `trading-engine` are **siblings, not a chain**: neither links
+`market_data` and the trading engine are **siblings, not a chain**: neither links
 the other. Market data decodes a venue's feed into its own `l2_book`; the engine
 matches orders this process originated. Joining them is therefore something only
 a module above both may do, and exactly one thing does:
-`strategy/backtest/depth_feed_bridge.hpp`, which turns a venue's published depth
+`simulation/depth_feed_bridge.hpp`, which turns a venue's published depth
 into resting liquidity the matching engine can trade against.
 
 Forbidden edges keep policy out of low-level modules: `OrderBook → Transport`,
 `OrderBook → Dispatcher`, `Memory → OrderBook`, `Persistence → MatchingEngine`,
-`Concurrency → Execution`, `Transport → OrderBook`. New functionality goes in the
+`Concurrency → Execution`, `Transport → OrderBook`, `Strategy ↔ Risk`,
+`Session → StrategyBacktest`. New functionality goes in the
 subsystem that owns the responsibility — avoid adding top-level modules.
 
 `strategy/` and `risk_management/` are a third pair that never link each other, and the
 mechanism is worth naming because it generalises: they meet through a
-*structural* concept (`command_sink`) rather than a shared header, so a risk gate
-can be spliced into the command path without either side acquiring a dependency.
+*structural* concept (`event::command_sink`, which lives in the vocabulary below
+both) rather than a header of either, so a risk gate can be spliced into the
+command path without either side acquiring a dependency. Only the backtest
+harness, a separate `strategy_backtest` target, links both.
 When two modules must compose but neither should own the other, that is the tool
 to reach for.
 
@@ -139,7 +148,6 @@ stream name.
 transport/
 ├── rest.hpp/.cpp        REST fetch (e.g. depth snapshots)
 ├── websocket.hpp/.cpp   streaming diff-depth feed
-├── replay.hpp/.cpp      JSONL capture replay
 ├── transport.hpp        aggregator (../transport.hpp)
 └── (planned) fix/
 ```
@@ -156,10 +164,14 @@ venue/
 ├── endpoint.hpp      {host, port, target} — what transport is handed
 ├── environment.hpp   production vs testnet, one switch for the whole process
 ├── weight_budget.hpp/.cpp  the venue's rate-limit allowance, counted once
+├── order_encoder.hpp the concept a venue's order-entry wire format models
+├── account_stream.hpp the concept a venue's account stream models
 ├── binance/
 │   ├── host.hpp          the four hostnames, per environment
 │   ├── api_error.hpp/.cpp    the {code,msg} envelope every refusal carries
-│   └── exchange_info.hpp/.cpp  the tick/lot grid, and the endpoint for it
+│   ├── exchange_info.hpp/.cpp  the tick/lot grid, and the endpoint for it
+│   ├── encoder.hpp       Binance spot as an order_encoder
+│   └── account_stream.hpp  Binance spot as an account_stream
 ├── format.hpp        fmt formatters for the endpoint types (opt-in)
 ├── fwd.hpp
 └── venue.hpp         aggregator
@@ -184,7 +196,7 @@ have. The bytes are moved one level up, in `session/`.
 This is the **Adapter** side of the venue seam — vocabulary translation, in both
 directions — and it is deliberately not a Proxy. A proxy preserves the interface
 of what it stands for; the thing on the other side of this seam has failure
-modes an `EXCHANGE` does not (rate limits, partitions, an ack that arrives
+modes an `order_book` does not (rate limits, partitions, an ack that arrives
 after a fill), and hiding that behind a local-looking interface is how a caller
 comes to treat a timeout as a rejection and double-sends.
 
@@ -206,6 +218,7 @@ market_data/
 ├── sequencer.hpp     gap detection over a diff feed's sequence numbers
 ├── reconstructor.hpp book + sequencer + pending buffer: the managed procedure
 ├── feed.hpp          the feed seam: `depth_feed`, `feed_handler`, `drive`
+├── depth_venue.hpp   the live seam: what a venue supplies the live pipeline
 ├── trade_feed.hpp    the tape seam: `trade_feed`, `trade_handler`, `drive`
 ├── format.hpp        fmt formatters (opt-in)
 ├── fwd.hpp
@@ -332,11 +345,11 @@ The pieces this needed:
   (`needs_snapshot`, `snapshot_requested`, `snapshot_failed`, `invalidate`).
   `depth_reconstructor` satisfies it as written.
 
-`l2_book` and `EXCHANGE` are two different concepts and live in two different
+`l2_book` and `order_book` are two different concepts and live in two different
 subsystems on purpose. `market_data::l2_book` is a **local order book**: price
 levels with one aggregated quantity each, rebuilt from the venue's published
 depth (a REST snapshot seeded, then `<symbol>@depth` diffs applied — the
-managed-local-order-book procedure Binance documents). `engine::EXCHANGE` is
+managed-local-order-book procedure Binance documents). `engine::order_book` is
 an **order-by-order matching engine**: queues of individual orders at each
 price, allocated by the policy the book was built with, holding state this
 process owns rather than state a venue publishes. A diff-depth feed can only ever produce the former.
@@ -350,8 +363,8 @@ state this process originates goes in the other.
 That is enforced structurally rather than by convention. Every apply entry point
 —`apply_depth_update`, `apply_binance_depth_update`, `depth_parser::apply_update`
 — takes `l2_book&`, and `market_data` does not link `trading_engine`, so a
-decoder *cannot* be handed an `EXCHANGE`. Pointing one at the wrong book used
-to compile: `EXCHANGE::set_level` collapses a level to a single anonymous
+decoder *cannot* be handed an `order_book`. Pointing one at the wrong book used
+to compile: `order_book::set_level` collapses a level to a single anonymous
 entry, which reconstructs correctly but leaves a book whose synthetic orders
 carry no id (so `cancel_order` cannot see them) and whose FIFO order is
 invented. It also costs about 5× the memory per level (16 B flat vs ~80 B plus a
@@ -454,7 +467,7 @@ persistence/
 
 ### strategy/ — algorithms
 
-Generate commands submitted to the engine. Never touch an `EXCHANGE` directly:
+Generate commands submitted to the engine. Never touch an `order_book` directly:
 a strategy is handed what the engine published and writes commands into a buffer
 somebody else owns.
 
@@ -475,59 +488,35 @@ direct call and a stream nobody subscribed to compiles away entirely rather than
 becoming a loop that runs zero times. `clocked` is declared with no implementor
 yet — TWAP and VWAP are the obvious ones and are not built.
 
-**Mostly, but no longer entirely, header-only.** The strategies themselves have
-to stay in headers: every one of them is either a template or composed by value
-into that tuple, and both instantiate in the consumer's translation unit. What
-moved into `strategy` as a real shared library is the handful of types that are
-*not* templates and were being recompiled into every consumer for nothing —
-`command_writer`, the bridge, and the queue-position book:
+**Mostly, but not entirely, header-only.** The strategies themselves have to
+stay in headers: every one of them is either a template or composed by value
+into that tuple, and both instantiate in the consumer's translation unit. The
+one non-template type, `command_writer`, is compiled once into `strategy` — the
+cursor is deliberately not a template, so a strategy takes `command_writer &`
+rather than becoming a template on somebody else's buffer size. `command_batch<N>`
+stays a template and stays in a header: the batch owns storage sized at compile
+time, the cursor over it does not know how big it is.
 
-| Compiled | Why it can be |
-| --- | --- |
-| `command_writer.cpp` | the cursor is deliberately not a template, so a strategy takes `command_writer &` rather than becoming a template on somebody else's buffer size |
-| `backtest/depth_feed_bridge.cpp` | one concrete class over one listing; nothing about it varies per caller |
-| `backtest/queue_position.cpp` | likewise — a book of rows, not a policy |
-
-`command_batch<N>` stays a template and stays in a header, which is the split
-`command_writer.hpp` has always described: the batch owns storage sized at
-compile time, the cursor over it does not know how big it is.
-
-The cost of the move is that every symbol crossing the library boundary needs
-`STRATEGY_EXPORT`, applied per member as the rest of the tree does it. The
-benefit is that `exchange_test`, `exchange_bench` and `exchange_tool` stop
-compiling the same non-template bodies three times over.
+`strategy` links the event vocabulary, `market_data` (for the quoter's
+`l2_book`) and `symbol` — and **not** `risk_management`. The backtest harness is
+the one thing that needs both, and it is its own target for exactly that reason.
 
 #### strategy/backtest/ — the offline harness
 
 Runs a recorded venue against this process's own matching engine, on one thread,
-with no network and no wall clock. Full design in
-[backtesting.md](backtesting.md).
+with no network and no wall clock. A separate `strategy_backtest` target, so the
+edge to the risk gate and the execution partition belongs to the harness rather
+than to every strategy. Full design in [backtesting.md](backtesting.md).
 
 ```text
 strategy/backtest/
-├── depth_feed_bridge.hpp  the market_data/trading-engine join
-├── fill_model.hpp  the one judgement the recording cannot make on its own
-├── queue_position.hpp  how much of the venue's queue was ahead of ours
-├── scheduler.hpp   delay_queue — a total order over what is in flight
-├── wire.hpp        the modelled flight time, between the gate and the model
+├── session.hpp     the harness: bridge + gate + wire + partition + fill model
 ├── report.hpp      what a run measured
+├── markout_*.hpp   adverse selection after a passive fill
+├── tape_audit.hpp  the fill model checked against the venue's prints
 ├── format.hpp      fmt formatters (opt-in sidecar)
-└── session.hpp     the harness: bridge + gate + wire + partition + fill model
+└── order_manager_view.hpp  the partition's records as a resting_order_source
 ```
-
-`scheduler.hpp` is the only one of these with no domain in it at all — a
-`delay_queue<T>` over trivially copyable payloads, whose entire content is the
-`(due_time, sequence)` total order. It is separate from `wire.hpp` because the
-ordering guarantee is worth stating and testing without reference to commands,
-latency, or anything a venue does; `wire.hpp` is the one that knows a command
-travels on a wire, and it sits between the gate and the fill model because that
-is where the network sits in a deployment.
-
-`spread_quoter` used to live here and now sits in `strategy/quoter.hpp`, one
-level up: `serve` drives the same quoter a backtest does, and a component two
-callers share should not sit inside one of them. Like `strategy/backtest.hpp` it
-is kept out of `strategy.hpp`, because its market hook takes an `l2_book` and
-every other strategy here needs no decoder at all.
 
 It belongs to `strategy/` because it exists to answer a question about a
 strategy, and because it is the one consumer of the strategy hooks that is
@@ -536,24 +525,53 @@ on purpose: a backtest pulls in market_data, the execution partition and the
 risk gate, and a translation unit that merely defines a strategy should pay for
 none of that.
 
-Almost everything it drives is the shipped path — the same `depth_feed_bridge`,
-`risk_gate`, `engine_partition` and `EXCHANGE` a deployment runs. The
-exceptions are the three files a diff-depth capture forces: `fill_model.hpp`
-decides *whether* a resting order of ours would have been hit (a capture records
-quotes rather than prints, so nothing in it will ever aggress against a passive
-order), `queue_position.hpp` estimates *how much of it* traded given what was
-queued in front, and `wire.hpp` holds a command for however long the run was
-told a command takes. Those are the files to read before believing a number a
-run produces, and the first two are argued out in
+`spread_quoter` used to live here and now sits in `strategy/quoter.hpp`, one
+level up: `serve` drives the same quoter a backtest does, and a component two
+callers share should not sit inside one of them. Like `strategy/backtest.hpp` it
+is kept out of `strategy.hpp`, because its market hook takes an `l2_book` and
+every other strategy here needs no decoder at all.
+
+### simulation/ — the simulated venue
+
+What stands in for a venue when the venue is a recording or a mirror: the depth
+it published turned into resting liquidity, a passive fill inferred from that
+depth, and the time a command spends on the wire. Two harnesses run it —
+`strategy/backtest` from a capture and `session/` from a live socket — so it sits
+below both, and production code no longer reaches into the backtest namespace
+to get it. That is the same rule that moved `spread_quoter` up: a component with
+two callers belongs below both.
+
+```text
+simulation/
+├── depth_feed_bridge.hpp/.cpp  the market_data / trading-engine join
+├── fill_model.hpp      the one judgement the recording cannot make on its own
+├── queue_position.hpp/.cpp  how much of the venue's queue was ahead of ours
+├── resting_source.hpp  what the fill model asks about our own working orders
+├── scheduler.hpp       delay_queue — a total order over what is in flight
+└── wire.hpp            the modelled flight time, between the gate and the model
+```
+
+Almost everything a backtest drives is the shipped path — the same
+`depth_feed_bridge`, `risk_gate`, `engine_partition` and `order_book` a
+deployment runs. The exceptions are the three files a diff-depth capture forces:
+`fill_model.hpp` decides *whether* a resting order of ours would have been hit
+(a capture records quotes rather than prints, so nothing in it will ever aggress
+against a passive order), `queue_position.hpp` estimates *how much of it* traded
+given what was queued in front, and `wire.hpp` holds a command for however long
+the run was told a command takes. Those are the files to read before believing a
+number a run produces, and the first two are argued out in
 [backtesting.md](backtesting.md).
 
-`depth_feed_bridge` is here rather than in `app/`, and that is the whole of the
-reason: it is the single join between `market_data/` and ``, two
-siblings that never link each other, so only a module above both may hold it.
-The composition root qualified and was where it started — but every consumer
-then had to reach *up* into `app/` for it, which is an edge pointing the wrong
-way for the sake of a rule about who is *allowed* to name what. Beside its only
-caller, both properties hold at once.
+`scheduler.hpp` is the only one of these with no domain in it at all — a
+`delay_queue<T>` over trivially copyable payloads, whose entire content is the
+`(due_time, sequence)` total order. It is separate from `wire.hpp` because the
+ordering guarantee is worth stating and testing without reference to commands,
+latency, or anything a venue does.
+
+`depth_feed_bridge` is the single join between `market_data/` and the trading
+engine, two siblings that never link each other, so only a module above both may
+hold it. `simulation` links both vocabularies and nothing that executes either —
+no partition, no risk gate.
 
 ### risk_management/ — the risk gate and what watches after it
 
@@ -582,6 +600,7 @@ risk_management/
     │   ├── position.hpp/.cpp      position_book — shared, atomic, cross-thread
     │   ├── rate_limiter.hpp/.cpp  the window, and the rule read against it
     │   ├── duplicate.hpp/.cpp     an id already working, and the ceiling
+    │   ├── fill_booking.hpp       what an execution does to the account
     │   └── working_ledger.hpp/.cpp orders in flight, gate-private
     ├── post_trade/         per published event, off the hot path
     │   ├── limits.hpp             thresholds, kept out of risk_limits
@@ -688,32 +707,28 @@ without either module naming the other.
 The checks do not short-circuit: each rule is evaluated into a register and its
 bit ORed into a mask, so ten rules cost ten compares and one branch, and a
 refused order costs the same as an accepted one. Measured numbers are in
-[performance.md](performance.md#pre-trade-risk--measured-and-inside-budget).
+[performance.md](performance.md#pre-trade-risk--measured).
 
 `position_book` is the only shared state and the only place atomics appear. One
 writer per symbol, many readers, all relaxed — so an update is `mov/add/mov`
 with no `lock` prefix rather than a `fetch_add`. Everything else the gate owns
 is single-threaded by construction.
 
-### app/ — the composition root, and the live path
+### app/ — the composition root
 
-The only module allowed to name every other one, which is what makes it the
-place two subsystems may be joined. Everything here is either a driver for one
-subcommand or a piece of wiring that has exactly one caller.
+The only module allowed to name every other one. Everything here is either a
+driver for one subcommand or option parsing; the live topology those drivers
+assemble is `session/`, below.
 
 ```text
 app/
 ├── cli.hpp/.cpp        one registrar per subcommand; options only, no logic
 ├── configuration.hpp/.cpp  defaults, then INI, then the command line
 ├── main.cpp            which commands exist, visible at the entry point
-├── live_feed.hpp       the live ingest pipeline: frames plus REST repair
-├── live_session.hpp    the live topology: feed, engine, two threads
-├── latency_pipe.hpp    the modelled network, between the gate and the engine
-├── feedback_fanout.hpp what one listing's published events are delivered to
 └── commands/           one driver per subcommand
-    ├── snapshot.cpp  capture.cpp  live.cpp  replay.cpp
-    ├── trades.cpp    recover.cpp  backtest.cpp demo.cpp
-    └── serve.cpp     the live path, and the only command that stays up
+    ├── snapshot.cpp  capture.cpp  live.cpp  replay.cpp  trades.cpp
+    ├── recover.cpp   backtest.cpp demo.cpp  account.cpp watchdog.cpp
+    └── serve*.cpp    the live path, and the only command that stays up
 ```
 
 **Every offline driver goes through the feed seam, including `replay`.**
@@ -733,18 +748,48 @@ counts overlaps, and — the part the old loop could not do at all — reports g
 `trades.cpp` is the same shape over `trade_feed`. The rule is that a driver
 names a venue only where it builds the feed, never inside the loop.
 
+### session/ — the live path
+
+The live topology, as a library rather than as code inside a command, so a test
+can drive every piece of it with no socket. It is the lowest module that links
+both `transport` and the trading engine, which is the reason it exists: a live
+feed has to join a socket to a book, and nothing below may.
+
+```text
+session/
+├── live_session.hpp    the live topology: feed, gate, engine, two threads
+├── venue_fill_book.hpp what the venue says traded, booked once per execution
+├── live_feed.hpp       the live ingest pipeline: frames plus REST repair
+├── user_data_feed.hpp  the venue's account stream, decoded to execution reports
+├── latency_pipe.hpp    the modelled network, between the gate and the engine
+├── feedback_fanout.hpp what one listing's published events are delivered to
+├── order_router.hpp    copies what the gate passed into the venue outbox
+├── venue_gateway.hpp   the policy before a request leaves; the encoding is the venue's
+├── venue_legs.hpp/.cpp cancel-replace legs per engine order
+├── venue_bridge.hpp/.cpp  execution reports into engine outcomes
+└── mass_cancel_policy.hpp, reaction_metrics.hpp, *_logger.hpp, ledger_view.hpp
+```
+
 **`live_session.hpp` is the live topology and `serve.cpp` is only its shim.**
 The split is deliberate and it is about testability: everything about *what is
 connected to what* — the depth bridge, the quoter, the risk gate in front of the
 partition, the event channel coming back, the post-trade monitor and the feed
 watchdog — is in the header, where
-[test/app/live_session.test.cpp](../test/app/live_session.test.cpp) drives it
-with scripted depth events and no socket. What is left in the `.cpp` is an
-io_context, a signal handler, a consumer thread, two timers and a report: things
-a test would gain nothing from asserting on. The second timer is the one that
-delivers commands whose modelled flight time has elapsed — a session exposes
-`deliver_due` and `next_due_ns` so a test can do that by hand, and so the only
-thing left in the `.cpp` is the waiting. @see `latency_pipe`
+[test/session/live_session.test.cpp](../test/session/live_session.test.cpp) drives it
+with scripted depth events and no socket. What is left in `serve.cpp` is an
+io_context, a signal handler, a consumer thread and the timers: things a test
+would gain nothing from asserting on. One of the timers delivers commands whose
+modelled flight time has elapsed — a session exposes `deliver_due` and
+`next_due_ns` so a test can do that by hand, and so the only thing left in the
+`.cpp` is the waiting. @see `latency_pipe`
+
+The command's other four jobs are a translation unit each, declared together in
+`serve_internal.hpp` under `app::serve_detail`: `serve_config.cpp` (the listing,
+the feed options and the session policy, from the command line and the venue's
+reference data), `serve_shipper.cpp` (the outbox, drained over one pipelined
+connection, and what the venue answered), `serve_venue.cpp` (the account reads
+either side of a run) and `serve_report.cpp` (progress, and the report at the
+end). It was one 2100-line file until the architecture review in TODO.md #30.
 
 **Two threads, and one member belongs to the second.** Every member of a
 `live_session` is the producer thread's — the io_context's — except
@@ -757,7 +802,7 @@ publish, and a producer that waited without draining would deadlock against it.
 
 **What `serve` is by default**: not an order gateway. The venue supplies prices
 and depth; `depth_feed_bridge` seeds that depth into this process's own
-`EXCHANGE` as anonymous liquidity, and the strategy trades against it there.
+`order_book` as anonymous liquidity, and the strategy trades against it there.
 That is the bridge's stated purpose, and it is why the live strategy **takes**
 liquidity by default: seeded depth is rested with `add_order`, which does not
 match, so a resting quote has nothing to fill against — and the inference that
@@ -767,7 +812,7 @@ passive quoter, and honestly reports no fills.
 
 **What `--send-orders` changes**, in both directions at once. Outbound,
 `session::order_router` sits between the gate and `latency_pipe` and copies
-every PLACE and CANCEL the gate passed into an outbox, signed by
+every PLACE, CANCEL and MODIFY the gate passed into an outbox, signed by
 `session::venue_gateway`; a coroutine in `serve.cpp` drains that over one
 pipelined connection. Inbound, the venue's account stream reaches
 `live_session::on_report`, which books fills through the same risk gate that
@@ -786,18 +831,33 @@ documented:
   trading in. The default is production *for the feed*, and order entry is
   never allowed to inherit that silently.
 
+A MODIFY is the one command the venue cannot take as written: Binance spot
+reprices only by cancel-replace, and each replacement is a new venue order — a
+*leg* — under its own client id (`ex-<id>_<leg>`) whose executions count from
+zero. `session::venue_legs`, owned by the router, keeps the chain per engine
+order: which leg a cancel must name, and the traded total across legs that the
+engine's outcomes carry. A replace is serialised per order — an amendment or
+cancel arriving while one is in flight waits for its answer — because sent at
+once it would name a leg that does not exist yet, and never will if the first
+replace fails. Whatever the venue path decides on its own (a placement the
+gateway refused, an amendment the venue did not take) goes back to the gate and
+the quoter as an outcome, so neither believes in an order the venue does not
+have.
+
 What it deliberately does not do is force the engine's book to agree with the
 venue's. The engine's book records what this process *decided*; the venue's
 records what it *accepted*. `session::reconcile` is what compares them, and
-`exchange_tool account` is what runs it.
+`exchange_tool account` is what runs it — and so does `serve`'s exit, which
+after withdrawing what the quoter believes is live reads the venue's open
+orders and cancels anything of ours still there, as a warning: each one is the
+engine having lost track of an order it placed.
 
 **`live_feed.hpp` and `feedback_fanout.hpp` are here for the same reason
 `depth_feed_bridge` is not.** A component with one caller belongs beside that
 caller, and a component with two belongs below both: the bridge moved down into
-`strategy/` when the backtest needed it, and `spread_quoter` moved out of
-`backtest/` when `serve` became its second caller. These two have one caller
-each, and they are in the composition root because nothing below could host
-them — `market_data` links neither Boost nor `transport`, and `transport` must
+`simulation/` when `serve` became its second caller, and `spread_quoter` moved out of
+`backtest/` for the same reason. These two have one caller
+each, and they are in `session/` because nothing below could host them — `market_data` links neither Boost nor `transport`, and `transport` must
 not know what a depthUpdate is.
 
 ### optimisation/ — performance helpers

@@ -242,7 +242,7 @@ before outcomes in the same batch, so the join never spans a flush.
 Price priority is absolute: the matching loop walks the opposite ladder from
 `best()` and never reaches a worse price while a better one has quantity. What a
 venue chooses is the tie-break *between orders resting at the same price*, and
-`EXCHANGE` takes it as a construction parameter
+`order_book` takes it as a construction parameter
 ([`allocation_policy`](../src/order_book/allocation_policy.hpp)), fixed for the
 book's life the way a listing's matching algorithm is fixed for a session.
 
@@ -288,7 +288,7 @@ would have to be rewritten behind every cancel, charging the matching path for a
 number only a reader wants.
 
 The offline counterpart is
-[`strategy::backtest::queue_position_book`](../src/strategy/backtest/queue_position.hpp),
+[`simulation::queue_position_book`](../src/simulation/queue_position.hpp),
 which *estimates* the same quantity from a venue's aggregate depth feed, because
 a replay has no order identities to count. The two are not interchangeable: this
 one is exact and about books this process owns.
@@ -300,7 +300,7 @@ The aggressive side of the same walk. `volume_at_price` and a touch cannot answe
 book showing forty levels can still be thin. Both books therefore answer it
 directly:
 
-| | `engine::EXCHANGE::estimate_sweep` | `market_data::l2_book::sweep_asks` / `sweep_bids` |
+| | `engine::order_book::estimate_sweep` | `market_data::l2_book::sweep_asks` / `sweep_bids` |
 |---|---|---|
 | Over | the book this process matches in | the depth the venue publishes |
 | Units | ticks and lots | the feed's scaled decimals |
@@ -339,7 +339,7 @@ strategy ─▶ risk gate ─▶ [ wire ] ─▶ fill model ─▶ partition
         live:    a steady timer delivers, armed from next_due_ns()
 ```
 
-[`backtest::wire`](../src/strategy/backtest/wire.hpp) is the model and is
+[`simulation::wire`](../src/simulation/wire.hpp) is the model and is
 clock-agnostic; [`session::latency_pipe`](../src/session/latency_pipe.hpp) is what
 gives it a driver on the live path. Only PLACE and CANCEL are delayed — ADD and
 REDUCE mirror depth the venue already has, and delaying those would make the

@@ -35,12 +35,12 @@ int cmd_account(const account_settings &settings) {
 		break;
 	case venue::environment::testnet:
 		spdlog::info("talking to {}: its own book, its own thin liquidity",
-					 to_string(settings.env));
+					 settings.env);
 		break;
 	case venue::environment::demo:
 		spdlog::info("talking to {}: fake balances against depth that tracks "
 					 "the live order_book",
-					 to_string(settings.env));
+					 settings.env);
 		break;
 	}
 

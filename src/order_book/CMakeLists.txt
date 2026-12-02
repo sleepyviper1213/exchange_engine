@@ -11,7 +11,7 @@
 # Links `orders` and `core` and nothing else. It knows what an order is and how
 # to allocate; it does not know what a command is, what a partition is, or that
 # anything is listening.
-add_library(order_book SHARED
+add_library(order_book
 	price_level.cpp
 	order_book.cpp
 

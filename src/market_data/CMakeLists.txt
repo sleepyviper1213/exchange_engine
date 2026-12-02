@@ -1,4 +1,4 @@
-add_library(market_data SHARED
+add_library(market_data
     binance/binance_depth.cpp
     binance/binance_trade.cpp
     binance/depth_feed.cpp

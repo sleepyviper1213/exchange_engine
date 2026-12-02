@@ -18,7 +18,14 @@ if(EXCHANGE_BUILD_BENCHMARKS)
     add_subdirectory(benchmark)
 endif()
 
-if(EXCHANGE_BUILD_TESTS)
+if(EXCHANGE_BUILD_TESTS OR EXCHANGE_BUILD_FUZZERS)
     enable_testing()
+endif()
+
+if(EXCHANGE_BUILD_TESTS)
     add_subdirectory(test)
+endif()
+
+if(EXCHANGE_BUILD_FUZZERS)
+    add_subdirectory(fuzz)
 endif()

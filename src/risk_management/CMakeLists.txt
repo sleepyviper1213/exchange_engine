@@ -1,4 +1,4 @@
-add_library(risk_management SHARED
+add_library(risk_management
 	hooks/post_trade/fill_burst.cpp
 	hooks/post_trade/monitor.cpp
 	hooks/post_trade/order_trade_ratio.cpp

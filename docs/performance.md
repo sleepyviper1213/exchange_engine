@@ -106,7 +106,7 @@ The id index is **done** and this document asked for it: it was
 `std::unordered_map<order_id, Location>`, a node allocation per resting order
 and a pointer chase per cancel, and it is now
 `boost::unordered_flat_map<order_id_t, detail::order_location>`
-([EXCHANGE.hpp](../src/order_book/EXCHANGE.hpp)) — open addressing, which is
+([order_book.hpp](../src/order_book/order_book.hpp)) — open addressing, which is
 what [Order of work](#order-of-work) item 4 asked for. No before/after was
 captured, so the win is unquantified in exactly the way item 1 already is.
 
@@ -224,7 +224,29 @@ Unmeasured here: AVX2, AVX-512 and NEON. This machine has none of them, so
 those paths are compile-verified and dispatch-verified only, and the CI runners
 are where those numbers have to come from.
 
-### Pre-trade risk — measured, and inside budget
+### L2 updates — the cached flat book, measured
+
+`experimental::cached_optimised_order_book<N>`
+([cached_optimised_order_book.hpp](../src/order_book/cached_optimised_order_book.hpp))
+is the fixed-capacity, price-sorted array book that caches its own touch.
+Machine A, `windows-msvc` Release, 2026-10-21, 5 repetitions, sampled through
+`latency.fixture.hpp` (`clock_ns` 11.1). `UpdateFeedMix` is the figure to quote:
+mostly overwrites near the touch, with some inserts and removals. The other two
+rows bracket it.
+
+| Depth per side | `UpdateFeedMix` p50 / p99 / p999 | `UpdateOverwriteTouch` p50 / p99 | `UpdateThroughput` |
+|---|---:|---:|---:|
+| 8 | 30.7 / 52.2 / 70.0 ns | 20.2 / 40.5 ns | 31.0M/s |
+| 128 | 49.2 / 117.7 / 180.5 ns | 22.8 / 43.0 ns | 19.3M/s |
+| 1024 | 66.4 / 836.5 / 1178 ns | 24.5 / 47.9 ns | 13.9M/s |
+
+The touch overwrite is flat across depths, because the caching works and the
+level's line is always resident. The feed mix is not. Its p50 grows about 2× from
+8 to 1024, but its p99 grows 16×, because at depth 1024 an insert or erase near
+the touch shifts the whole side. That tail is the argument for a shallow `N`
+rather than for "keep everything". 128 is also `l2_book`'s default depth.
+
+### Pre-trade risk — measured
 
 The one path here with numbers rather than a cost model. `risk_gate` sits inline
 between a strategy host and the gateway
@@ -239,23 +261,31 @@ Run the risk family **on its own**, not as part of the whole suite — see
 [Measurement](#measurement) for why the full-suite figures are 1.5–2.5× worse and
 must not be quoted.
 
-| Benchmark | A (x86-64) | B (M1) | Budget |
-|---|---:|---:|---|
-| `BM_LimitsInspectPass` | 14.9 ns | 6.85 ns | 50 ns |
-| `BM_LimitsInspectBreach` | 15.4 ns | 6.87 ns | 50 ns |
-| `BM_PositionApplyFill` | 2.02 ns | 3.85 ns | 100 ns |
-| `BM_PositionRead` | 4.98 ns | 1.58 ns | 100 ns |
-| `BM_PositionSnapshot` | 2.96 ns | 1.59 ns | 100 ns |
-| `BM_RateHeadroom` | 2.29 ns | 0.51 ns | — |
-| `BM_LedgerInsertRetire` | 11.5 ns | 4.11 ns | — |
-| `BM_GateSubmitBatch/1` | 74.8 ns/order | 44.8 ns/order | 200 ns |
-| `BM_GateSubmitBatch/16` | 42.8 ns/order | 17.4 ns/order | 200 ns |
-| `BM_GateSubmitBatch/64` | 41.2 ns/order | 20.2 ns/order | 200 ns |
-| `BM_GateSubmitBatch/256` | 43.8 ns/order | 17.8 ns/order | 200 ns |
+| Benchmark | A (x86-64) | A, 2026-10-21 | B (M1) | Budget |
+|---|---:|---:|---:|---|
+| `BM_LimitsInspectPass` | 14.9 ns | — | 6.85 ns | 50 ns |
+| `BM_LimitsInspectBreach` | 15.4 ns | — | 6.87 ns | 50 ns |
+| `BM_PositionApplyFill` | 2.02 ns | — | 3.85 ns | 100 ns |
+| `BM_PositionRead` | 4.98 ns | — | 1.58 ns | 100 ns |
+| `BM_PositionSnapshot` | 2.96 ns | — | 1.59 ns | 100 ns |
+| `BM_RateHeadroom` | 2.29 ns | — | 0.51 ns | — |
+| `BM_LedgerInsertRetire` | 11.5 ns | — | 4.11 ns | — |
+| `BM_GateSubmitBatch/1` | 74.8 ns/order | 119 ns/order | 44.8 ns/order | 200 ns |
+| `BM_GateSubmitBatch/16` | 42.8 ns/order | 81.3 ns/order | 17.4 ns/order | 200 ns |
+| `BM_GateSubmitBatch/64` | 41.2 ns/order | 79.1 ns/order | 20.2 ns/order | 200 ns |
+| `BM_GateSubmitBatch/256` | 43.8 ns/order | 76.8 ns/order | 17.8 ns/order | 200 ns |
+| `BM_GateSubmitAndFill` | — | 141 ns | — | — |
 
 B is roughly 2.2× faster across the board, which matches the ratio of the pure
 arithmetic — so the difference is machine and toolchain, not anything
 algorithmic. `BM_PositionApplyFill` is the one inversion and is discussed below.
+
+**The 2026-10-21 column is 1.6–1.9× the first one at every batch size ≥ 16**,
+from a `BM_Gate`-only run (`windows-msvc` Release, 5 repetitions, cv 0.7–6%).
+Since the first column was recorded the gate has gained mp-units strong types,
+fees, modify, the mass-cancel ledger and the `fill_booking` split, and nothing
+in between was measured, so the factor is real and not yet attributed. Still
+2.5× inside budget per order at the batch size `strategy_engine` flushes.
 
 **What an observer costs, and why the answer is "nothing measurable".** A gate
 with a logging observer attached is the configuration `serve` runs, and it is the
@@ -280,6 +310,12 @@ a bound (well under a nanosecond per refusal) and the absence of anything
 surprising. The one deterministic figure is the counter: the observer adds one
 pointer, taking the gate from 360 to 368 bytes, and it lands in the slot
 `[[no_unique_address]]` was keeping free for an empty one.
+
+Re-run 2026-10-21, `windows-msvc` Release, 5 repetitions: 2415 against 2559 ns
+median at 64 (stddev 91 and 140), 647 against 685 at 16, and the logger *faster*
+at a batch of one (84 against 97). The sign flips with batch size, so the
+conclusion stands. `gate_bytes` now reads 472 and 480: the gate has grown 112
+bytes, and the observer still costs exactly one pointer.
 
 Two design choices are what hold it there, and both would show up in this pair if
 they were removed: the level check is inline in the header while the formatting is
@@ -330,29 +366,39 @@ machine A can resolve, so no number is claimed for it.
 
 Means cannot answer a latency budget. `latency.bench.cpp` times individual calls
 through the cycle counter in [latency.fixture.hpp](../benchmark/latency.fixture.hpp),
-pinned, and reports the distribution. Machine A, `--benchmark_min_time=3s`,
-`pinned=1`, harness noise floor `clock_ns=14.8`:
+pinned, and reports the distribution. Machine A, `windows-msvc` Release,
+2026-10-21, `--benchmark_min_time=2s`, mean of 5 repetitions, `pinned=1`,
+harness noise floor `clock_ns=11.1`. The earlier column is the first recording
+(`--benchmark_min_time=3s`, `clock_ns=14.8`):
 
-| Benchmark | p50 | p99 | Budget | |
-|---|---:|---:|---:|:--|
-| `BM_GateLatency_LimitCheck` | 20.8 ns | 43.6 ns | 50 ns | pass |
-| `BM_GateLatency_PositionApply` | <1 ns | 6.3 ns | 100 ns | pass |
-| `BM_GateLatency_PositionRead` | 7.1 ns | 14.0 ns | 100 ns | pass |
-| `BM_GateLatency_SubmitBatch/16`, per order | 18.7 ns | 41.3 ns | 200 ns | pass |
-| `BM_GateLatency_SubmitBatch/64`, per order | 17.5 ns | 37.1 ns | 200 ns | pass |
-| `BM_GateLatency_Submit`, batch of one | 116.8 ns | 389.1 ns | 200 ns | **fails at p99** |
+| Benchmark | p50 | p99 | earlier p50 / p99 | Budget | |
+|---|---:|---:|---:|---:|:--|
+| `BM_GateLatency_LimitCheck` | 33.4 ns | 81.5 ns | 20.8 / 43.6 | 50 ns | **fails at p99** |
+| `BM_GateLatency_PositionApply` | 1.4 ns | 13.7 ns | <1 / 6.3 | 100 ns | pass |
+| `BM_GateLatency_PositionRead` | 0 ns | 14.2 ns | 7.1 / 14.0 | 100 ns | pass |
+| `BM_GateLatency_SubmitBatch/16`, per order | 31.5 ns | 84.1 ns | 18.7 / 41.3 | 200 ns | pass |
+| `BM_GateLatency_SubmitBatch/64`, per order | 29.2 ns | 75.4 ns | 17.5 / 37.1 | 200 ns | pass |
+| `BM_GateLatency_Submit`, batch of one | 92.5 ns | 304.2 ns | 116.8 / 389.1 | 200 ns | **fails at p99** |
+
+**`risk_gate::inspect` has left its 50 ns budget at p99.** The p50 moved
+20.8 → 33.4 and the p99 43.6 → 81.5 (cv 16% across repetitions), the same
+1.6–1.9× the batched means show above, so the per-order rule check is where the
+growth landed. TODO.md P5 #32 carries the bisection. The batched paths stay
+2.4× inside their own budget.
 
 **Batching is not an optimisation here, it is the difference between meeting the
 budget and missing it.** A batch of one puts the clock read, the breaker load and
-the position read on a single order, and its p99 is 389 ns — nearly twice the
+the position read on a single order, and its p99 is 304 ns — half again over the
 budget. At the batch size `strategy_engine` actually flushes, the same work is
-41 ns per order at p99, five times inside. Anything driving the gate one command
-at a time is outside what has been measured to work.
+84 ns per order at p99. Anything driving the gate one command at a time is
+outside what has been measured to work. The batch of one is also the only row
+that improved, and nothing yet explains why.
 
-`BM_GateLatency_SubmitNoClock` isolates how much of that is Windows: p50 84.9 and
-p99 315.9 against 116.8 and 389.1 with the real clock, so `steady_clock::now()`
-contributes about 32 ns at p50 and 73 ns at p99. It is read once per
-`submit_range`, so that whole cost divides by the batch size.
+`BM_GateLatency_SubmitNoClock` isolates how much of that is Windows: p50 80.0 and
+p99 283.9 against 92.5 and 304.2 with the real clock, so `steady_clock::now()`
+contributes about 12 ns at p50 and 20 ns at p99 (32 and 73 at the first
+recording). It is read once per `submit_range`, so that whole cost divides by
+the batch size.
 
 **What a quantile here means.** The sample at zero-based rank `floor(q * n)`,
 clamped into range — so p99 of 100 samples is the 100th, not the 99th. One rule,
@@ -385,22 +431,30 @@ inside budget, so this is a curiosity rather than a problem, but it is the one
 place where the single-writer relaxed load/store idiom is not uniformly cheap
 and it should be re-checked in the generated code before being relied on.
 
-### Order processing — measured, and 38x inside budget
+### Order processing — measured, and over 30x inside budget
 
 Machine A (8 x 3510 MHz, 32 KiB L1d / 256 KiB L2 / 8 MiB L3),
-`windows-msvc` Release. An "item" is one inbound command through
+`windows-msvc` Release, 5 repetitions. An "item" is one inbound command through
 `engine_partition::submit`, which is what the 10 us budget is written in.
 
-| | wall ns/item | budget | |
-|---|---|---|---|
-| `BM_MatchingEngine_MatchThroughput/4096` | 239 | 10 us | 42x inside |
-| `BM_MatchingEngine_MatchThroughput/32768` | 261 | 10 us | 38x inside |
-| `BM_MatchingEngine_QueueThroughput/32768` | 68 | — | queue + dispatch, no matching |
-| `BM_MatchingEngine_TwoThreadPipeline/262144` | 262 | 10 us | 38x inside |
-| `BM_CrossOneLevel/price_time/1024` | 17.9 /fill | — | |
-| `BM_CrossOneLevel/pro_rata/1024` | 41.5 /fill | — | pro-rata divides, price-time walks |
+| | wall ns/item | earlier | budget | |
+|---|---:|---:|---|---|
+| `BM_MatchingEngine_MatchThroughput/4096` | 209 | 239 | 10 us | 48x inside |
+| `BM_MatchingEngine_MatchThroughput/32768` | 217 | 261 | 10 us | 46x inside |
+| `BM_MatchingEngine_QueueThroughput/32768` | 60 | 68 | — | queue + dispatch, no matching |
+| `BM_MatchingEngine_TwoThreadPipeline/262144` | 315 | 262 | 10 us | 32x inside, see below |
+| `BM_CrossOneLevel/price_time/1024` | 20.4 /fill | 17.9 | — | |
+| `BM_CrossOneLevel/pro_rata/1024` | 43.8 /fill | 41.5 | — | pro-rata divides, price-time walks |
 
-So matching is ~260 ns against a 10 us budget, of which ~68 ns is the queue and
+Recorded 2026-10-21. The cross rows come from a `BM_CrossOneLevel`-only run; the
+others come from a run that filtered several families together, which the
+[Measurement](#measurement) rules say inflates single-threaded figures, so the
+`MatchThroughput` and `QueueThroughput` improvements are a floor. The pipeline
+row is the opposite case: it is the one multithreaded family in that run, it is
+20% worse, and it has not been re-run on its own. Treat it as unconfirmed. Both
+cross rows moved 5–14%, inside the 30% this machine can resolve.
+
+So matching is ~210 ns against a 10 us budget, of which ~60 ns is the queue and
 drain loop and the rest is the book. Small ranges are not comparable: at
 `/8` and `/16` the per-pass `order_manager::clear` and the sink call dominate
 and the figure is 3x worse, which says nothing about the steady state.
@@ -471,7 +525,7 @@ the one thing this file may not do.
 `engine_partition` an optional `partition_metrics*` — see
 [directory_layout.md](directory_layout.md) and the class comments in
 [engine_partition.hpp](../src/execution/engine_partition.hpp).
-Measured with `exchange_bench` on machine A (see [Pre-trade risk](#pre-trade-risk--measured-and-inside-budget)
+Measured with `exchange_bench` on machine A (see [Pre-trade risk](#pre-trade-risk--measured)
 for the full spec), `--benchmark_repetitions=5 --benchmark_report_aggregates_only=true`,
 mean of 5 reps. Run the `Metrics` and `EnginePartitionLatency` families **on
 their own**, not as part of the whole suite — see [Measurement](#measurement).
@@ -498,15 +552,21 @@ a mean this close to `clock_ns` is measuring the clock as much as the code.
 **Cost on the path that actually uses them** — `engine_partition::drain()`,
 batch of 64 crossing commands, with vs. without a `partition_metrics*`:
 
-| | p50 | p99 | p999 |
-|---|---:|---:|---:|
-| No metrics | 1182 ns | 2707 ns | 10686 ns |
-| With metrics | 1234 ns | 2616 ns | 10556 ns |
+| | p50 | p99 | p999 | earlier p50 / p99 / p999 |
+|---|---:|---:|---:|---:|
+| No metrics | 2015 ns | 4826 ns | 11709 ns | 1182 / 2707 / 10686 |
+| With metrics | 1971 ns | 5090 ns | 11517 ns | 1234 / 2616 / 10556 |
 
-The "with" column is not uniformly worse — p99 and p999 both landed *lower*
-than the unmetered run, which is noise (run-to-run stddev on p50 alone was
-25–140 ns across the five reps), not a real speedup from adding
-instrumentation. The honest reading is that one `steady_clock` pair, three
+Re-run 2026-10-21, `windows-msvc` Release, 5 repetitions, `clock_ns` 11.1. Both
+rows moved together, about 1.7× at p50 and 1.8× at p99, which is the same factor
+the risk gate shows over the same period and is likewise unattributed. The
+comparison *between* the rows is what this table is for, and it holds in both
+runs.
+
+The "with" column is not uniformly worse — p50 and p999 landed *lower*
+than the unmetered run this time, p99 and p999 the time before, which is noise
+(stddev on p99 was 190–670 ns across the five reps), not a real speedup from
+adding instrumentation. The honest reading is that one `steady_clock` pair, three
 `counter::add`s and one `histogram::record` per drained batch are not
 resolvable against this machine's noise floor at this batch size — inside
 budget with room to spare, the same conclusion the risk-gate table reaches
@@ -516,14 +576,32 @@ for its own batched fixed costs.
 sampler above timed with RDTSC was *also* timed by `partition_metrics`
 through the real `scoped_timer` in `engine_partition::drain()`, so its own
 `histogram::snapshot` can be read back and compared: `p50=2047 ns,
-p99=4095 ns, p999=16383 ns` over the run's accumulated samples, against the
-sampler's exact `p50=1234 ns, p99=2616 ns, p999=10556 ns`. The bucketed
+p99=8191 ns, p999=16383 ns` over the run's accumulated samples, against the
+sampler's exact `p50=1971 ns, p99=5090 ns, p999=11517 ns`. The bucketed
 figures are all *higher* than the exact ones — expected, since
 `histogram.hpp` reports a bucket's upper bound, not the true value, trading
 that for O(1) bounded memory on an always-on path (see its header comment).
-2047 as the answer for a true p50 of 1234 is the coarseness that trade buys:
+8191 as the answer for a true p99 of 5090 is the coarseness that trade buys:
 right octave, not the exact value, and that gap is constant per octave, not a
 bug to chase.
+
+**Journalling is the drain's largest cost by a wide margin.**
+`engine_partition_journal.bench.cpp` drains the same batch of 64 with and without
+a `record_log` attached, `flush()` outside the sample:
+
+| | p50 | p99 | p999 |
+|---|---:|---:|---:|
+| `DrainNoJournal` | 2025 ns | 5119 ns | 11771 ns |
+| `DrainJournalled` | 14360 ns | 119948 ns | 190225 ns |
+
+That is about 190 ns per command at p50 for the append alone, seven times the
+whole unjournalled drain, and a p99 that is 23× rather than 7×. The bench was
+written to decide whether a per-command `fwrite` was measurable overhead on a
+single-writer log. It is, though the bench does not split the lock from the
+copy. TODO.md P5 #33 carries the two fixes the bench names (one batched append per drain, or the platform's unlocked `fwrite`). Wall
+time per iteration is 1.10 ms against 0.195 ms CPU, so `flush()` blocks on the
+device for most of each loop; that is the durability barrier and is not in the
+sample.
 
 **Against the ask's headline numbers.** The `<2 µs` / `10M msg/s` / `<50%
 CPU` targets this work was asked to validate are the same three this document
@@ -634,7 +712,7 @@ fast. Rules:
   throughput-limited cost with overlap. Quote whichever the target asks for.
 
 `benchmark/` already covers the pieces — `market_replay`, `matching_engine`,
-`EXCHANGE`, `snapshot_load`, `parse_fixed_point`, `risk/gate`, and the SPSC
+`order_book`, `snapshot_load`, `parse_fixed_point`, `risk/gate`, and the SPSC
 queue comparison suite. What is missing is an end-to-end gate per target and a
 committed baseline to regress against. The risk table above is the first such
 baseline; it names the machine because a number without one is not a baseline.

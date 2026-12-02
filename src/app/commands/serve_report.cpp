@@ -202,7 +202,6 @@ void report_run(const serving_session &run,
 	// limit binding (worth knowing). Only the rules that fired are listed, so a
 	// run with nothing configured prints nothing.
 	for (const risk::hooks::breach rule : risk::hooks::ALL_BREACHES) {
-		if (rule == risk::hooks::breach::NONE) continue;
 		const std::uint64_t hits = run.gate().breaches(rule);
 		if (hits != 0) spdlog::info("  refused by {}: {}", rule, hits);
 	}
@@ -262,7 +261,7 @@ void report_run(const serving_session &run,
 				spdlog::warn(
 					"           {} refused because {}",
 					sent.refused_by[why],
-					message(static_cast<session::gateway_refusal>(why)));
+					static_cast<session::gateway_refusal>(why));
 		if (routed.reconciliations != 0 || routed.unreadable_reads != 0)
 			spdlog::info("           reconciled {} time(s) ({} unreadable): {} "
 						 "orphan(s) cancelled, {} order(s) presumed gone, {} "

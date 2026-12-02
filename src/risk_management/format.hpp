@@ -14,11 +14,10 @@
  * once in the report that counts them - and each copy carried its own list of
  * rule names to test against. A mask is a composite value, so how it reads is
  * the module's business and not its callers'; @c ALL_BREACHES is the list, and
- * it is generated from the same X-macro the enum is.
+ * it is reflected from the enum itself.
  *
  * @par Worst-first, matching what a client is told
- * The rules print in @c RISK_BREACH_LIST's order, which is the order that
- * decides
+ * The rules print in bit order, which is the order that decides
  * @c first_reason - so the leftmost name in this string is the one reason the
  * client received, and everything after it is what the log knows and the client
  * does not. That correspondence is the point of printing the whole set.
@@ -37,11 +36,9 @@ struct fmt::formatter<exchange::risk::hooks::breach_set>
 			if (reasons.is_empty()) return fmt::format_to(out, "none");
 
 			bool first = true;
+			// ALL_BREACHES holds no NONE, which would otherwise pass every
+			// `test` - zero bits are a member of every mask.
 			for (const hooks::breach rule : hooks::ALL_BREACHES) {
-				// NONE is the "no rule" enumerator and is a member of every
-				// mask under a `test` that compares zero bits, so it is skipped
-				// explicitly rather than filtered by the set. @see ALL_BREACHES
-				if (rule == hooks::breach::NONE) continue;
 				if (!reasons.test(rule)) continue;
 				// The separator is written on its own rather than chosen with
 				// a ternary over two format strings: fmt requires a

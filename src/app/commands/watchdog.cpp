@@ -45,7 +45,7 @@ int cmd_watchdog(const watchdog_settings &settings) {
 				 "without a heartbeat",
 				 settings.heartbeat_file.string(),
 				 settings.symbol,
-				 to_string(settings.env),
+				 settings.env,
 				 settings.stale_ms);
 
 	// Armed while the writer is alive; fired once per outage.

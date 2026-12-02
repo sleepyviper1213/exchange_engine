@@ -312,12 +312,12 @@ int cmd_serve(const serve_settings &settings,
 		case venue::environment::testnet:
 			spdlog::info("sending orders to {}: its own book, its own thin "
 						 "liquidity",
-						 to_string(settings.env));
+						 settings.env);
 			break;
 		case venue::environment::demo:
 			spdlog::info("sending orders to {}: fake balances against depth "
 						 "that tracks the live order_book",
-						 to_string(settings.env));
+						 settings.env);
 			break;
 		}
 	}

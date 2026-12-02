@@ -43,10 +43,10 @@
         {
             "name": "coverage-options",
             "hidden": true,
-            "description": "Debug and RelWithDebInfo only - the two configurations enable_coverage instruments.",
+            "description": "Debug only, instrumented for coverage.",
             "inherits": "vcpkg-base",
             "cacheVariables": {
-                "CMAKE_CONFIGURATION_TYPES": "Debug;RelWithDebInfo",
+                "CMAKE_CONFIGURATION_TYPES": "Debug",
                 "EXCHANGE_ENABLE_COVERAGE": "ON",
                 "EXCHANGE_ENABLE_UNITY_BUILD": "OFF",
                 "EXCHANGE_ENABLE_PCH": "ON",
@@ -77,74 +77,29 @@
             }
         },
         {
-            "name": "sanitizer-options",
+            "name": "fuzz-options",
             "hidden": true,
-            "description": "Shared by every sanitizer preset. IPO is off: LTO inlines away the frames a sanitizer report is made of.",
+            "description": "libFuzzer harnesses only, Debug so assert() stays live, ASan and UBSan through plain flags rather than a sanitizer configuration. Static libraries because coverage counters inside a shared object do not reach the fuzzer on every platform. Tests and benchmarks are off: this tree exists to build exchange_fuzz.",
             "inherits": "vcpkg-base",
             "cacheVariables": {
-                "EXCHANGE_ENABLE_UNITY_BUILD": "ON",
+                "CMAKE_CONFIGURATION_TYPES": "Debug",
+                "CMAKE_CXX_FLAGS_DEBUG": "-O1 -g",
+                "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer",
+                "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined",
+                "BUILD_SHARED_LIBS": "OFF",
+                "EXCHANGE_BUILD_TESTS": "OFF",
+                "EXCHANGE_BUILD_BENCHMARKS": "OFF",
+                "EXCHANGE_BUILD_FUZZERS": "ON",
+                "EXCHANGE_FUZZ_ENGINE": "libFuzzer",
+                "EXCHANGE_ENABLE_UNITY_BUILD": "OFF",
+                "EXCHANGE_ENABLE_PCH": "OFF",
                 "EXCHANGE_ENABLE_CCACHE": "ON",
                 "EXCHANGE_ENABLE_IPO": "OFF",
-                "EXCHANGE_WARNINGS_AS_ERRORS": "ON",
-                "EXCHANGE_WARN_UNSAFE_BUFFERS": "OFF",
-                "EXCHANGE_HARDENING": "ON",
-                "EXCHANGE_HARDENING_UBSAN_TRAP": "OFF",
                 "EXCHANGE_ENABLE_COVERAGE": "OFF",
-                "EXCHANGE_ENABLE_STATIC_ANALYZERS": "OFF"
-            }
-        },
-        {
-            "name": "asan-options",
-            "hidden": true,
-            "inherits": "sanitizer-options",
-            "cacheVariables": {
-                "CMAKE_CONFIGURATION_TYPES": "AddressSanitizer",
-                "EXCHANGE_SANITIZER": "Address"
-            }
-        },
-        {
-            "name": "tsan-options",
-            "hidden": true,
-            "inherits": "sanitizer-options",
-            "cacheVariables": {
-                "CMAKE_CONFIGURATION_TYPES": "ThreadSanitizer",
-                "EXCHANGE_SANITIZER": "Thread"
-            }
-        },
-        {
-            "name": "ubsan-options",
-            "hidden": true,
-            "inherits": "sanitizer-options",
-            "cacheVariables": {
-                "CMAKE_CONFIGURATION_TYPES": "UndefinedSanitizer",
-                "EXCHANGE_SANITIZER": "Undefined"
-            }
-        },
-        {
-            "name": "lsan-options",
-            "hidden": true,
-            "inherits": "sanitizer-options",
-            "cacheVariables": {
-                "CMAKE_CONFIGURATION_TYPES": "LeakSanitizer",
-                "EXCHANGE_SANITIZER": "Leak"
-            }
-        },
-        {
-            "name": "msan-options",
-            "hidden": true,
-            "inherits": "sanitizer-options",
-            "cacheVariables": {
-                "CMAKE_CONFIGURATION_TYPES": "MemorySanitizer",
-                "EXCHANGE_SANITIZER": "Memory"
-            }
-        },
-        {
-            "name": "hwasan-options",
-            "hidden": true,
-            "inherits": "sanitizer-options",
-            "cacheVariables": {
-                "CMAKE_CONFIGURATION_TYPES": "HWAddressSanitizer",
-                "EXCHANGE_SANITIZER": "HWAddress"
+                "EXCHANGE_ENABLE_STATIC_ANALYZERS": "OFF",
+                "EXCHANGE_WARNINGS_AS_ERRORS": "ON",
+                "EXCHANGE_HARDENING": "ON",
+                "EXCHANGE_HARDENING_UBSAN_TRAP": "OFF"
             }
         }
     ]

@@ -9,11 +9,14 @@
         {
             "name": "linux-gcc",
             "displayName": "Linux GCC",
-            "description": "Debug, Release and RelWithDebInfo. Unity batching, ccache and IPO on.",
+            "description": "One Ninja Multi-Config tree: Debug, Release, RelWithDebInfo, AddressSanitizer, ThreadSanitizer, UndefinedSanitizer and LeakSanitizer. Only the sanitizer configurations are instrumented.",
             "inherits": [
                 "dev-options",
                 "linux-gcc-toolchain"
-            ]
+            ],
+            "cacheVariables": {
+                "EXCHANGE_SANITIZER": "Address;Thread;Undefined;Leak"
+            }
         },
         {
             "name": "linux-gcc-safety",
@@ -27,7 +30,7 @@
         {
             "name": "linux-gcc-coverage",
             "displayName": "Linux GCC / coverage",
-            "description": "Debug and RelWithDebInfo with coverage instrumentation. Unity batching and ccache off. See docs/coverage.md.",
+            "description": "Debug with coverage instrumentation. Unity batching and ccache off. See docs/coverage.md.",
             "inherits": [
                 "coverage-options",
                 "linux-gcc-toolchain"
@@ -39,42 +42,6 @@
             "description": "clang-tidy and cppcheck as compiler launchers over one Debug configuration. Both run during compilation, so building is running them and the workflow needs no test step.",
             "inherits": [
                 "analysis-options",
-                "linux-gcc-toolchain"
-            ]
-        },
-        {
-            "name": "linux-gcc-asan",
-            "displayName": "Linux GCC / ASan",
-            "description": "AddressSanitizer. GCC and Clang fold UBSan into this config.",
-            "inherits": [
-                "asan-options",
-                "linux-gcc-toolchain"
-            ]
-        },
-        {
-            "name": "linux-gcc-tsan",
-            "displayName": "Linux GCC / TSan",
-            "description": "ThreadSanitizer. The only check for core/concurrency/.",
-            "inherits": [
-                "tsan-options",
-                "linux-gcc-toolchain"
-            ]
-        },
-        {
-            "name": "linux-gcc-ubsan",
-            "displayName": "Linux GCC / UBSan",
-            "description": "UndefinedBehaviorSanitizer, standalone.",
-            "inherits": [
-                "ubsan-options",
-                "linux-gcc-toolchain"
-            ]
-        },
-        {
-            "name": "linux-gcc-lsan",
-            "displayName": "Linux GCC / LSan",
-            "description": "LeakSanitizer. Linux only; Leak.cmake bails on WIN32 and APPLE.",
-            "inherits": [
-                "lsan-options",
                 "linux-gcc-toolchain"
             ]
         }
@@ -106,33 +73,28 @@
             "configuration": "Debug"
         },
         {
-            "name": "linux-gcc-coverage-relwithdebinfo",
-            "configurePreset": "linux-gcc-coverage",
-            "configuration": "RelWithDebInfo"
-        },
-        {
             "name": "linux-gcc-analysis",
             "configurePreset": "linux-gcc-analysis",
             "configuration": "Debug"
         },
         {
             "name": "linux-gcc-asan",
-            "configurePreset": "linux-gcc-asan",
+            "configurePreset": "linux-gcc",
             "configuration": "AddressSanitizer"
         },
         {
             "name": "linux-gcc-tsan",
-            "configurePreset": "linux-gcc-tsan",
+            "configurePreset": "linux-gcc",
             "configuration": "ThreadSanitizer"
         },
         {
             "name": "linux-gcc-ubsan",
-            "configurePreset": "linux-gcc-ubsan",
+            "configurePreset": "linux-gcc",
             "configuration": "UndefinedSanitizer"
         },
         {
             "name": "linux-gcc-lsan",
-            "configurePreset": "linux-gcc-lsan",
+            "configurePreset": "linux-gcc",
             "configuration": "LeakSanitizer"
         }
     ],
@@ -168,33 +130,27 @@
             "configuration": "Debug"
         },
         {
-            "name": "linux-gcc-coverage-relwithdebinfo",
-            "inherits": "test-base",
-            "configurePreset": "linux-gcc-coverage",
-            "configuration": "RelWithDebInfo"
-        },
-        {
             "name": "linux-gcc-asan",
             "inherits": "asan-test-base",
-            "configurePreset": "linux-gcc-asan",
+            "configurePreset": "linux-gcc",
             "configuration": "AddressSanitizer"
         },
         {
             "name": "linux-gcc-tsan",
             "inherits": "tsan-test-base",
-            "configurePreset": "linux-gcc-tsan",
+            "configurePreset": "linux-gcc",
             "configuration": "ThreadSanitizer"
         },
         {
             "name": "linux-gcc-ubsan",
             "inherits": "ubsan-test-base",
-            "configurePreset": "linux-gcc-ubsan",
+            "configurePreset": "linux-gcc",
             "configuration": "UndefinedSanitizer"
         },
         {
             "name": "linux-gcc-lsan",
             "inherits": "lsan-test-base",
-            "configurePreset": "linux-gcc-lsan",
+            "configurePreset": "linux-gcc",
             "configuration": "LeakSanitizer"
         }
     ],
@@ -290,24 +246,6 @@
             ]
         },
         {
-            "name": "linux-gcc-coverage-relwithdebinfo",
-            "displayName": "Linux GCC / coverage / RelWithDebInfo",
-            "steps": [
-                {
-                    "type": "configure",
-                    "name": "linux-gcc-coverage"
-                },
-                {
-                    "type": "build",
-                    "name": "linux-gcc-coverage-relwithdebinfo"
-                },
-                {
-                    "type": "test",
-                    "name": "linux-gcc-coverage-relwithdebinfo"
-                }
-            ]
-        },
-        {
             "name": "linux-gcc-analysis",
             "displayName": "Linux GCC / analysis",
             "steps": [
@@ -327,7 +265,7 @@
             "steps": [
                 {
                     "type": "configure",
-                    "name": "linux-gcc-asan"
+                    "name": "linux-gcc"
                 },
                 {
                     "type": "build",
@@ -345,7 +283,7 @@
             "steps": [
                 {
                     "type": "configure",
-                    "name": "linux-gcc-tsan"
+                    "name": "linux-gcc"
                 },
                 {
                     "type": "build",
@@ -363,7 +301,7 @@
             "steps": [
                 {
                     "type": "configure",
-                    "name": "linux-gcc-ubsan"
+                    "name": "linux-gcc"
                 },
                 {
                     "type": "build",
@@ -381,7 +319,7 @@
             "steps": [
                 {
                     "type": "configure",
-                    "name": "linux-gcc-lsan"
+                    "name": "linux-gcc"
                 },
                 {
                     "type": "build",

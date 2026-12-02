@@ -1,4 +1,4 @@
-add_library(venue SHARED
+add_library(venue
     binance/api_error.cpp
     binance/exchange_info.cpp
     binance/order.cpp

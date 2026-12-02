@@ -1,4 +1,4 @@
-add_library(orders SHARED
+add_library(orders
     order.cpp
     order_state.cpp
     outcome.cpp

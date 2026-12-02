@@ -1,4 +1,4 @@
-add_library(strategy_backtest SHARED
+add_library(strategy_backtest
     markout_recorder.cpp
     tape_audit.cpp
 )
