@@ -21,6 +21,16 @@
 #include <cstddef>
 #include <cstdint>
 
+// Highway's AVX3 target string names the `evex512` feature, which Clang 22
+// rejects; it then drops the whole target attribute, so every intrinsic in the
+// AVX3 pass is "inlined into a function without avx512f". The four AVX-512
+// targets are left out there until the pinned Highway catches up. Nothing is
+// lost on the dev machine, which has no AVX2, let alone AVX-512.
+#if defined(__clang__) && __clang_major__ >= 22 && !defined(HWY_DISABLED_TARGETS)
+#define HWY_DISABLED_TARGETS \
+	(HWY_AVX3 | HWY_AVX3_DL | HWY_AVX3_ZEN4 | HWY_AVX3_SPR)
+#endif
+
 #undef HWY_TARGET_INCLUDE
 #define HWY_TARGET_INCLUDE "core/simd/ladder.cpp"
 #include "hwy/foreach_target.h" // IWYU pragma: keep
