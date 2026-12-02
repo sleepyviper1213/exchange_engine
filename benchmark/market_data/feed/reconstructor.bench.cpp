@@ -35,7 +35,7 @@ namespace {
 sequence_t seed_sequence(const replay::ReplayData &data) {
 	if (data.feed.empty()) return 0;
 	const auto first = binance::sequence_of(data.feed.front()).first();
-	return exchange::core::util::saturating_sub(first, 1LL);
+	return exchange::core::util::saturating_sub(first, decltype(first){1});
 }
 
 book_snapshot seed_for(const replay::ReplayData &data) {
