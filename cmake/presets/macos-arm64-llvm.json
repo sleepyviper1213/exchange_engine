@@ -19,15 +19,6 @@
             }
         },
         {
-            "name": "macos-arm64-llvm-safety",
-            "displayName": "macOS arm64 Homebrew LLVM / safety",
-            "description": "Debug only, every safety option on: hardening at debug level, trapping UBSan and -Wunsafe-buffer-usage. IPO off.",
-            "inherits": [
-                "safety-options",
-                "llvm-toolchain"
-            ]
-        },
-        {
             "name": "macos-arm64-llvm-coverage",
             "displayName": "macOS arm64 Homebrew LLVM / coverage",
             "description": "Debug with coverage instrumentation. Unity batching and ccache off. See docs/coverage.md.",
@@ -52,11 +43,6 @@
             "name": "macos-arm64-llvm-relwithdebinfo",
             "configurePreset": "macos-arm64-llvm",
             "configuration": "RelWithDebInfo"
-        },
-        {
-            "name": "macos-arm64-llvm-safety",
-            "configurePreset": "macos-arm64-llvm-safety",
-            "configuration": "Debug"
         },
         {
             "name": "macos-arm64-llvm-coverage-debug",
@@ -97,12 +83,6 @@
             "inherits": "test-base",
             "configurePreset": "macos-arm64-llvm",
             "configuration": "RelWithDebInfo"
-        },
-        {
-            "name": "macos-arm64-llvm-safety",
-            "inherits": "test-base",
-            "configurePreset": "macos-arm64-llvm-safety",
-            "configuration": "Debug"
         },
         {
             "name": "macos-arm64-llvm-coverage-debug",
@@ -181,24 +161,6 @@
                 {
                     "type": "test",
                     "name": "macos-arm64-llvm-relwithdebinfo"
-                }
-            ]
-        },
-        {
-            "name": "macos-arm64-llvm-safety",
-            "displayName": "macOS arm64 Homebrew LLVM / safety / Debug",
-            "steps": [
-                {
-                    "type": "configure",
-                    "name": "macos-arm64-llvm-safety"
-                },
-                {
-                    "type": "build",
-                    "name": "macos-arm64-llvm-safety"
-                },
-                {
-                    "type": "test",
-                    "name": "macos-arm64-llvm-safety"
                 }
             ]
         },

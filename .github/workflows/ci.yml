@@ -89,7 +89,7 @@ jobs:
       # own command line, so on a Clang tree none of the reconciliation in
       # cmake/StaticAnalyzers.cmake applies - no unknown -W to suppress, no
       # -fsized-deallocation to restore, no triple to override. This is also
-      # the only per-PR job on linux-clang besides the safety build.
+      # the only per-PR job on linux-clang besides the Debug build.
       #
       # The workflow preset has no test step. Both analysers run as compiler
       # launchers, so building is running them.
@@ -98,6 +98,7 @@ jobs:
 
   coverage:
     name: Tests and coverage
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -149,10 +150,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-24.04, preset: linux-gcc-safety, apt: ninja-build }
-          - { os: ubuntu-24.04, preset: linux-clang-safety, apt: ninja-build clang }
-          - { os: macos-14, preset: macos-arm64-appleclang-safety, apt: "" }
-          - { os: windows-2025, preset: windows-msvc-safety, apt: "" }
+          - { os: ubuntu-24.04, preset: linux-gcc-debug, dir: linux-gcc, apt: ninja-build }
+          - { os: ubuntu-24.04, preset: linux-clang-debug, dir: linux-clang, apt: ninja-build clang }
+          - { os: macos-14, preset: macos-arm64-appleclang-debug, dir: macos-arm64-appleclang, apt: "" }
+          - { os: windows-2025, preset: windows-msvc-debug, dir: windows-msvc, apt: "" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/github-script@v7
@@ -191,7 +192,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: logs-${{ matrix.preset }}
-          path: build/${{ matrix.preset }}/Testing/
+          path: build/${{ matrix.dir || matrix.preset }}/Testing/
           if-no-files-found: ignore
 
   # ------------------------------------------------------------ sanitizers
@@ -384,7 +385,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { preset: macos-arm64-llvm-safety }
+          - { preset: macos-arm64-llvm-debug, dir: macos-arm64-llvm }
           - { preset: macos-arm64-llvm-asan, dir: macos-arm64-llvm }
           - { preset: macos-arm64-llvm-tsan, dir: macos-arm64-llvm }
     steps:

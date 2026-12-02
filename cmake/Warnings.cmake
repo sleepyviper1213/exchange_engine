@@ -120,15 +120,15 @@ function(set_warnings target)
         if(EXCHANGE_WARN_UNSAFE_BUFFERS)
             _exchange_warning_flag_supported(-Wunsafe-buffer-usage _has_ubu)
             if(_has_ubu)
-                list(APPEND _ob_warnings -Wunsafe-buffer-usage)
+                list(APPEND _ob_warnings "$<$<CONFIG:Debug>:-Wunsafe-buffer-usage>")
                 # Never promote this to -Werror: it fires on most pointer
                 # arithmetic and is an adoption aid, not a CI gate.
-                list(APPEND _ob_warnings -Wno-error=unsafe-buffer-usage)
+                list(APPEND _ob_warnings "$<$<CONFIG:Debug>:-Wno-error=unsafe-buffer-usage>")
             endif()
             _exchange_warning_flag_supported(-fsafe-buffer-usage-suggestions
                                                _has_sbus)
             if(_has_sbus)
-                list(APPEND _ob_warnings -fsafe-buffer-usage-suggestions)
+                list(APPEND _ob_warnings "$<$<CONFIG:Debug>:-fsafe-buffer-usage-suggestions>")
             endif()
         endif()
 

@@ -16,15 +16,6 @@
             ]
         },
         {
-            "name": "windows-mingw-safety",
-            "displayName": "Windows x64 MinGW / safety",
-            "description": "Debug only, every safety option on: hardening at debug level, trapping UBSan and -Wunsafe-buffer-usage. IPO off.",
-            "inherits": [
-                "safety-options",
-                "mingw-toolchain"
-            ]
-        },
-        {
             "name": "windows-mingw-coverage",
             "displayName": "Windows x64 MinGW / coverage",
             "description": "Debug with coverage instrumentation. Unity batching and ccache off. See docs/coverage.md.",
@@ -60,11 +51,6 @@
             "configuration": "RelWithDebInfo"
         },
         {
-            "name": "windows-mingw-safety",
-            "configurePreset": "windows-mingw-safety",
-            "configuration": "Debug"
-        },
-        {
             "name": "windows-mingw-coverage-debug",
             "configurePreset": "windows-mingw-coverage",
             "configuration": "Debug"
@@ -93,12 +79,6 @@
             "inherits": "test-base",
             "configurePreset": "windows-mingw",
             "configuration": "RelWithDebInfo"
-        },
-        {
-            "name": "windows-mingw-safety",
-            "inherits": "test-base",
-            "configurePreset": "windows-mingw-safety",
-            "configuration": "Debug"
         },
         {
             "name": "windows-mingw-coverage-debug",
@@ -159,24 +139,6 @@
                 {
                     "type": "test",
                     "name": "windows-mingw-relwithdebinfo"
-                }
-            ]
-        },
-        {
-            "name": "windows-mingw-safety",
-            "displayName": "Windows x64 MinGW / safety / Debug",
-            "steps": [
-                {
-                    "type": "configure",
-                    "name": "windows-mingw-safety"
-                },
-                {
-                    "type": "build",
-                    "name": "windows-mingw-safety"
-                },
-                {
-                    "type": "test",
-                    "name": "windows-mingw-safety"
                 }
             ]
         },

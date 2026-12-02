@@ -17,15 +17,6 @@
             "cacheVariables": {
                 "EXCHANGE_SANITIZER": "Address;Thread"
             }
-        },
-        {
-            "name": "macos-arm64-appleclang-safety",
-            "displayName": "macOS arm64 AppleClang / safety",
-            "description": "Debug only, every safety option on: hardening at debug level, trapping UBSan and -Wunsafe-buffer-usage. IPO off.",
-            "inherits": [
-                "safety-options",
-                "appleclang-toolchain"
-            ]
         }
     ],
     "buildPresets": [
@@ -43,11 +34,6 @@
             "name": "macos-arm64-appleclang-relwithdebinfo",
             "configurePreset": "macos-arm64-appleclang",
             "configuration": "RelWithDebInfo"
-        },
-        {
-            "name": "macos-arm64-appleclang-safety",
-            "configurePreset": "macos-arm64-appleclang-safety",
-            "configuration": "Debug"
         },
         {
             "name": "macos-arm64-appleclang-asan",
@@ -78,12 +64,6 @@
             "inherits": "test-base",
             "configurePreset": "macos-arm64-appleclang",
             "configuration": "RelWithDebInfo"
-        },
-        {
-            "name": "macos-arm64-appleclang-safety",
-            "inherits": "test-base",
-            "configurePreset": "macos-arm64-appleclang-safety",
-            "configuration": "Debug"
         },
         {
             "name": "macos-arm64-appleclang-asan",
@@ -150,24 +130,6 @@
                 {
                     "type": "test",
                     "name": "macos-arm64-appleclang-relwithdebinfo"
-                }
-            ]
-        },
-        {
-            "name": "macos-arm64-appleclang-safety",
-            "displayName": "macOS arm64 AppleClang / safety / Debug",
-            "steps": [
-                {
-                    "type": "configure",
-                    "name": "macos-arm64-appleclang-safety"
-                },
-                {
-                    "type": "build",
-                    "name": "macos-arm64-appleclang-safety"
-                },
-                {
-                    "type": "test",
-                    "name": "macos-arm64-appleclang-safety"
                 }
             ]
         },

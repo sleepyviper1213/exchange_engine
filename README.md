@@ -171,8 +171,8 @@ cmake --workflow --preset windows-mingw-debug  # all three
 A configure preset is `<toolchain>[-<purpose>]`. The toolchains are
 `windows-mingw`, `windows-msvc`, `macos-arm64-appleclang`, `macos-arm64-llvm`,
 `linux-gcc` and `linux-clang`. The purposes narrow what the tree can do:
-*(none)* is the daily driver (unity batching, ccache, IPO), `-safety` turns on
-hardening and trapping UBSan, `-coverage` instruments, `-analysis` runs
+*(none)* is the daily driver (unity batching, ccache, IPO; hardening on in every
+configuration but Release, Debug adding trapping UBSan), `-coverage` instruments, `-analysis` runs
 clang-tidy and cppcheck, and each sanitizer runs as a configuration of its OS's tree rather than a
 separate build directory.
 

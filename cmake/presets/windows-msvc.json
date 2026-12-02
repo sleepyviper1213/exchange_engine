@@ -19,18 +19,6 @@
                 "EXCHANGE_SANITIZER": "Address",
                 "EXCHANGE_ENABLE_UNITY_BUILD": "OFF"
             }
-        },
-        {
-            "name": "windows-msvc-safety",
-            "displayName": "Windows x64 MSVC / safety",
-            "description": "Debug only, every safety option on: hardening at debug level, trapping UBSan and -Wunsafe-buffer-usage. IPO off.",
-            "inherits": [
-                "safety-options",
-                "msvc-toolchain"
-            ],
-            "cacheVariables": {
-                "EXCHANGE_ENABLE_UNITY_BUILD": "OFF"
-            }
         }
     ],
     "buildPresets": [
@@ -48,11 +36,6 @@
             "name": "windows-msvc-relwithdebinfo",
             "configurePreset": "windows-msvc",
             "configuration": "RelWithDebInfo"
-        },
-        {
-            "name": "windows-msvc-safety",
-            "configurePreset": "windows-msvc-safety",
-            "configuration": "Debug"
         },
         {
             "name": "windows-msvc-asan",
@@ -78,12 +61,6 @@
             "inherits": "test-base",
             "configurePreset": "windows-msvc",
             "configuration": "RelWithDebInfo"
-        },
-        {
-            "name": "windows-msvc-safety",
-            "inherits": "test-base",
-            "configurePreset": "windows-msvc-safety",
-            "configuration": "Debug"
         },
         {
             "name": "windows-msvc-asan",
@@ -144,24 +121,6 @@
                 {
                     "type": "test",
                     "name": "windows-msvc-relwithdebinfo"
-                }
-            ]
-        },
-        {
-            "name": "windows-msvc-safety",
-            "displayName": "Windows x64 MSVC / safety / Debug",
-            "steps": [
-                {
-                    "type": "configure",
-                    "name": "windows-msvc-safety"
-                },
-                {
-                    "type": "build",
-                    "name": "windows-msvc-safety"
-                },
-                {
-                    "type": "test",
-                    "name": "windows-msvc-safety"
                 }
             ]
         },

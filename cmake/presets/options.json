@@ -7,7 +7,7 @@
         {
             "name": "dev-options",
             "hidden": true,
-            "description": "Day-to-day iteration: all three ordinary configurations, precompiled header, ccache.",
+            "description": "Day-to-day iteration: all three ordinary configurations, precompiled header, ccache. Hardening is on everywhere but Release; Debug adds trapping UBSan and -Wunsafe-buffer-usage.",
             "inherits": "vcpkg-base",
             "cacheVariables": {
                 "EXCHANGE_ENABLE_UNITY_BUILD": "OFF",
@@ -15,27 +15,9 @@
                 "EXCHANGE_ENABLE_CCACHE": "ON",
                 "EXCHANGE_ENABLE_IPO": "ON",
                 "EXCHANGE_WARNINGS_AS_ERRORS": "ON",
-                "EXCHANGE_WARN_UNSAFE_BUFFERS": "OFF",
-                "EXCHANGE_HARDENING": "ON",
-                "EXCHANGE_HARDENING_UBSAN_TRAP": "OFF",
-                "EXCHANGE_ENABLE_STATIC_ANALYZERS": "OFF",
-                "EXCHANGE_ENABLE_COVERAGE": "OFF"
-            }
-        },
-        {
-            "name": "safety-options",
-            "hidden": true,
-            "description": "Debug only, every safety option on. Hardening and trapping UBSan are tree-wide rather than per-configuration, which is why this narrows CMAKE_CONFIGURATION_TYPES instead of sharing a tree with Release.",
-            "inherits": "vcpkg-base",
-            "cacheVariables": {
-                "CMAKE_CONFIGURATION_TYPES": "Debug",
-                "EXCHANGE_HARDENING": "debug",
-                "EXCHANGE_HARDENING_UBSAN_TRAP": "ON",
                 "EXCHANGE_WARN_UNSAFE_BUFFERS": "ON",
-                "EXCHANGE_WARNINGS_AS_ERRORS": "ON",
-                "EXCHANGE_ENABLE_UNITY_BUILD": "ON",
-                "EXCHANGE_ENABLE_CCACHE": "ON",
-                "EXCHANGE_ENABLE_IPO": "OFF",
+                "EXCHANGE_HARDENING": "ON",
+                "EXCHANGE_HARDENING_UBSAN_TRAP": "ON",
                 "EXCHANGE_ENABLE_STATIC_ANALYZERS": "OFF",
                 "EXCHANGE_ENABLE_COVERAGE": "OFF"
             }

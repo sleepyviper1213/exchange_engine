@@ -200,8 +200,15 @@ if(_enable_hardening)
                 set(_macro _LIBCPP_HARDENING_MODE_DEBUG)
             endif()
             if(_macro)
-                list(APPEND EXCHANGE_HARDENING_DEFINITIONS
-                     _LIBCPP_HARDENING_MODE=${_macro})
+                if(_libcpp_mode STREQUAL "FAST")
+                    list(APPEND EXCHANGE_HARDENING_DEFINITIONS
+                         "$<$<CONFIG:Debug>:_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG>"
+                         "$<$<NOT:$<CONFIG:Debug>>:_LIBCPP_HARDENING_MODE=${_macro}>")
+                    string(APPEND _d_log "_LIBCPP_HARDENING_MODE=DEBUG (Debug) ")
+                else()
+                    list(APPEND EXCHANGE_HARDENING_DEFINITIONS
+                         _LIBCPP_HARDENING_MODE=${_macro})
+                endif()
                 string(APPEND _d_log "_LIBCPP_HARDENING_MODE=${_macro} ")
             endif()
             unset(_macro)
@@ -255,29 +262,21 @@ if(_enable_hardening)
         check_pie_supported(OUTPUT_VARIABLE _ob_pie_msg LANGUAGES CXX)
     endif()
 
-    # Optional UBSan trap (not a RH flag; opt-in)
+    # Trapping UBSan, Debug only: the checks land on the hot path.
     if(EXCHANGE_HARDENING_UBSAN_TRAP AND NOT MSVC)
         _exchange_cxx_flag_supported("-fsanitize=undefined" _has_ubsan)
         _exchange_cxx_flag_supported("-fsanitize-trap=undefined" _has_ubsan_trap)
         if(_has_ubsan AND _has_ubsan_trap)
-            # Do not stack trap-UBSan on top of sanitizer configs that already
-            # pass -fsanitize=undefined (or an incompatible sanitizer runtime).
-            if(_ob_san_cfg_genex)
-                set(_ubsan_ok "$<NOT:${_ob_san_cfg_genex}>")
-                list(APPEND EXCHANGE_HARDENING_COMPILE_OPTIONS
-                     "$<${_ubsan_ok}:-fsanitize=undefined>"
-                     "$<${_ubsan_ok}:-fsanitize-trap=undefined>")
-                list(APPEND EXCHANGE_HARDENING_LINK_OPTIONS
-                     "$<${_ubsan_ok}:-fsanitize=undefined>"
-                     "$<${_ubsan_ok}:-fsanitize-trap=undefined>")
-            else()
-                list(APPEND EXCHANGE_HARDENING_COMPILE_OPTIONS
-                     -fsanitize=undefined -fsanitize-trap=undefined)
-                list(APPEND EXCHANGE_HARDENING_LINK_OPTIONS
-                     -fsanitize=undefined -fsanitize-trap=undefined)
-            endif()
-            string(APPEND _c_log "-fsanitize=undefined -fsanitize-trap=undefined (non-sanitizer configs) ")
-            string(APPEND _l_log "-fsanitize=undefined -fsanitize-trap=undefined (non-sanitizer configs) ")
+            set(_ubsan_ok "$<CONFIG:Debug>")
+            foreach(_cfg IN LISTS EXCHANGE_SANITIZER_CONFIGS)
+                set(_ubsan_ok "$<AND:${_ubsan_ok},$<NOT:$<CONFIG:${_cfg}>>>")
+            endforeach()
+            foreach(_flag -fsanitize=undefined -fsanitize-trap=undefined)
+                list(APPEND EXCHANGE_HARDENING_COMPILE_OPTIONS "$<${_ubsan_ok}:${_flag}>")
+                list(APPEND EXCHANGE_HARDENING_LINK_OPTIONS "$<${_ubsan_ok}:${_flag}>")
+            endforeach()
+            string(APPEND _c_log "-fsanitize=undefined -fsanitize-trap=undefined (Debug) ")
+            string(APPEND _l_log "-fsanitize=undefined -fsanitize-trap=undefined (Debug) ")
             unset(_ubsan_ok)
         endif()
     endif()
@@ -315,6 +314,21 @@ set_property(GLOBAL PROPERTY EXCHANGE_HARDENING_ENABLED ${_enable_hardening})
 # ---------------------------------------------------------------------------
 # Public helper
 # ---------------------------------------------------------------------------
+# Hardening is off in Release alone: Debug carries the safety checks and
+# RelWithDebInfo is hardened like the optimised build people actually profile.
+function(_exchange_harden_each target kind visibility)
+    foreach(_item IN LISTS ARGN)
+        set(_wrapped "$<$<NOT:$<CONFIG:Release>>:${_item}>")
+        if(kind STREQUAL "compile")
+            target_compile_options(${target} ${visibility} "${_wrapped}")
+        elseif(kind STREQUAL "define")
+            target_compile_definitions(${target} ${visibility} "${_wrapped}")
+        else()
+            target_link_options(${target} ${visibility} "${_wrapped}")
+        endif()
+    endforeach()
+endfunction()
+
 function(enable_hardening target)
     get_property(_on GLOBAL PROPERTY EXCHANGE_HARDENING_ENABLED)
     if(NOT _on)
@@ -339,44 +353,36 @@ function(enable_hardening target)
     endif()
 
     if(EXCHANGE_HARDENING_COMPILE_OPTIONS)
-        target_compile_options(${target} ${_priv}
-            ${EXCHANGE_HARDENING_COMPILE_OPTIONS})
+        _exchange_harden_each(${target} compile ${_priv} ${EXCHANGE_HARDENING_COMPILE_OPTIONS})
     endif()
 
     if(EXCHANGE_HARDENING_PUBLIC_COMPILE_OPTIONS)
-        target_compile_options(${target} ${_pub}
-            ${EXCHANGE_HARDENING_PUBLIC_COMPILE_OPTIONS})
+        _exchange_harden_each(${target} compile ${_pub} ${EXCHANGE_HARDENING_PUBLIC_COMPILE_OPTIONS})
     endif()
 
     if(EXCHANGE_HARDENING_C_COMPILE_OPTIONS)
         foreach(_flag IN LISTS EXCHANGE_HARDENING_C_COMPILE_OPTIONS)
-            target_compile_options(${target} ${_priv}
-                "$<$<COMPILE_LANGUAGE:C>:${_flag}>")
+            _exchange_harden_each(${target} compile ${_priv} "$<$<COMPILE_LANGUAGE:C>:${_flag}>")
         endforeach()
     endif()
 
     # PUBLIC: header-inline checks must agree across TUs (ODR).
     if(EXCHANGE_HARDENING_DEFINITIONS)
-        target_compile_definitions(${target} ${_pub}
-            ${EXCHANGE_HARDENING_DEFINITIONS})
+        _exchange_harden_each(${target} define ${_pub} ${EXCHANGE_HARDENING_DEFINITIONS})
     endif()
 
     if(EXCHANGE_HARDENING_LINK_OPTIONS)
         if(_type STREQUAL "STATIC_LIBRARY")
-            target_link_options(${target} INTERFACE
-                ${EXCHANGE_HARDENING_LINK_OPTIONS})
+            _exchange_harden_each(${target} link INTERFACE ${EXCHANGE_HARDENING_LINK_OPTIONS})
         elseif(_type STREQUAL "INTERFACE_LIBRARY")
-            target_link_options(${target} INTERFACE
-                ${EXCHANGE_HARDENING_LINK_OPTIONS})
+            _exchange_harden_each(${target} link INTERFACE ${EXCHANGE_HARDENING_LINK_OPTIONS})
         else()
-            target_link_options(${target} PRIVATE
-                ${EXCHANGE_HARDENING_LINK_OPTIONS})
+            _exchange_harden_each(${target} link PRIVATE ${EXCHANGE_HARDENING_LINK_OPTIONS})
         endif()
     endif()
 
     if(EXCHANGE_HARDENING_EXE_LINK_OPTIONS AND _type STREQUAL "EXECUTABLE")
-        target_link_options(${target} PRIVATE
-            ${EXCHANGE_HARDENING_EXE_LINK_OPTIONS})
+        _exchange_harden_each(${target} link PRIVATE ${EXCHANGE_HARDENING_EXE_LINK_OPTIONS})
     endif()
 
     # RH: -fpie -Wl,-pie on executables; PIC on libs so they can be linked in.

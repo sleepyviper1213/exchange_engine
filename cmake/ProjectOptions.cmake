@@ -27,12 +27,13 @@ option(EXCHANGE_ENABLE_STATIC_ANALYZERS "Run clang-tidy and cppcheck" OFF)
 option(EXCHANGE_ENABLE_CLANG_TIDY "Run clang-tidy only" OFF)
 option(EXCHANGE_ENABLE_CPPCHECK "Run cppcheck only" OFF)
 option(EXCHANGE_WARN_UNSAFE_BUFFERS
-    "Enable Clang -Wunsafe-buffer-usage (noisy; never promoted to error)"
+    "Enable Clang -Wunsafe-buffer-usage in Debug (noisy; never promoted to error)"
     OFF)
 
 # ON / fast    → enable with libc++ fast mode (recommended default)
 #
-# Hardening does NOT undefine NDEBUG. Release keeps assert() off; use
+# Hardening applies to every configuration except Release, and Debug is
+# hardened at libc++'s debug level. It does NOT undefine NDEBUG; use
 # libstdc++/libc++ lightweight checks instead. See ${CMAKE_CURRENT_LIST_DIR}/Hardening.cmake.
 set(EXCHANGE_HARDENING
     "ON"
@@ -48,7 +49,7 @@ set_property(
              debug)
 
 option(EXCHANGE_HARDENING_UBSAN_TRAP
-       "Trap on undefined behaviour instead of continuing (Clang/GCC)" OFF)
+       "Trap on undefined behaviour in Debug instead of continuing (Clang/GCC)" OFF)
 
 set(EXCHANGE_SANITIZER
     "OFF"
@@ -99,13 +100,6 @@ if(EXCHANGE_ENABLE_UNITY_BUILD)
     set(CMAKE_UNITY_BUILD_MODE BATCH)
     set(CMAKE_UNITY_BUILD_BATCH_SIZE 8)
     message(STATUS "Unity build: enabled with batch size of 8.")
-endif()
-
-if(EXCHANGE_HARDENING_UBSAN_TRAP AND EXCHANGE_SANITIZER)
-    message(
-        WARNING
-            "EXCHANGE_HARDENING_UBSAN_TRAP plus sanitizer configs both enable UBSan. "
-            "Trap flags are suppressed under sanitizer configs.")
 endif()
 
 # ---------------------------------------------------------------------------
