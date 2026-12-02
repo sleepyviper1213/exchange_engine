@@ -81,7 +81,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build cppcheck
-          scripts/install_clang.sh
+          scripts/install_toolchain.sh
       - name: Bootstrap vcpkg
         run: |
           git clone --depth 1 https://github.com/microsoft/vcpkg "$VCPKG_ROOT"
@@ -120,6 +120,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build gcovr
+          scripts/install_toolchain.sh
       - name: Bootstrap vcpkg
         run: |
           git clone --depth 1 https://github.com/microsoft/vcpkg "$VCPKG_ROOT"
@@ -174,7 +175,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update && sudo apt-get install -y ${{ matrix.apt }}
-          case "${{ matrix.apt }}" in *clang*) scripts/install_clang.sh ;; esac
+          scripts/install_toolchain.sh
       - name: Install toolchain (macOS)
         if: runner.os == 'macOS'
         run: brew install ninja
@@ -237,7 +238,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update && sudo apt-get install -y ${{ matrix.apt }}
-          case "${{ matrix.apt }}" in *clang*) scripts/install_clang.sh ;; esac
+          scripts/install_toolchain.sh
       - name: Install toolchain (macOS)
         if: runner.os == 'macOS'
         run: brew install ninja
@@ -293,7 +294,7 @@ jobs:
       - name: Install toolchain
         run: |
           sudo apt-get update && sudo apt-get install -y ninja-build
-          scripts/install_clang.sh
+          scripts/install_toolchain.sh
       - name: Bootstrap vcpkg
         run: |
           git clone --depth 1 https://github.com/microsoft/vcpkg "$VCPKG_ROOT"
@@ -358,7 +359,7 @@ jobs:
       - name: Install toolchain
         run: |
           sudo apt-get update && sudo apt-get install -y ninja-build
-          scripts/install_clang.sh
+          scripts/install_toolchain.sh
       - name: Bootstrap vcpkg
         run: |
           git clone --depth 1 https://github.com/microsoft/vcpkg "$VCPKG_ROOT"
