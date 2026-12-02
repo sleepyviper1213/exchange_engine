@@ -23,12 +23,13 @@
 
 // Highway's AVX3 target string names the `evex512` feature, which Clang 22
 // rejects; it then drops the whole target attribute, so every intrinsic in the
-// AVX3 pass is "inlined into a function without avx512f". The four AVX-512
-// targets are left out there until the pinned Highway catches up. Nothing is
-// lost on the dev machine, which has no AVX2, let alone AVX-512.
-#if defined(__clang__) && __clang_major__ >= 22 && !defined(HWY_DISABLED_TARGETS)
-#define HWY_DISABLED_TARGETS \
-	(HWY_AVX3 | HWY_AVX3_DL | HWY_AVX3_ZEN4 | HWY_AVX3_SPR)
+// AVX3 pass is "inlined into a function without avx512f". The AVX-512 and
+// AVX10.2 targets are left out there until the pinned Highway catches up.
+// Nothing is lost on the dev machine, which has no AVX2, let alone AVX-512.
+#if defined(__clang__) && __clang_major__ >= 22 &&                             \
+	!defined(HWY_DISABLED_TARGETS)
+#define HWY_DISABLED_TARGETS                                                   \
+	(HWY_AVX3 | HWY_AVX3_DL | HWY_AVX3_ZEN4 | HWY_AVX3_SPR | HWY_AVX10_2)
 #endif
 
 #undef HWY_TARGET_INCLUDE
@@ -37,6 +38,7 @@
 #include "hwy/highway.h"
 
 HWY_BEFORE_NAMESPACE();
+
 namespace exchange::core::simd::HWY_NAMESPACE {
 namespace hn = hwy::HWY_NAMESPACE;
 
@@ -99,7 +101,9 @@ std::int64_t total_i64(const std::int64_t *sizes, std::size_t count) {
 	return accumulate(
 		tag,
 		count,
-		[tag, sizes](std::size_t index) { return hn::LoadU(tag, sizes + index); },
+		[tag, sizes](std::size_t index) {
+			return hn::LoadU(tag, sizes + index);
+		},
 		[sizes](std::size_t index) { return sizes[index]; });
 }
 
@@ -195,7 +199,8 @@ consumption consume_i32(const std::int32_t *sizes, std::size_t count,
 	std::size_t index = 0;
 	for (; index + lanes <= count; index += lanes) {
 		const std::int64_t block = hn::ReduceSum(
-			wide, hn::PromoteTo(wide, hn::LoadU(narrow, sizes + index)));
+			wide,
+			hn::PromoteTo(wide, hn::LoadU(narrow, sizes + index)));
 		if (block >= left) break;
 		left -= block;
 		result.filled += block;
@@ -234,7 +239,7 @@ void finish_interleaved(consumption &result, const std::int64_t *pairs,
 						std::size_t index, std::size_t levels,
 						std::int64_t &left) {
 	for (; index < levels && left > 0; ++index) {
-		const std::int64_t size = pairs[(2 * index) + 1];
+		const std::int64_t size  = pairs[(2 * index) + 1];
 		const std::int64_t taken = size < left ? size : left;
 		left -= taken;
 		result.filled += taken;
@@ -272,6 +277,7 @@ consumption consume_interleaved_i64(const std::int64_t *pairs,
 }
 
 } // namespace exchange::core::simd::HWY_NAMESPACE
+
 HWY_AFTER_NAMESPACE();
 
 #if HWY_ONCE
@@ -295,16 +301,14 @@ std::int64_t total(std::span<const std::int32_t> sizes) noexcept {
 
 consumption consume(std::span<const std::int64_t> sizes,
 					std::int64_t wanted) noexcept {
-	return HWY_DYNAMIC_DISPATCH(consume_i64)(sizes.data(),
-											 sizes.size(),
-											 wanted);
+	return HWY_DYNAMIC_DISPATCH(
+		consume_i64)(sizes.data(), sizes.size(), wanted);
 }
 
 consumption consume(std::span<const std::int32_t> sizes,
 					std::int64_t wanted) noexcept {
-	return HWY_DYNAMIC_DISPATCH(consume_i32)(sizes.data(),
-											 sizes.size(),
-											 wanted);
+	return HWY_DYNAMIC_DISPATCH(
+		consume_i32)(sizes.data(), sizes.size(), wanted);
 }
 
 std::int64_t total_interleaved(std::span<const std::int64_t> pairs) noexcept {
@@ -314,9 +318,8 @@ std::int64_t total_interleaved(std::span<const std::int64_t> pairs) noexcept {
 
 consumption consume_interleaved(std::span<const std::int64_t> pairs,
 								std::int64_t wanted) noexcept {
-	return HWY_DYNAMIC_DISPATCH(consume_interleaved_i64)(pairs.data(),
-														 pairs.size() / 2,
-														 wanted);
+	return HWY_DYNAMIC_DISPATCH(
+		consume_interleaved_i64)(pairs.data(), pairs.size() / 2, wanted);
 }
 
 } // namespace exchange::core::simd
