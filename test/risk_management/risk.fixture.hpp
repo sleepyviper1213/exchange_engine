@@ -22,7 +22,7 @@
 // using-directives on the engine namespaces. The scalars have to be spelled out
 // because these fixtures sit at global scope - nothing here is nested inside
 // `order_book`, so nothing is inherited from it.
-using exchange::foundation::chrono::monotonic_clock;
+using exchange::foundation::chrono::engine_clock;
 using exchange::foundation::chrono::monotonic_time;
 using exchange::foundation::chrono::nanosecond_clock;
 
@@ -48,7 +48,7 @@ inline constexpr symbol_id_t SYMBOL = 1;
  */
 [[nodiscard]] inline monotonic_time at_ns(std::uint64_t ns) {
 	return monotonic_time{
-		monotonic_clock::duration{static_cast<monotonic_clock::rep>(ns)}};
+		engine_clock::duration{static_cast<engine_clock::rep>(ns)}};
 }
 
 /**
@@ -62,8 +62,8 @@ inline constexpr symbol_id_t SYMBOL = 1;
 class manual_clock {
 public:
 	[[nodiscard]] monotonic_time now() const noexcept {
-		return monotonic_time{monotonic_clock::duration{
-			static_cast<monotonic_clock::rep>(*now_)}};
+		return monotonic_time{engine_clock::duration{
+			static_cast<engine_clock::rep>(*now_)}};
 	}
 
 	[[nodiscard]] std::uint64_t now_ns() const noexcept { return *now_; }

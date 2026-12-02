@@ -107,7 +107,7 @@ public:
 	 * count, which is what the gate already holds: the count it used to have to
 	 * hand over was a wall-clock reading as far as the type system could tell,
 	 * and a breach window measured on a clock NTP can step is a breaker that
-	 * stops counting or trips on nothing. @see foundation::chrono::monotonic_clock
+	 * stops counting or trips on nothing. @see foundation::chrono::engine_clock
 	 */
 	RISK_MANAGEMENT_EXPORT bool
 	record_breach(foundation::chrono::monotonic_time now) noexcept;

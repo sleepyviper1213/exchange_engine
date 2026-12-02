@@ -77,8 +77,12 @@ add_executable(exchange_test
     foundation/persistence/record_log.test.cpp
     foundation/persistence/replay.test.cpp
 
+    foundation/chrono/date_time.test.cpp
+    foundation/chrono/deadline_timer.test.cpp
+    foundation/chrono/elapsed_timer.test.cpp
     foundation/chrono/feed_clock.test.cpp
     foundation/chrono/ingress_clock.test.cpp
+    foundation/chrono/tick_clock.test.cpp
 
     core/scaled/fixed_point.test.cpp
     core/scaled/to_decimal.test.cpp
@@ -93,6 +97,7 @@ add_executable(exchange_test
     foundation/util/function_ref.test.cpp
     foundation/util/indirect.test.cpp
     foundation/util/predicate_ref.test.cpp
+    foundation/util/saturating.test.cpp
 
     market_data/binance/apply_depth_update.test.cpp
     market_data/binance/depth_snapshot_endpoint.test.cpp

@@ -24,7 +24,7 @@ namespace exchange::foundation::chrono {
  * ingress stamp, or an ingress stamp to a venue time, so the two cannot be
  * subtracted from one another at all.
  *
- * @par Why this one has a now() where monotonic_clock deliberately does not
+ * @par Why this one has a now() where engine_clock deliberately does not
  * That tag leaves @c now() to a template parameter because *which* monotonic
  * clock a gate reads is a deployment's choice - a replay wants recorded time, a
  * NIC-timestamped feed wants the hardware's. There is no such choice here. An

@@ -56,8 +56,8 @@ struct null_sink {
  * the point: the integer is visibly being read as an instant.
  */
 [[nodiscard]] inline foundation::chrono::monotonic_time at_ns(std::uint64_t ns) {
-	return foundation::chrono::monotonic_time{foundation::chrono::monotonic_clock::duration{
-		static_cast<foundation::chrono::monotonic_clock::rep>(ns)}};
+	return foundation::chrono::monotonic_time{foundation::chrono::engine_clock::duration{
+		static_cast<foundation::chrono::engine_clock::rep>(ns)}};
 }
 
 struct free_clock {
@@ -65,8 +65,8 @@ struct free_clock {
 
 	[[nodiscard]] foundation::chrono::monotonic_time now() const noexcept {
 		return foundation::chrono::monotonic_time{
-			foundation::chrono::monotonic_clock::duration{
-				static_cast<foundation::chrono::monotonic_clock::rep>(ns)}};
+			foundation::chrono::engine_clock::duration{
+				static_cast<foundation::chrono::engine_clock::rep>(ns)}};
 	}
 
 	[[nodiscard]] std::uint64_t now_ns() const noexcept { return ns; }

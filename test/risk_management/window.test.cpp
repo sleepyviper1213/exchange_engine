@@ -17,7 +17,7 @@
 
 #include <cstdint>
 
-using exchange::foundation::chrono::monotonic_clock;
+using exchange::foundation::chrono::engine_clock;
 using exchange::foundation::chrono::monotonic_time;
 using exchange::risk::window_of;
 
@@ -75,7 +75,7 @@ TEST(RiskWindow, AZeroWidthWindowIsTheInstantItself) {
 TEST(RiskWindow, IsUsableAtCompileTime) {
 	// constexpr because it sits inside rate_limiter::used, which is on the
 	// per-command screening path. @see risk_management/window.hpp
-	static_assert(window_of(monotonic_time{monotonic_clock::duration{2048}},
+	static_assert(window_of(monotonic_time{engine_clock::duration{2048}},
 							RISK_CLOCK_LOG2) == 2U);
 	SUCCEED();
 }

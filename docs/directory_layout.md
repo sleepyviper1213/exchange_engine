@@ -23,7 +23,7 @@ exchange-engine/
     │   ├── persistence/     Journaling, snapshots, replay
     │   ├── logging/         Async logging channels and lifecycle
     │   ├── metrics/         Counters, histograms, SLA monitor
-    │   ├── chrono/          Clocks: monotonic, wall, ingress, replay
+    │   ├── chrono/          Clocks and timers: monotonic, wall, ingress, replay, elapsed, deadline
     │   └── util/            Generic utilities
     ├── core/                Shared code that knows the business: prices, ladders
     │   ├── scaled/          Fixed-point scaled integers and decimal text

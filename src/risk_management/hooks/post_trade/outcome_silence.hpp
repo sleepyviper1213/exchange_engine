@@ -144,7 +144,7 @@ public:
 	 * operation that needs it: @c timeout_ns_ arrives from configuration as an
 	 * integer, so the comparison happens in nanoseconds either way. Doing it
 	 * here keeps @c is_silent a comparison of two durations rather than a
-	 * conversion and a comparison. @see foundation::chrono::monotonic_clock
+	 * conversion and a comparison. @see foundation::chrono::engine_clock
 	 */
 	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
 	silence_ns(foundation::chrono::monotonic_time now) const noexcept;

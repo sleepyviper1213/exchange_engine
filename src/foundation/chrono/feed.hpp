@@ -78,8 +78,8 @@ public:
 	/// it usable as monotonic time is @c advance_to refusing to move backwards,
 	/// and that refusal is why this can honestly hand back a @c monotonic_time.
 	[[nodiscard]] monotonic_time now() const noexcept {
-		return monotonic_time{monotonic_clock::duration{
-			static_cast<monotonic_clock::rep>(now_ns_)}};
+		return monotonic_time{engine_clock::duration{
+			static_cast<engine_clock::rep>(now_ns_)}};
 	}
 
 	/// @brief Deprecated: the raw reading. @see now

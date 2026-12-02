@@ -23,7 +23,7 @@
 namespace exchange::foundation::chrono {
 
 /// @brief Tag for engine-monotonic time.
-struct monotonic_clock;
+struct engine_clock;
 
 /// @brief The default monotonic clock: `steady_clock` in nanoseconds.
 struct steady_nanos;
@@ -36,6 +36,9 @@ class feed_clock;
 
 /// @brief A non-owning reader of a @c feed_clock.
 class clock_view;
+class date_time;
+struct tick_clock;
+struct wall_clock;
 
 // `nanosecond_clock` is deliberately absent: a concept cannot be forward
 // declared, and a header that wants to constrain on it wants clock.hpp anyway.
