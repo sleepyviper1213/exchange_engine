@@ -296,23 +296,7 @@ jobs:
           key: fuzz-corpus-${{ github.run_id }}
           restore-keys: fuzz-corpus-
       - name: Fuzz
-        shell: bash
-        env:
-          ASAN_OPTIONS: abort_on_error=1:strict_string_checks=1:detect_stack_use_after_return=1
-          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
-        run: |
-          mkdir -p fuzz-crashes
-          failed=0
-          for harness in build/linux-clang-fuzz/bin/Debug/fuzz_*; do
-            name=${harness##*/fuzz_}
-            mkdir -p "fuzz-corpus/$name"
-            echo "::group::$name for ${FUZZ_SECONDS}s"
-            "$harness" -max_total_time="$FUZZ_SECONDS" -timeout=10 -rss_limit_mb=2048 \
-              -print_final_stats=1 -artifact_prefix="fuzz-crashes/$name-" \
-              "fuzz-corpus/$name" "fuzz/corpus/$name" || failed=1
-            echo "::endgroup::"
-          done
-          exit "$failed"
+        run: scripts/fuzz.sh "$FUZZ_SECONDS"
       - name: Save corpus
         if: always()
         uses: actions/cache/save@v4
