@@ -80,7 +80,8 @@ jobs:
       - name: Install toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build clang clang-tidy cppcheck
+          sudo apt-get install -y ninja-build cppcheck
+          scripts/install_clang.sh
       - name: Bootstrap vcpkg
         run: |
           git clone --depth 1 https://github.com/microsoft/vcpkg "$VCPKG_ROOT"
@@ -171,7 +172,9 @@ jobs:
           echo "CMAKE_BUILD_PARALLEL_LEVEL=$n" >> "$GITHUB_ENV"
       - name: Install toolchain (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y ${{ matrix.apt }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y ${{ matrix.apt }}
+          case "${{ matrix.apt }}" in *clang*) scripts/install_clang.sh ;; esac
       - name: Install toolchain (macOS)
         if: runner.os == 'macOS'
         run: brew install ninja
@@ -232,7 +235,9 @@ jobs:
           echo "CMAKE_BUILD_PARALLEL_LEVEL=$n" >> "$GITHUB_ENV"
       - name: Install toolchain (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y ${{ matrix.apt }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y ${{ matrix.apt }}
+          case "${{ matrix.apt }}" in *clang*) scripts/install_clang.sh ;; esac
       - name: Install toolchain (macOS)
         if: runner.os == 'macOS'
         run: brew install ninja
@@ -286,7 +291,9 @@ jobs:
         shell: bash
         run: echo "CMAKE_BUILD_PARALLEL_LEVEL=$(getconf _NPROCESSORS_ONLN)" >> "$GITHUB_ENV"
       - name: Install toolchain
-        run: sudo apt-get update && sudo apt-get install -y ninja-build clang
+        run: |
+          sudo apt-get update && sudo apt-get install -y ninja-build
+          scripts/install_clang.sh
       - name: Bootstrap vcpkg
         run: |
           git clone --depth 1 https://github.com/microsoft/vcpkg "$VCPKG_ROOT"
@@ -349,7 +356,9 @@ jobs:
         shell: bash
         run: echo "CMAKE_BUILD_PARALLEL_LEVEL=$(getconf _NPROCESSORS_ONLN)" >> "$GITHUB_ENV"
       - name: Install toolchain
-        run: sudo apt-get update && sudo apt-get install -y ninja-build clang
+        run: |
+          sudo apt-get update && sudo apt-get install -y ninja-build
+          scripts/install_clang.sh
       - name: Bootstrap vcpkg
         run: |
           git clone --depth 1 https://github.com/microsoft/vcpkg "$VCPKG_ROOT"
