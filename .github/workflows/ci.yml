@@ -256,8 +256,8 @@ jobs:
 
   # ------------------------------------------------------------------ fuzz
   #
-  # libFuzzer needs Clang, so this is linux-clang only; the replay driver covers
-  # every other toolchain through ctest. The workflow preset replays fuzz/corpus/
+  # libFuzzer needs Clang, so this is linux-clang only (EXCHANGE_BUILD_FUZZERS is
+  # off everywhere else). The workflow preset replays fuzz/corpus/
   # first, so a checked-in crash fails in seconds before any time is spent
   # searching. Each harness then runs for a fixed budget: 60 s on a PR, 15 min
   # nightly, or whatever a dispatch asks for.

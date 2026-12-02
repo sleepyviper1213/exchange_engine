@@ -1,6 +1,6 @@
 include_guard(GLOBAL)
 
-if(NOT EXCHANGE_FUZZ_ENGINE STREQUAL "libFuzzer")
+if(NOT EXCHANGE_BUILD_FUZZERS)
     return()
 endif()
 
@@ -17,15 +17,14 @@ elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
 else()
     message(
         FATAL_ERROR
-            "EXCHANGE_FUZZ_ENGINE=libFuzzer needs Clang or MSVC; "
-            "${CMAKE_CXX_COMPILER_ID} ships no libFuzzer runtime. "
-            "EXCHANGE_FUZZ_ENGINE=replay still builds every harness.")
+            "EXCHANGE_BUILD_FUZZERS needs Clang or MSVC; "
+            "${CMAKE_CXX_COMPILER_ID} ships no libFuzzer runtime.")
 endif()
 
 if(BUILD_SHARED_LIBS)
     message(
         WARNING
-            "EXCHANGE_FUZZ_ENGINE=libFuzzer with BUILD_SHARED_LIBS=ON: "
+            "EXCHANGE_BUILD_FUZZERS with BUILD_SHARED_LIBS=ON: "
             "coverage inside a Windows DLL does not reach the fuzzer.")
 endif()
 

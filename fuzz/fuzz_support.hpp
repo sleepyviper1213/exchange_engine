@@ -23,9 +23,9 @@
 /**
  * @brief Report a broken property and abort.
  *
- * @c abort rather than a return code because a crash is the one signal both
- * drivers treat as a finding: libFuzzer saves the input that caused it, and
- * the replay driver's CTest test fails.
+ * @c abort rather than a return code because a crash is the one signal
+ * libFuzzer treats as a finding: it saves the input that caused it, and
+ * the corpus regression test fails.
  *
  * @note The MSVC CRT's default abort writes a dialog-sized message and raises
  *       Windows Error Reporting, which stalls an unattended run until someone
@@ -48,8 +48,8 @@
  * A harness's checks are the oracle - the only thing that turns "the fuzzer
  * ran" into "the property held" - so compiling them out under @c NDEBUG would
  * leave a fuzzer that can only ever find crashes. @c assert inside the engine
- * is a separate matter: the libFuzzer tree strips @c NDEBUG for that, and a
- * replay in Release runs without them. @see cmake/Fuzzing.cmake
+ * is a separate matter: the libFuzzer tree strips @c NDEBUG for that.
+ * @see cmake/Fuzzing.cmake
  */
 #define FUZZ_CHECK(cond)                                                       \
 	do {                                                                       \

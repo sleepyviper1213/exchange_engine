@@ -7,11 +7,7 @@ include_guard(GLOBAL)
 option(BUILD_SHARED_LIBS "Build the engine's modules as shared libraries" ON)
 option(EXCHANGE_BUILD_TESTS "Build tests" ${PROJECT_IS_TOP_LEVEL})
 option(EXCHANGE_BUILD_BENCHMARKS "Build benchmarks" ${PROJECT_IS_TOP_LEVEL})
-option(EXCHANGE_BUILD_FUZZERS "Build the fuzz harnesses" ${PROJECT_IS_TOP_LEVEL})
-set(EXCHANGE_FUZZ_ENGINE
-    "replay"
-    CACHE STRING "What drives the fuzz harnesses: replay | libFuzzer")
-set_property(CACHE EXCHANGE_FUZZ_ENGINE PROPERTY STRINGS replay libFuzzer)
+option(EXCHANGE_BUILD_FUZZERS "Build the libFuzzer harnesses (Clang or MSVC)" OFF)
 option(EXCHANGE_WITH_DPDK "Build the Linux DPDK kernel-bypass transport" OFF)
 option(EXCHANGE_WITH_NUMA
        "Bind arena pools to NUMA-local memory via libnuma (Linux only)" OFF)

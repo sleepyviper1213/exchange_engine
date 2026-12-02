@@ -90,7 +90,6 @@
                 "EXCHANGE_BUILD_TESTS": "OFF",
                 "EXCHANGE_BUILD_BENCHMARKS": "OFF",
                 "EXCHANGE_BUILD_FUZZERS": "ON",
-                "EXCHANGE_FUZZ_ENGINE": "libFuzzer",
                 "EXCHANGE_ENABLE_UNITY_BUILD": "OFF",
                 "EXCHANGE_ENABLE_PCH": "OFF",
                 "EXCHANGE_ENABLE_CCACHE": "ON",
