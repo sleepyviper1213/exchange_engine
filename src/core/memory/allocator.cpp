@@ -10,7 +10,10 @@ namespace exchange::core::memory {
 
 void malloc_resource::deallocate(void *price, std::size_t bytes,
 								 std::align_val_t align) noexcept {
-	::operator delete(price, bytes, align);
+	// The sized aligned overload is declared only under __cpp_sized_deallocation,
+	// which Clang over libstdc++ on Linux does not define.
+	(void)bytes;
+	::operator delete(price, align);
 }
 
 malloc_resource &default_resource() noexcept {
