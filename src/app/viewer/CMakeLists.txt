@@ -1,4 +1,5 @@
 qt_standard_project_setup(REQUIRES 6.5)
+qt_policy(SET QTP0004 NEW)
 
 qt_add_executable(exchange_viewer
     main.cpp
@@ -25,7 +26,12 @@ target_link_libraries(exchange_viewer
     Qt6::Quick
     Qt6::QuickControls2)
 
-set_target_properties(exchange_viewer PROPERTIES UNITY_BUILD OFF WIN32_EXECUTABLE ON)
+set_target_properties(exchange_viewer PROPERTIES UNITY_BUILD OFF)
+if(MINGW)
+	target_link_options(exchange_viewer PRIVATE -mwindows)
+else()
+	set_target_properties(exchange_viewer PROPERTIES WIN32_EXECUTABLE ON)
+endif()
 
 set_warnings(exchange_viewer)
 enable_hardening(exchange_viewer)

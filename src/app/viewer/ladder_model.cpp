@@ -20,11 +20,11 @@ int ladder_model::rowCount(const QModelIndex &parent) const {
 	return parent.isValid() ? 0 : static_cast<int>(rows_.size());
 }
 
-QVariant ladder_model::data(const QModelIndex &index, int role) const {
+QVariant ladder_model::data(const QModelIndex &index, int role_id) const {
 	if (!index.isValid() || index.row() < 0 || index.row() >= rows_.size())
 		return {};
 	const row &r = rows_[index.row()];
-	switch (role) {
+	switch (role_id) {
 	case PriceRole: return r.price;
 	case QtyRole: return r.qty;
 	case CumulativeRole: return r.cumulative;

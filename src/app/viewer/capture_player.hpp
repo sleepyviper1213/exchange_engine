@@ -42,7 +42,7 @@ namespace exchange::viewer {
  * pause in a recording is a pause on screen. Everything runs on the GUI thread:
  * a frame costs microseconds to decode and apply, far under the 16 ms tick.
  */
-class capture_player final : public QObject {
+class capture_player : public QObject {
 	Q_OBJECT
 	QML_NAMED_ELEMENT(CapturePlayer)
 

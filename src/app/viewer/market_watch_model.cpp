@@ -17,11 +17,11 @@ int market_watch_model::rowCount(const QModelIndex &parent) const {
 	return parent.isValid() ? 0 : static_cast<int>(rows_.size());
 }
 
-QVariant market_watch_model::data(const QModelIndex &index, int role) const {
+QVariant market_watch_model::data(const QModelIndex &index, int role_id) const {
 	if (!index.isValid() || index.row() < 0 || index.row() >= rows_.size())
 		return {};
 	const row &r = rows_[index.row()];
-	switch (role) {
+	switch (role_id) {
 	case SymbolRole: return r.symbol;
 	case BidRole: return r.bid;
 	case AskRole: return r.ask;

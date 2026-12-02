@@ -44,7 +44,7 @@ public:
 
 	[[nodiscard]] int rowCount(const QModelIndex &parent) const override;
 	[[nodiscard]] QVariant data(const QModelIndex &index,
-								int role) const override;
+								int role_id) const override;
 	[[nodiscard]] QHash<int, QByteArray> roleNames() const override;
 
 	void assign(std::span<const market_data::l2_book::price_level> levels,
