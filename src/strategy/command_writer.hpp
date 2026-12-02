@@ -8,7 +8,7 @@
 // `command_writer &` and stays a plain class rather than becoming a template on
 // somebody else's buffer size.
 
-#include "core/util/attributes.hpp"
+#include "foundation/util/attributes.hpp"
 #include "event/command.hpp"
 #include "fwd.hpp"
 #include "orders/order.hpp"

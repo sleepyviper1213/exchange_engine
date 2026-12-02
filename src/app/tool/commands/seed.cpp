@@ -1,7 +1,7 @@
 #include "seed.hpp"
 
-#include "core/logging.hpp"
-#include "core/util/slurp.hpp"
+#include "foundation/logging.hpp"
+#include "foundation/util/slurp.hpp"
 #include "market_data/binance/depth_parse_error.hpp"
 #include "market_data/binance/depth_snapshot.hpp"
 #include "market_data/binance/parse_depth.hpp"
@@ -57,7 +57,7 @@ bool is_diff_capture(std::string_view text, int price_decimals,
 std::optional<binance::depth_snapshot>
 load_seed_snapshot(const std::string &path, int price_decimals,
 				   int qty_decimals) {
-	const std::string json = exchange::core::util::slurp(path);
+	const std::string json = exchange::foundation::util::slurp(path);
 	if (json.empty()) {
 		spdlog::error("cannot read {} (missing or empty)", path);
 		return std::nullopt;

@@ -14,7 +14,7 @@
 // One flat aggregate of integers, for the reason report.hpp already gives: this
 // is what gets diffed between two strategy revisions. @see format.hpp
 
-#include "core/util/units_math.hpp"
+#include "foundation/util/units_math.hpp"
 #include "fwd.hpp"
 #include "orders/types.hpp"
 
@@ -36,7 +36,7 @@ using half_tick_lots_t =
  * @brief A price in half-ticks - the grid on which the midpoint of any two
  *        prices is exact.
  *
- * On ticks, @c core::util::midpoint of a bid and an ask one tick apart rounds
+ * On ticks, @c foundation::util::midpoint of a bid and an ask one tick apart rounds
  * toward the bid, and every odd spread puts the same half-tick bias into the
  * curve. On half-ticks both prices are even, so their midpoint is an integer
  * and nothing rounds: @c midpoint(in_half_ticks(bid), in_half_ticks(ask)).
@@ -55,7 +55,7 @@ using half_tick_price_t =
 ///        @c markout_recorder::on_mid is fed. @see half_tick_price_t
 [[nodiscard]] constexpr half_tick_price_t exact_mid(price_t bid,
 													price_t ask) noexcept {
-	return core::util::midpoint(in_half_ticks(bid), in_half_ticks(ask));
+	return foundation::util::midpoint(in_half_ticks(bid), in_half_ticks(ask));
 }
 
 /**

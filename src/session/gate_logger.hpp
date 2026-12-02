@@ -29,7 +29,7 @@ namespace exchange::session {
  */
 class gate_logger {
 public:
-	/// @brief Log to the risk channel. @see core::logging::channel
+	/// @brief Log to the risk channel. @see foundation::logging::channel
 	SESSION_EXPORT
 	gate_logger() noexcept;
 

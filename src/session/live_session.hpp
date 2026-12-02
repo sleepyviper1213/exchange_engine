@@ -79,12 +79,12 @@
 //     and a venue clock that steps turns an interval into a negative number;
 //   * the quoter's requote cadence is handed the venue's *event time*, because
 //     it is a statement about market activity rather than about wall time - the
-//     same reading `core::chrono::feed_clock` gives it over a capture, so a
+//     same reading `foundation::chrono::feed_clock` gives it over a capture, so a
 //     quoter behaves the same way live as it did in the replay that justified
 //     it.
 
-#include "core/chrono/clock.hpp"
-#include "core/chrono/wall.hpp"
+#include "foundation/chrono/clock.hpp"
+#include "foundation/chrono/wall.hpp"
 #include "core/scaled/fixed_point.hpp"
 #include "event/command.hpp"
 #include "event/event_channel.hpp"
@@ -290,7 +290,7 @@ struct live_session_options {
 	 * Not owned, and it must outlive the session. A pointer rather than a
 	 * member so a deployment that never asked for metrics pays exactly the cost
 	 * of an unmetered partition - the same posture @c cmd_demo takes, and the
-	 * reason @c core::metrics::settings defaults to off.
+	 * reason @c foundation::metrics::settings defaults to off.
 	 *
 	 * @note Written by the consumer thread and read by whoever renders the
 	 *       exposition, which is why the counters underneath are atomic.
@@ -522,14 +522,14 @@ struct live_session_report {
  *         reason @c risk::clock.hpp gives: a test that had to sleep across a
  *         watchdog's timeout to check it is slow and flaky in the same breath,
  *         and a replay needs recorded time or its windows fire in the wrong
- *         places. @see core::chrono::nanosecond_clock
+ *         places. @see foundation::chrono::nanosecond_clock
  *
  * @note One listing, like everything else on this side of the queue. A second
  *       listing is a second gate, a second monitor and one more slot in the
  *       router - which is exactly why the router is here rather than a direct
  *       call, even though today it routes one symbol. @see feedback_router
  */
-template <core::chrono::nanosecond_clock Clock = core::chrono::steady_nanos,
+template <foundation::chrono::nanosecond_clock Clock = foundation::chrono::steady_nanos,
 		  risk::hooks::risk_observer Observer  = risk::hooks::no_observer,
 		  class Watcher                        = no_watcher>
 class live_session {
@@ -710,7 +710,7 @@ public:
 		// Read before the move, not after: the event is consumed by the bridge
 		// below and the argument order of a call is not a sequencing guarantee.
 		// @see the same rule in binance/normalise.cpp
-		const core::chrono::ingress_time arrival = event.ingress;
+		const foundation::chrono::ingress_time arrival = event.ingress;
 		// A frame is evidence the venue is alive whatever it says, and the
 		// reading is local: a venue timestamp stops advancing whether the venue
 		// went quiet or the link died, and those are the same emergency from
@@ -799,7 +799,7 @@ public:
 	 */
 	bool on_snapshot(const market_data::book_snapshot &snapshot) {
 		++report_.snapshots;
-		const core::chrono::ingress_time arrival = snapshot.ingress;
+		const foundation::chrono::ingress_time arrival = snapshot.ingress;
 		feed_watch_.beat(clock_.now_ns());
 
 		const auto venue_ns =
@@ -812,7 +812,7 @@ public:
 		// those arrived before the fetch was even issued - so measuring from
 		// the snapshot's own arrival would time the cheap half of a resync and
 		// report it as the whole.
-		const core::chrono::ingress_time replayed =
+		const foundation::chrono::ingress_time replayed =
 			bridge_.reconstructor().last_replay_ingress();
 
 		submit_feed();
@@ -1419,7 +1419,7 @@ public:
 
 	/// @brief The clock the local windows are measured on, so a caller driving
 	///        a session from recorded time can move it. @see
-	///        core::chrono::nanosecond_clock
+	///        foundation::chrono::nanosecond_clock
 	[[nodiscard]] Clock &clock() noexcept { return clock_; }
 
 	/// @brief The venue replica the quoter is quoting around.
@@ -1529,7 +1529,7 @@ private:
 	[[nodiscard]] bool is_stale(std::uint64_t venue_ns) const noexcept {
 		if (options_.max_feed_lag_ns == 0 || venue_ns == 0) return false;
 		const auto now = static_cast<std::uint64_t>(
-			core::chrono::wall_now().time_since_epoch().count());
+			foundation::chrono::wall_now().time_since_epoch().count());
 		return now > venue_ns && now - venue_ns > options_.max_feed_lag_ns;
 	}
 
@@ -1677,11 +1677,11 @@ private:
 
 	/// @brief The older of two stamps, disregarding either that was never
 	///        taken. Two unstamped inputs give an unstamped answer.
-	[[nodiscard]] static core::chrono::ingress_time
-	older_of(core::chrono::ingress_time first,
-			 core::chrono::ingress_time second) noexcept {
-		if (!core::chrono::has_ingress(first)) return second;
-		if (!core::chrono::has_ingress(second)) return first;
+	[[nodiscard]] static foundation::chrono::ingress_time
+	older_of(foundation::chrono::ingress_time first,
+			 foundation::chrono::ingress_time second) noexcept {
+		if (!foundation::chrono::has_ingress(first)) return second;
+		if (!foundation::chrono::has_ingress(second)) return first;
 		return std::min(first, second);
 	}
 
@@ -1696,16 +1696,16 @@ private:
 	 *      unmeasured configuration never reaches a histogram reference it has
 	 *      no histogram for.
 	 */
-	void record_reaction(core::chrono::ingress_time arrival,
-						 core::metrics::histogram &into) noexcept {
-		if (!core::chrono::has_ingress(arrival)) {
+	void record_reaction(foundation::chrono::ingress_time arrival,
+						 foundation::metrics::histogram &into) noexcept {
+		if (!foundation::chrono::has_ingress(arrival)) {
 			// A replayed capture, a scripted test event, an offline snapshot.
 			// Counted so an empty distribution cannot be misread as a fast one.
 			options_.reaction->unstamped.increment();
 			return;
 		}
 
-		const auto elapsed = core::chrono::ingress_clock::now() - arrival;
+		const auto elapsed = foundation::chrono::ingress_clock::now() - arrival;
 		if (elapsed.count() < 0) {
 			// Unreachable from one monotonic clock, so it means the stamp came
 			// from a different one. Counted rather than clamped to zero: a
@@ -1719,7 +1719,7 @@ private:
 
 	/// @brief Ingress of one frame to the commands it caused. @see
 	///        reaction_metrics::frame_reaction_ns
-	void record_frame_reaction(core::chrono::ingress_time arrival) noexcept {
+	void record_frame_reaction(foundation::chrono::ingress_time arrival) noexcept {
 		if (options_.reaction == nullptr) return;
 		record_reaction(arrival, options_.reaction->frame_reaction_ns);
 	}
@@ -1727,7 +1727,7 @@ private:
 	/// @brief Ingress of the oldest message a resync reacted to, to the
 	/// commands
 	///        it caused. @see reaction_metrics::resync_reaction_ns
-	void record_resync_reaction(core::chrono::ingress_time arrival) noexcept {
+	void record_resync_reaction(foundation::chrono::ingress_time arrival) noexcept {
 		if (options_.reaction == nullptr) return;
 		record_reaction(arrival, options_.reaction->resync_reaction_ns);
 	}
@@ -1939,7 +1939,7 @@ private:
 	///        read starts when no trade has been booked to count from.
 	std::int64_t started_ms_ =
 		std::chrono::duration_cast<std::chrono::milliseconds>(
-			core::chrono::wall_now().time_since_epoch())
+			foundation::chrono::wall_now().time_since_epoch())
 			.count();
 
 	/// @brief When this session withdraws the ledger by itself.

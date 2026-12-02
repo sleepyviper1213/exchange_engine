@@ -14,7 +14,7 @@ target_include_directories(event
 target_link_libraries(event
 	PUBLIC
 	exchange_engine::orders
-	exchange_engine::core
+	exchange_engine::foundation
 )
 
 target_compile_options(event PUBLIC

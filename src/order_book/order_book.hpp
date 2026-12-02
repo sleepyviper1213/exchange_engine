@@ -1,6 +1,6 @@
 #pragma once
 #include "allocation_policy.hpp"
-#include "core/util/function_ref.hpp"
+#include "foundation/util/function_ref.hpp"
 #include "detail/book_side.hpp"
 #include "detail/order_location.hpp"
 #include "fwd.hpp"
@@ -459,7 +459,7 @@ public:
 	 * a file write.
 	 */
 	ORDER_BOOK_EXPORT void for_each_resting(
-		core::util::function_ref<void(const resting_view &) const> visit) const;
+		foundation::util::function_ref<void(const resting_view &) const> visit) const;
 
 	/**
 	 * @brief Rest @p order exactly as it was, without matching anything.

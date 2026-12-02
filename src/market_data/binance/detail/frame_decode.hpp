@@ -20,7 +20,7 @@
 // @see detail/jsonl_frame.hpp, which templates read_optional_u64 on the error
 // type for the same reason.
 
-#include "core/chrono/ingress.hpp"
+#include "foundation/chrono/ingress.hpp"
 #include "market_data/feed.hpp" // feed_status, feed_stop
 
 #include <magic_enum/magic_enum.hpp>
@@ -87,7 +87,7 @@ struct decode_tally {
  *
  * @note @p Payload must carry an @c ingress member; the assignment below is
  *       the check, since a payload without one is a compile error naming the
- *       line. (@c core::chrono::has_ingress is a predicate over a *stamp*, not
+ *       line. (@c foundation::chrono::has_ingress is a predicate over a *stamp*, not
  *       a trait over a type, so it cannot express this.)
  *
  * @note The ingress stamp is applied here rather than passed into @p normalise:
@@ -98,7 +98,7 @@ struct decode_tally {
 template <typename Payload, typename Parse, typename Normalise>
 [[nodiscard]] std::expected<Payload, feed_status>
 decode_frame(decode_tally &tally, std::uint64_t position,
-			 core::chrono::ingress_time ingress, Parse &&parse,
+			 foundation::chrono::ingress_time ingress, Parse &&parse,
 			 Normalise &&normalise) {
 	auto decoded = std::forward<Parse>(parse)();
 	if (!decoded) {

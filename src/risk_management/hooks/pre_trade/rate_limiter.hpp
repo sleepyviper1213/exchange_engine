@@ -18,7 +18,7 @@
 // fwd header: a declaration-only header does not "use" it, and an include
 // cleaner that judges it unused there would strip every export annotation in
 // this file.
-#include "core/chrono/clock.hpp"
+#include "foundation/chrono/clock.hpp"
 #include "risk_management/hooks/breach.hpp"
 #include "risk_management/hooks/detail/screening.hpp" // bit_if, screen_state
 #include "risk_management_export.hpp" // RISK_MANAGEMENT_EXPORT (generated)
@@ -103,15 +103,15 @@ public:
 	 * left untouched for an hour reports zero used the moment it is asked.
 	 */
 	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint32_t
-	used(core::chrono::monotonic_time now) const noexcept;
+	used(foundation::chrono::monotonic_time now) const noexcept;
 
 	/// @brief How many more messages fit in @p now's window. Pure.
 	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint32_t
-	headroom(core::chrono::monotonic_time now) const noexcept;
+	headroom(foundation::chrono::monotonic_time now) const noexcept;
 
 	/// @brief Whether @p count more messages would fit. Pure.
 	[[nodiscard]] RISK_MANAGEMENT_EXPORT bool
-	admits(core::chrono::monotonic_time now,
+	admits(foundation::chrono::monotonic_time now,
 		   std::uint32_t count) const noexcept;
 
 	/**
@@ -123,7 +123,7 @@ public:
 	 * full window.
 	 */
 
-	RISK_MANAGEMENT_EXPORT void charge(core::chrono::monotonic_time now,
+	RISK_MANAGEMENT_EXPORT void charge(foundation::chrono::monotonic_time now,
 									   std::uint32_t count) noexcept;
 
 	/// @brief Forget the current window. A session boundary, or a test.

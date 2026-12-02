@@ -11,7 +11,7 @@ using exchange::market_data::sync_state;
 namespace {
 
 // A range covering exactly one sequence number.
-constexpr exchange::core::util::inclusive_range<sequence_t>
+constexpr exchange::foundation::util::inclusive_range<sequence_t>
 at(sequence_t sequence) {
 	return {sequence, sequence};
 }

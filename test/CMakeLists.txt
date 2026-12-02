@@ -23,62 +23,62 @@ add_executable(exchange_test
     app/tool/credentials_option.test.cpp
     app/tool/heartbeat.test.cpp
 
-    core/concurrency/cache_line_assumptions.test.cpp
+    foundation/concurrency/cache_line_assumptions.test.cpp
 
-    core/concurrency/affinity/core_allocator.test.cpp
-    core/concurrency/affinity/core_allocator_isolation.test.cpp
-    core/concurrency/affinity/isolation_parse.test.cpp
-    core/concurrency/affinity/topology.test.cpp
-    core/concurrency/affinity/topology_format.test.cpp
-    core/concurrency/affinity/topology_isolation.test.cpp
+    foundation/concurrency/affinity/core_allocator.test.cpp
+    foundation/concurrency/affinity/core_allocator_isolation.test.cpp
+    foundation/concurrency/affinity/isolation_parse.test.cpp
+    foundation/concurrency/affinity/topology.test.cpp
+    foundation/concurrency/affinity/topology_format.test.cpp
+    foundation/concurrency/affinity/topology_isolation.test.cpp
 
-    core/concurrency/lockfree/fast_queue.test.cpp
-    core/concurrency/lockfree/hazard_stack.test.cpp
-    core/concurrency/lockfree/spsc_queue_capacity_one.test.cpp
-    core/concurrency/lockfree/spsc_queue_clear.test.cpp
-    core/concurrency/lockfree/spsc_queue_concurrency.test.cpp
-    core/concurrency/lockfree/spsc_queue_consume_all.test.cpp
-    core/concurrency/lockfree/spsc_queue_consume_up_to.test.cpp
-    core/concurrency/lockfree/spsc_queue_non_pod.test.cpp
-    core/concurrency/lockfree/spsc_queue_observers.test.cpp
-    core/concurrency/lockfree/spsc_queue_try_dequeue_optional.test.cpp
-    core/concurrency/lockfree/spsc_queue_try_dequeue_out_param.test.cpp
-    core/concurrency/lockfree/spsc_queue_try_dequeue_range.test.cpp
-    core/concurrency/lockfree/spsc_queue_try_emplace.test.cpp
-    core/concurrency/lockfree/spsc_queue_try_emplace_range.test.cpp
-    core/concurrency/lockfree/spsc_queue_try_pop_out_param.test.cpp
-    core/concurrency/lockfree/wait_free_hash_map.test.cpp
+    foundation/concurrency/lockfree/fast_queue.test.cpp
+    foundation/concurrency/lockfree/hazard_stack.test.cpp
+    foundation/concurrency/lockfree/spsc_queue_capacity_one.test.cpp
+    foundation/concurrency/lockfree/spsc_queue_clear.test.cpp
+    foundation/concurrency/lockfree/spsc_queue_concurrency.test.cpp
+    foundation/concurrency/lockfree/spsc_queue_consume_all.test.cpp
+    foundation/concurrency/lockfree/spsc_queue_consume_up_to.test.cpp
+    foundation/concurrency/lockfree/spsc_queue_non_pod.test.cpp
+    foundation/concurrency/lockfree/spsc_queue_observers.test.cpp
+    foundation/concurrency/lockfree/spsc_queue_try_dequeue_optional.test.cpp
+    foundation/concurrency/lockfree/spsc_queue_try_dequeue_out_param.test.cpp
+    foundation/concurrency/lockfree/spsc_queue_try_dequeue_range.test.cpp
+    foundation/concurrency/lockfree/spsc_queue_try_emplace.test.cpp
+    foundation/concurrency/lockfree/spsc_queue_try_emplace_range.test.cpp
+    foundation/concurrency/lockfree/spsc_queue_try_pop_out_param.test.cpp
+    foundation/concurrency/lockfree/wait_free_hash_map.test.cpp
 
-    core/concurrency/synchronisation/hazard_pointer.test.cpp
-    core/concurrency/synchronisation/stop_handshake.test.cpp
+    foundation/concurrency/synchronisation/hazard_pointer.test.cpp
+    foundation/concurrency/synchronisation/stop_handshake.test.cpp
 
-    core/logging/structured.test.cpp
+    foundation/logging/structured.test.cpp
 
-    core/memory/allocator.test.cpp
-    core/memory/node_pool.test.cpp
-    core/memory/object_pool.test.cpp
-    core/memory/slab.test.cpp
+    foundation/memory/allocator.test.cpp
+    foundation/memory/node_pool.test.cpp
+    foundation/memory/object_pool.test.cpp
+    foundation/memory/slab.test.cpp
 
-    core/metrics/counter.test.cpp
-    core/metrics/histogram.test.cpp
-    core/metrics/percentile_death.test.cpp
-    core/metrics/quantile.test.cpp
-    core/metrics/histogram_format.test.cpp
-    core/metrics/registry.test.cpp
-    core/metrics/registry_format.test.cpp
-    core/metrics/sla_monitor.test.cpp
+    foundation/metrics/counter.test.cpp
+    foundation/metrics/histogram.test.cpp
+    foundation/metrics/percentile_death.test.cpp
+    foundation/metrics/quantile.test.cpp
+    foundation/metrics/histogram_format.test.cpp
+    foundation/metrics/registry.test.cpp
+    foundation/metrics/registry_format.test.cpp
+    foundation/metrics/sla_monitor.test.cpp
 
     core/optimisation/branchless_lower_bound.test.cpp
     core/optimisation/branchless_lower_bound_floating.test.cpp
 
-    core/persistence/event_store.test.cpp
-    core/persistence/manifest.test.cpp
-    core/persistence/manifest_format.test.cpp
-    core/persistence/record_log.test.cpp
-    core/persistence/replay.test.cpp
+    foundation/persistence/event_store.test.cpp
+    foundation/persistence/manifest.test.cpp
+    foundation/persistence/manifest_format.test.cpp
+    foundation/persistence/record_log.test.cpp
+    foundation/persistence/replay.test.cpp
 
-    core/chrono/feed_clock.test.cpp
-    core/chrono/ingress_clock.test.cpp
+    foundation/chrono/feed_clock.test.cpp
+    foundation/chrono/ingress_clock.test.cpp
 
     core/scaled/fixed_point.test.cpp
     core/scaled/to_decimal.test.cpp
@@ -87,12 +87,12 @@ add_executable(exchange_test
     core/simd/simd_ladder_total.test.cpp
     core/simd/simd_target.test.cpp
     
-    core/util/enum_conversion.test.cpp
-    core/util/enum_parse.test.cpp
-    core/util/flag.test.cpp
-    core/util/function_ref.test.cpp
-    core/util/indirect.test.cpp
-    core/util/predicate_ref.test.cpp
+    foundation/util/enum_conversion.test.cpp
+    foundation/util/enum_parse.test.cpp
+    foundation/util/flag.test.cpp
+    foundation/util/function_ref.test.cpp
+    foundation/util/indirect.test.cpp
+    foundation/util/predicate_ref.test.cpp
 
     market_data/binance/apply_depth_update.test.cpp
     market_data/binance/depth_snapshot_endpoint.test.cpp

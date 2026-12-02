@@ -1,5 +1,5 @@
-#include "core/persistence/persistence.fixture.hpp"
-#include "core/persistence/record_log.hpp"
+#include "foundation/persistence/persistence.fixture.hpp"
+#include "foundation/persistence/record_log.hpp"
 #include "engine_partition.fixture.hpp"
 #include "event/command.hpp"
 #include "event/journal_record.hpp"

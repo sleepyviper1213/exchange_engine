@@ -5,14 +5,14 @@
 // not also compile the parser. The message each category prints as is its
 // magic_enum name, specialised at the foot of this file.
 
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 #include "fwd.hpp"
 
 #include <cstdint>
 
 namespace exchange::market_data::binance {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /// @brief Why a depth payload was refused. Prints, and reads through
 ///        @c magic_enum::enum_name, as its category message.

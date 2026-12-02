@@ -1,12 +1,12 @@
 #pragma once
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 
 #include <cstdint>
 #include <string_view>
 
 namespace exchange::session {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /**
  * @brief When a session withdraws the gate's whole ledger without being asked.

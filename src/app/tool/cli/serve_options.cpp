@@ -8,7 +8,7 @@
 
 #include "app/tool/commands/serve.hpp"
 #include "app/tool/credentials_option.hpp"
-#include "core/metrics/settings.hpp"
+#include "foundation/metrics/settings.hpp"
 
 #include <CLI/CLI.hpp>
 
@@ -149,7 +149,7 @@ void add_serve_order_entry(CLI::App &serve, serve_settings &settings,
 }
 
 void add_serve(CLI::App &app, int &rc,
-			   const core::metrics::settings &metrics_settings) {
+			   const foundation::metrics::settings &metrics_settings) {
 	auto *serve = app.add_subcommand(
 		"serve",
 		"Run the live path: a venue's feed through the whole engine, until "

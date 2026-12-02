@@ -15,9 +15,9 @@
 // event staged and copied into the ring by the engine thread is published by
 // the release in publish_write, and becomes visible to the host thread through
 // the matching acquire in its dequeue. See
-// core/concurrency/lockfree/spsc_queue.hpp.
+// foundation/concurrency/lockfree/spsc_queue.hpp.
 
-#include "core/concurrency/lockfree/spsc_queue.hpp"
+#include "foundation/concurrency/lockfree/spsc_queue.hpp"
 #include "engine_event.hpp"
 #include "fwd.hpp"
 #include "orders/outcome.hpp"
@@ -258,7 +258,7 @@ private:
 		return true;
 	}
 
-	core::concurrency::lockfree::spsc_queue<engine_event, Capacity> queue_;
+	foundation::concurrency::lockfree::spsc_queue<engine_event, Capacity> queue_;
 
 	/// Engine-side only: the current batch, flattened. Reserved once and
 	/// reused, so a steady-state publish allocates nothing.

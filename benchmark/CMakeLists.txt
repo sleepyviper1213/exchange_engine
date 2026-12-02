@@ -10,16 +10,16 @@ add_executable(exchange_bench
 
     app/tool/market_replay.bench.cpp
 
-    core/concurrency/lockfree/queue/fifo5b.bench.cpp
-    core/concurrency/lockfree/queue/llc_placement.bench.cpp
-    core/concurrency/lockfree/queue/priority_compare.bench.cpp
-    core/concurrency/lockfree/queue/producer_consumer_queue.bench.cpp
-    core/concurrency/lockfree/queue/reader_writer_queue.bench.cpp
-    core/concurrency/lockfree/queue/spsc_queue.bench.cpp
+    foundation/concurrency/lockfree/queue/fifo5b.bench.cpp
+    foundation/concurrency/lockfree/queue/llc_placement.bench.cpp
+    foundation/concurrency/lockfree/queue/priority_compare.bench.cpp
+    foundation/concurrency/lockfree/queue/producer_consumer_queue.bench.cpp
+    foundation/concurrency/lockfree/queue/reader_writer_queue.bench.cpp
+    foundation/concurrency/lockfree/queue/spsc_queue.bench.cpp
 
-    core/memory/object_pool.bench.cpp
+    foundation/memory/object_pool.bench.cpp
 
-    core/metrics/metrics.bench.cpp
+    foundation/metrics/metrics.bench.cpp
 
     core/optimisation/false_sharing.bench.cpp
 
@@ -60,7 +60,7 @@ target_include_directories(exchange_bench PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 # projects ship. SYSTEM silences the warnings we would otherwise have to fix in
 # code that is not ours.
 target_include_directories(exchange_bench SYSTEM PRIVATE
-	${CMAKE_CURRENT_SOURCE_DIR}/core/concurrency/lockfree/queue)
+	${CMAKE_CURRENT_SOURCE_DIR}/foundation/concurrency/lockfree/queue)
 
 copy_sanitizer_runtime(exchange_bench)
 

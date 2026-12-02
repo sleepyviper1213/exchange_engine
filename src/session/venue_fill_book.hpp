@@ -12,7 +12,7 @@
 // router - the session decides what to do with the answer and counts the
 // refusals in its own report.
 
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 #include "orders/types.hpp"
 #include "session_export.hpp"
 #include "symbol/symbol_spec.hpp"
@@ -28,7 +28,7 @@
 
 namespace exchange::session {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /// @brief Why a venue execution was not booked. Each maps to its own counter
 ///        in @c live_session_report. Prints, and reads through

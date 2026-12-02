@@ -1,6 +1,6 @@
 #include "backtest.hpp"
 
-#include "core/util/slurp.hpp"
+#include "foundation/util/slurp.hpp"
 #include "increment.hpp"
 #include "market_data.hpp"
 #include "market_data/format.hpp" // IWYU pragma: keep - fmt::formatter<feed_run>
@@ -88,7 +88,7 @@ int cmd_backtest(const backtest_settings &settings) {
 	namespace md       = market_data;
 	namespace binance  = market_data::binance;
 	namespace backtest = exchange::strategy::backtest;
-	using exchange::core::util::slurp;
+	using exchange::foundation::util::slurp;
 
 	// --- reference data, before anything is parsed against it ---------------
 	const auto tick_scaled =
@@ -218,7 +218,7 @@ int cmd_backtest(const backtest_settings &settings) {
 		// Driven with the same `market_data::drive` a live tape uses, over the
 		// same feed concept - the auditor is an ordinary trade handler. @see
 		// the static_assert in tape_audit.hpp.
-		const std::string tape_jsonl = core::util::slurp(settings.tape);
+		const std::string tape_jsonl = foundation::util::slurp(settings.tape);
 		if (tape_jsonl.empty()) {
 			spdlog::error("cannot read tape {} (missing or empty)",
 						  settings.tape);

@@ -4,7 +4,7 @@ namespace exchange::risk::hooks::post_trade {
 
 post_trade_monitor::post_trade_monitor(
 	system::circuit_breaker &breaker, symbol_id_t symbol,
-	const post_trade_limits &limits, core::chrono::monotonic_time now) noexcept
+	const post_trade_limits &limits, foundation::chrono::monotonic_time now) noexcept
 	: symbol_(symbol),
 	  limits_(limits),
 	  ratio_(breaker, limits),
@@ -12,7 +12,7 @@ post_trade_monitor::post_trade_monitor(
 	  silence_(breaker, limits, now) {}
 
 bool post_trade_monitor::on_trades(std::span<const engine::trade> executions,
-								   core::chrono::monotonic_time now) noexcept {
+								   foundation::chrono::monotonic_time now) noexcept {
 	bool tripped = false;
 	for (const engine::trade &print : executions) {
 		// Both rules see every print, and the burst rule's result is ORed
@@ -28,7 +28,7 @@ bool post_trade_monitor::on_trades(std::span<const engine::trade> executions,
 
 bool post_trade_monitor::on_outcomes(
 	std::span<const engine::order_outcome> records,
-	core::chrono::monotonic_time now) noexcept {
+	foundation::chrono::monotonic_time now) noexcept {
 	bool tripped = false;
 	for (const engine::order_outcome &record : records) {
 		// Every record is evidence the path is alive, whatever it says.
@@ -38,7 +38,7 @@ bool post_trade_monitor::on_outcomes(
 	return tripped;
 }
 
-bool post_trade_monitor::poll(core::chrono::monotonic_time now,
+bool post_trade_monitor::poll(foundation::chrono::monotonic_time now,
 							  std::uint32_t working) noexcept {
 	return silence_.poll(now, working);
 }

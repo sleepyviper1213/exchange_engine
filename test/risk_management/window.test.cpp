@@ -10,15 +10,15 @@
 
 #include "risk_management/window.hpp"
 
-#include "core/chrono/clock.hpp"
+#include "foundation/chrono/clock.hpp"
 #include "risk.fixture.hpp" // at_ns
 
 #include <gtest/gtest.h>
 
 #include <cstdint>
 
-using exchange::core::chrono::monotonic_clock;
-using exchange::core::chrono::monotonic_time;
+using exchange::foundation::chrono::monotonic_clock;
+using exchange::foundation::chrono::monotonic_time;
 using exchange::risk::window_of;
 
 namespace {

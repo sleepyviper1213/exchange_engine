@@ -22,8 +22,8 @@
 // unclamped primitive is prefetch_range next door, which says in its own
 // warning that the budget is the caller\'s problem.
 
-#include "core/concurrency/cache.hpp"       // CACHE_LINE_SIZE
-#include "core/concurrency/cache_probe.hpp" // last_level_cache_size
+#include "foundation/concurrency/cache.hpp"       // CACHE_LINE_SIZE
+#include "foundation/concurrency/cache_probe.hpp" // last_level_cache_size
 #include "prefetch.hpp"                     // prefetch_range, locality_hint
 
 #include <algorithm>
@@ -34,10 +34,10 @@ namespace exchange::core::optimisation {
 /**
  * @brief @p bytes, clamped to what the last-level cache can actually hold.
  *
- * @note Queries the OS on every call. @see concurrency::last_level_cache_size
+ * @note Queries the OS on every call. @see foundation::concurrency::last_level_cache_size
  */
 [[nodiscard]] inline std::size_t warmable_bytes(std::size_t bytes) noexcept {
-	return std::min(bytes, concurrency::last_level_cache_size());
+	return std::min(bytes, foundation::concurrency::last_level_cache_size());
 }
 
 /**
@@ -79,7 +79,7 @@ inline void warm_by_touch(const void *data, std::size_t bytes) noexcept {
 	const auto *const first = static_cast<const std::byte *>(data);
 	const std::size_t len   = warmable_bytes(bytes);
 	for (std::size_t offset = 0; offset < len;
-		 offset += concurrency::CACHE_LINE_SIZE) {
+		 offset += foundation::concurrency::CACHE_LINE_SIZE) {
 		const volatile std::byte sink = first[offset];
 		(void)sink;
 	}

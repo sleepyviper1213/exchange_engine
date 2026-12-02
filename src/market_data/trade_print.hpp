@@ -2,7 +2,7 @@
 // One normalised trade print - the tape, not the book.
 // @see normalised.hpp for what "normalised" fixes and why.
 
-#include "core/chrono/ingress.hpp" // ingress_time
+#include "foundation/chrono/ingress.hpp" // ingress_time
 #include "fwd.hpp"                 // sequence_t
 #include "normalised.hpp"          // timestamp
 #include "orders/types.hpp"        // side_t, scaled_price_t
@@ -33,9 +33,9 @@ struct trade_print {
 	timestamp event_time{}; ///< When the trade executed, ns since epoch.
 	/// @brief When this process received the frame this was decoded from, or a
 	///        default stamp if nothing stamped it. @see
-	///        core::chrono::ingress_clock
+	///        foundation::chrono::ingress_clock
 	/// NOLINTNEXTLINE(readability-redundant-member-init)
-	core::chrono::ingress_time ingress{};
+	foundation::chrono::ingress_time ingress{};
 	scaled_price_t price{}; ///< Execution price, scaled by 10^price_decimals.
 	scaled_qty_t qty{};     ///< Executed size, scaled by 10^qty_decimals.
 	/**

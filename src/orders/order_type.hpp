@@ -1,11 +1,11 @@
 #pragma once
 
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 #include "fwd.hpp"
 
 namespace exchange::engine::orders {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /**
  * @brief What price an order is willing to trade at.

@@ -109,7 +109,7 @@ public:
 	RISK_MANAGEMENT_EXPORT
 	post_trade_monitor(system::circuit_breaker &breaker, symbol_id_t symbol,
 					   const post_trade_limits &limits,
-					   core::chrono::monotonic_time now) noexcept;
+					   foundation::chrono::monotonic_time now) noexcept;
 
 	// Pinned to the thread that drives it, like the gate it sits beside.
 	// Nothing here would break under a move; there is simply nowhere for one to
@@ -137,7 +137,7 @@ public:
 	 */
 	RISK_MANAGEMENT_EXPORT bool
 	on_trades(std::span<const engine::trade> executions,
-			  core::chrono::monotonic_time now) noexcept;
+			  foundation::chrono::monotonic_time now) noexcept;
 
 	/**
 	 * @brief Apply @p records, as of @p now.
@@ -151,7 +151,7 @@ public:
 	 */
 	RISK_MANAGEMENT_EXPORT bool
 	on_outcomes(std::span<const engine::order_outcome> records,
-				core::chrono::monotonic_time now) noexcept;
+				foundation::chrono::monotonic_time now) noexcept;
 
 	/**
 	 * @brief Check the rules that no arriving event can drive.
@@ -164,7 +164,7 @@ public:
 	 * events and an absence delivers no callback. Call it from whatever loop
 	 * already runs; a monitor nobody polls simply never fires that one rule.
 	 */
-	RISK_MANAGEMENT_EXPORT bool poll(core::chrono::monotonic_time now,
+	RISK_MANAGEMENT_EXPORT bool poll(foundation::chrono::monotonic_time now,
 									 std::uint32_t working) noexcept;
 
 	// --- what an operator reads --------------------------------------------

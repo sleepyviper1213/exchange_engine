@@ -60,7 +60,7 @@ std::uint32_t fill_burst::extend_run(price_t price) noexcept {
 	return run_;
 }
 
-bool fill_burst::record(core::chrono::monotonic_time now,
+bool fill_burst::record(foundation::chrono::monotonic_time now,
 						const engine::trade &execution) noexcept {
 	assert(mp_units::is_gt_zero(execution.volume) &&
 		   "the book does not publish a print of nothing");
@@ -95,7 +95,7 @@ bool fill_burst::record(core::chrono::monotonic_time now,
 	return false;
 }
 
-bool fill_burst::is_bursting(core::chrono::monotonic_time now) const noexcept {
+bool fill_burst::is_bursting(foundation::chrono::monotonic_time now) const noexcept {
 	return is_over_burst(executions_.count(now),
 						 volume_.count(now),
 						 max_executions_,
@@ -107,12 +107,12 @@ bool fill_burst::is_running() const noexcept {
 }
 
 std::uint64_t
-fill_burst::executions(core::chrono::monotonic_time now) const noexcept {
+fill_burst::executions(foundation::chrono::monotonic_time now) const noexcept {
 	return executions_.count(now);
 }
 
 std::uint64_t
-fill_burst::volume(core::chrono::monotonic_time now) const noexcept {
+fill_burst::volume(foundation::chrono::monotonic_time now) const noexcept {
 	return volume_.count(now);
 }
 

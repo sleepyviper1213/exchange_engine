@@ -3,9 +3,9 @@
 
 #include "serve_internal.hpp"
 
-#include "core/concurrency/affinity/format.hpp" // IWYU pragma: keep - fmt::formatter<topology>
-#include "core/logging.hpp"
-#include "core/metrics/format.hpp" // IWYU pragma: keep - fmt::formatter<registry>
+#include "foundation/concurrency/affinity/format.hpp" // IWYU pragma: keep - fmt::formatter<topology>
+#include "foundation/logging.hpp"
+#include "foundation/metrics/format.hpp" // IWYU pragma: keep - fmt::formatter<registry>
 #include "core/scaled/decimal.hpp"
 #include "format.hpp" // IWYU pragma: keep - fmt::formatter<startup>, <shutdown>
 #include "market_data/format.hpp" // IWYU pragma: keep - fmt::formatter<depth_speed>
@@ -40,7 +40,7 @@ namespace exchange::app::serve_detail {
 asio::awaitable<void> report_progress(std::chrono::milliseconds every,
 									  const serving_session *run) {
 	spdlog::logger *log =
-		&core::logging::logger_for(core::logging::channel::feed);
+		&foundation::logging::logger_for(foundation::logging::channel::feed);
 	return periodically(
 		every,
 		[run,

@@ -22,7 +22,7 @@
 // two cores share an LLC because that is where the queues this pads actually
 // run: a cross-socket pair measures the interconnect, not the prefetcher.
 
-#include "core/concurrency/affinity.hpp" // discover, topology, pin_this_thread
+#include "foundation/concurrency/affinity.hpp" // discover, topology, pin_this_thread
 
 #include <benchmark/benchmark.h>
 
@@ -36,7 +36,7 @@
 #include <utility>
 
 namespace {
-using namespace exchange::core::concurrency;
+using namespace exchange::foundation::concurrency;
 using CorePair = std::pair<affinity::core_id, affinity::core_id>;
 
 using slot_t = std::atomic<std::uint64_t>;

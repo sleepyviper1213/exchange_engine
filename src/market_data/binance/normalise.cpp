@@ -72,16 +72,16 @@ constexpr sequence_t to_sequence(std::uint64_t wire_id) noexcept {
 
 } // namespace
 
-core::util::inclusive_range<sequence_t>
+foundation::util::inclusive_range<sequence_t>
 sequence_of(const depth_update_meta &meta) noexcept {
-	return core::util::inclusive_range<sequence_t>{
+	return foundation::util::inclusive_range<sequence_t>{
 		to_sequence(meta.firstUpdateId),
 		to_sequence(meta.finalUpdateId)};
 }
 
-core::util::inclusive_range<sequence_t>
+foundation::util::inclusive_range<sequence_t>
 sequence_of(const depth_update &update) noexcept {
-	return core::util::inclusive_range<sequence_t>{
+	return foundation::util::inclusive_range<sequence_t>{
 		to_sequence(update.firstUpdateId),
 		to_sequence(update.finalUpdateId)};
 }

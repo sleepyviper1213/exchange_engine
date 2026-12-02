@@ -14,7 +14,7 @@
 #include "orders/order_state.hpp"
 #include "orders/order_status.hpp"
 #include "orders/reject_reason.hpp"
-#include "core/concurrency/cache.hpp"
+#include "foundation/concurrency/cache.hpp"
 #include "execution_export.hpp" // EXECUTION_EXPORT (generated)
 #include "fwd.hpp"
 #include "orders.hpp"
@@ -165,7 +165,7 @@ namespace detail {
 ///        question here is "does one record fit on one line", not "do two
 ///        writers share one" - the manager has a single owner and no false
 ///        sharing to avoid.
-inline constexpr std::size_t SLOT_STRIDE = core::concurrency::COLOCATION_SIZE;
+inline constexpr std::size_t SLOT_STRIDE = foundation::concurrency::COLOCATION_SIZE;
 
 /**
  * @brief One table entry: the record, the counter that dates it, and the

@@ -6,7 +6,7 @@
 // latency.bench.cpp for percentiles - and copying a fixture between sibling
 // benchmarks is not an option.
 
-#include "core/chrono/clock.hpp"
+#include "foundation/chrono/clock.hpp"
 #include "event/command.hpp"
 #include "orders/order.hpp"
 #include "orders/types.hpp"
@@ -55,18 +55,18 @@ struct null_sink {
  * is the one place the conversion lives, and spelling it at each call site is
  * the point: the integer is visibly being read as an instant.
  */
-[[nodiscard]] inline core::chrono::monotonic_time at_ns(std::uint64_t ns) {
-	return core::chrono::monotonic_time{core::chrono::monotonic_clock::duration{
-		static_cast<core::chrono::monotonic_clock::rep>(ns)}};
+[[nodiscard]] inline foundation::chrono::monotonic_time at_ns(std::uint64_t ns) {
+	return foundation::chrono::monotonic_time{foundation::chrono::monotonic_clock::duration{
+		static_cast<foundation::chrono::monotonic_clock::rep>(ns)}};
 }
 
 struct free_clock {
 	std::uint64_t ns = 0;
 
-	[[nodiscard]] core::chrono::monotonic_time now() const noexcept {
-		return core::chrono::monotonic_time{
-			core::chrono::monotonic_clock::duration{
-				static_cast<core::chrono::monotonic_clock::rep>(ns)}};
+	[[nodiscard]] foundation::chrono::monotonic_time now() const noexcept {
+		return foundation::chrono::monotonic_time{
+			foundation::chrono::monotonic_clock::duration{
+				static_cast<foundation::chrono::monotonic_clock::rep>(ns)}};
 	}
 
 	[[nodiscard]] std::uint64_t now_ns() const noexcept { return ns; }

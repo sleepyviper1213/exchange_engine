@@ -137,7 +137,7 @@ struct fmt::formatter<exchange::engine::event::engine_event>
  * @c {"ts_ms":1700000000000,...,"msg":"startup[... at=1700000000000000000]"} -
  * the same instant twice, in two units, with nothing saying which was which,
  * and a parser had only the magnitude to go on. @c at_ns says it, in the
- * envelope's own idiom. @see core/logging/lifecycle.cpp for @c ts_ms
+ * envelope's own idiom. @see foundation/logging/lifecycle.cpp for @c ts_ms
  */
 template <>
 struct fmt::formatter<exchange::engine::event::lifecycle::startup>

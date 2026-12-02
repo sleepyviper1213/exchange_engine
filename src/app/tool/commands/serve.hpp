@@ -27,7 +27,7 @@
 // socket. This file is the shim that gives it an io_context, a signal handler,
 // a consumer thread and a metrics timer.
 
-#include "core/metrics/settings.hpp"
+#include "foundation/metrics/settings.hpp"
 #include "venue/credentials.hpp"
 #include "venue/environment.hpp"
 
@@ -305,6 +305,6 @@ struct serve_settings {
  * @return @c EXIT_SUCCESS, or @c EXIT_FAILURE with the reason logged.
  */
 int cmd_serve(const serve_settings &settings,
-			  const core::metrics::settings &metrics_settings);
+			  const foundation::metrics::settings &metrics_settings);
 
 } // namespace exchange::app

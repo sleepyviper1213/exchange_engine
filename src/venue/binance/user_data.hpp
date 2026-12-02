@@ -50,7 +50,7 @@
 // @see
 // https://developers.binance.com/docs/binance-spot-api-docs/websocket-api/user-data-stream-requests
 
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 #include "venue/credentials.hpp"
 #include "venue/environment.hpp"
 #include "venue/execution_report.hpp"
@@ -66,7 +66,7 @@
 
 namespace exchange::venue::binance {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /// @brief Rate-limit weight of any of the three listen-key requests.
 inline constexpr int LISTEN_KEY_WEIGHT = 2;

@@ -29,7 +29,7 @@
 // and owns no book. @c depth_reconstructor pairs it with the buffer and the
 // book to give the whole procedure.
 
-#include "core/util/inclusive_range.hpp"
+#include "foundation/util/inclusive_range.hpp"
 #include "market_data_export.hpp"
 #include "fwd.hpp"
 #include "sequencer_state.hpp" // IWYU pragma: export
@@ -93,7 +93,7 @@ public:
 	 * @return What the caller must do with the event.
 	 */
 	[[nodiscard]] MARKET_DATA_EXPORT sequence_action
-	observe(core::util::inclusive_range<sequence_t> sequence) noexcept;
+	observe(foundation::util::inclusive_range<sequence_t> sequence) noexcept;
 
 	/**
 	 * @brief Seed from a snapshot covering everything up to @p

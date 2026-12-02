@@ -6,7 +6,7 @@
 // without the engine growing a notion of "which book" - it asks, and gets a
 // reference back.
 
-#include "core/util/function_ref.hpp"
+#include "foundation/util/function_ref.hpp"
 #include "execution_export.hpp" // EXECUTION_EXPORT (generated)
 #include "fwd.hpp"
 #include "order_book/allocation_policy.hpp"
@@ -176,12 +176,12 @@ public:
 	 * what lets a reader of one recover a single book without parsing the rest.
 	 */
 	void for_each_listing(
-		core::util::function_ref<void(symbol_id_t, const order_book &) const>
+		foundation::util::function_ref<void(symbol_id_t, const order_book &) const>
 			visit) const;
 
 	/// @brief The same, with each book mutable - what loading a snapshot needs.
 	void for_each_listing(
-		core::util::function_ref<void(symbol_id_t, order_book &) const> visit);
+		foundation::util::function_ref<void(symbol_id_t, order_book &) const> visit);
 
 private:
 	/// Indexed by symbol id. A null slot is a listing this partition does not

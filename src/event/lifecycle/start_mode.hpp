@@ -1,12 +1,12 @@
 #pragma once
 
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 
 #include <cstdint>
 
 namespace exchange::engine::event::lifecycle {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /**
  * @brief Whether the session inherited the previous one's state.

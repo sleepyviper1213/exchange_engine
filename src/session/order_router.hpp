@@ -149,7 +149,7 @@ struct venue_feedback {
  * @note Producer thread only, like every other link in this chain. It holds no
  *       atomics and the coroutine that empties the outbox runs on the same
  *       thread, which is what makes an ordinary @c std::vector the right
- *       hand-off here rather than one of @c core/concurrency's queues.
+ *       hand-off here rather than one of @c foundation/concurrency's queues.
  *
  * @tparam Gateway What builds and signs the requests - a
  *         @c basic_venue_gateway over some venue's encoder. Defaulted to the
@@ -676,7 +676,7 @@ private:
 	/// venue agree on; the weight budget measures an interval, so it needs one
 	/// that cannot step. `weight_budget` has already fixed its own to
 	/// steady_clock, so injecting the other half alone would buy nothing.
-	/// @see core/chrono/wall.hpp, which makes the same split for the lifecycle
+	/// @see foundation/chrono/wall.hpp, which makes the same split for the lifecycle
 	/// records.
 	[[nodiscard]] static std::pair<std::int64_t, typename Gateway::time_point>
 	clocks() {

@@ -1,4 +1,4 @@
-#include "core/util/slurp.hpp"
+#include "foundation/util/slurp.hpp"
 #include "market_data/binance/depth_snapshot.hpp"
 #include "market_data/binance/parse_depth.hpp"
 #include "order_book/order_book.hpp"
@@ -13,7 +13,7 @@ using namespace exchange::market_data;
 using namespace exchange;
 
 namespace {
-using exchange::core::util::slurp;
+using exchange::foundation::util::slurp;
 
 /// @brief A feed price as a tick count on this benchmark's 1:1 grid (scale 2,
 ///        tick 0.01), which is what the cast here always assumed.

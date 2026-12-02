@@ -1,6 +1,6 @@
 #include "rate_limiter.hpp"
 
-#include "core/util/saturating.hpp"
+#include "foundation/util/saturating.hpp"
 #include "risk_management/window.hpp" // window_of
 
 #include <limits>
@@ -21,7 +21,7 @@ rate_limiter::rate_limiter(std::uint32_t max_per_window,
 }
 
 [[nodiscard]] std::uint32_t
-rate_limiter::used(core::chrono::monotonic_time now) const noexcept {
+rate_limiter::used(foundation::chrono::monotonic_time now) const noexcept {
 	// Still a shift, which is the whole design of this class - and it is now
 	// named, so this line says "which window is it" rather than showing how.
 	// @see risk::window_of
@@ -31,17 +31,17 @@ rate_limiter::used(core::chrono::monotonic_time now) const noexcept {
 }
 
 [[nodiscard]] std::uint32_t
-rate_limiter::headroom(core::chrono::monotonic_time now) const noexcept {
+rate_limiter::headroom(foundation::chrono::monotonic_time now) const noexcept {
 	const std::uint32_t spent = used(now);
-	return core::util::saturating_sub(limit_, spent);
+	return foundation::util::saturating_sub(limit_, spent);
 }
 
-[[nodiscard]] bool rate_limiter::admits(core::chrono::monotonic_time now,
+[[nodiscard]] bool rate_limiter::admits(foundation::chrono::monotonic_time now,
 										std::uint32_t count) const noexcept {
 	return count <= headroom(now);
 }
 
-void rate_limiter::charge(core::chrono::monotonic_time now,
+void rate_limiter::charge(foundation::chrono::monotonic_time now,
 						  std::uint32_t count) noexcept {
 	constexpr std::uint32_t CEILING = std::numeric_limits<std::uint32_t>::max();
 

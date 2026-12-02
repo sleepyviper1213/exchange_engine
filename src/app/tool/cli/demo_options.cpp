@@ -7,7 +7,7 @@
 #include "app/tool/cli.hpp"
 
 #include "app/tool/commands/demo.hpp"
-#include "core/metrics/settings.hpp"
+#include "foundation/metrics/settings.hpp"
 
 #include <CLI/CLI.hpp>
 
@@ -23,7 +23,7 @@ struct demo_options {
 } // namespace
 
 void add_demo(CLI::App &app, int &rc,
-			  const core::metrics::settings &metrics_settings) {
+			  const foundation::metrics::settings &metrics_settings) {
 	auto *demo = app.add_subcommand(
 		"demo",
 		"Run the MatchingEngine end-to-end over the SPSC queue");

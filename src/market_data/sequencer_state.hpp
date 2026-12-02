@@ -8,14 +8,14 @@
 // produces them. Each prints, and reads through magic_enum::enum_name, as the
 // description specialised at the foot of this file.
 
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 #include "fwd.hpp"
 
 #include <cstdint>
 
 namespace exchange::market_data {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /// @brief What the sequencer says to do with an event.
 enum class sequence_action : std::uint8_t { buffer, discard, apply, gap };

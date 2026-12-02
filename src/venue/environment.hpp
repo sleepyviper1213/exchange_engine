@@ -7,13 +7,13 @@
 // fills are meaningless, because testnet has its own book and its own
 // liquidity. The two directions have to agree, so they read one value.
 
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 
 #include <cstdint>
 
 namespace exchange::venue {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /**
  * @brief Which deployment of the venue a run is talking to.

@@ -17,14 +17,18 @@ exchange-engine/
 ├── docs/             Architecture and design docs
 ├── test/             Unit and integration tests
 └── src/
-    ├── core/                Application infrastructure
+    ├── foundation/          Infrastructure with no knowledge of prices or orders
     │   ├── concurrency/     Thread communication primitives
     │   ├── memory/          Allocation strategy
     │   ├── persistence/     Journaling, snapshots, replay
-    │   ├── optimisation/    Performance helpers
-    │   ├── simd/            Vector kernels over a price ladder
+    │   ├── logging/         Async logging channels and lifecycle
+    │   ├── metrics/         Counters, histograms, SLA monitor
     │   ├── chrono/          Clocks: monotonic, wall, ingress, replay
     │   └── util/            Generic utilities
+    ├── core/                Shared code that knows the business: prices, ladders
+    │   ├── scaled/          Fixed-point scaled integers and decimal text
+    │   ├── optimisation/    Branchless search, prefetch, warm-up
+    │   └── simd/            Vector kernels over a price ladder
     ├── transport/           External I/O (WebSocket / REST / FIX / replay)
     ├── venue/               What a venue's wire protocol says, both directions
     │   └── binance/         hosts, error envelope, exchangeInfo grid
@@ -49,6 +53,8 @@ exchange-engine/
 Dependencies flow one way and never cycle:
 
 ```text
+Foundation ─────► (nothing: the bottom of the graph)
+Core ───────────► Foundation
 Transport ──────► Core
 Venue ──────────► Orders + Core          (no edge to transport — see below)
 MarketData ─────► Venue + Orders + Core  (no edge to the trading engine)
@@ -121,19 +127,45 @@ type.
 
 ## Modules
 
-### core/ — application infrastructure
+### foundation/ and core/ — the two layers under everything
 
-Startup, configuration, logging, service lifetime. **No trading logic.**
+The old single `core/` held two kinds of thing, and the dependency rules were
+easier to state once they were apart.
 
-```text
-core/
-├── application.hpp
-├── configuration.hpp
-├── logger.hpp
-├── service.hpp
-├── chrono/                 monotonic, wall, ingress and replay clocks
-└── version.hpp
-```
+**`foundation/`** is infrastructure that would be the same in a program that had
+never heard of an order book: containers and utilities (`util`), queues and
+hazard pointers (`concurrency`), allocation (`memory`), `logging`, `metrics`,
+clocks (`chrono`) and the journal's record framing (`persistence`). It knows no
+price, no side and no venue, and it includes nothing but itself and third-party
+headers. That is checkable with one grep, and it is the rule: a `foundation/`
+file that includes `core/` or any module above is a bug.
+
+**`core/`** is the code that is both common and business-related: shared by
+several modules, and not meaningful without the domain. `scaled` is the
+fixed-point integer behind every price and size and its decimal text;
+`optimisation` is branchless lower bound, prefetch and cache warm-up for a sorted
+price array; `simd` is the Highway kernels over a price ladder. Each would be
+odd in a program that had no prices. It may use `foundation/` and never reaches
+upward.
+
+Three `foundation/` modules sit near the line and could be argued either way:
+`chrono` (the ingress clock is a market-data idea, the clocks themselves are
+not), `persistence` (the record framing is generic, a journal is not) and
+`metrics` (the SLA monitor is trading-flavoured, counters and histograms are
+not). They stay in `foundation/` because what they *include* is generic; move one
+if that stops being true.
+
+The split was made by what a module *knows*, not by how often the book uses it:
+`util` is the most-included header in the tree and is still foundation. Each
+layer is its own library target with its own export macro (`FOUNDATION_EXPORT`,
+`CORE_EXPORT`), and modules link the lower one when their sources include nothing
+from the upper: `event`, `simulation` and `strategy` link `foundation` only.
+
+Namespaces follow the directories: `exchange::foundation::util`,
+`exchange::foundation::chrono` and so on; `exchange::core::scaled`,
+`exchange::core::simd`, `exchange::core::optimisation`. A `core/` file reaching a
+foundation namespace names it in full (`foundation::concurrency::...`) rather
+than relying on a relative lookup that no longer finds it.
 
 ### transport/ — external I/O
 
@@ -938,7 +970,7 @@ both for one type is disallowed.
 
 **`format_as`** — for enums and anything that already has a string stand-in. An
 ADL free function returning an already-formattable type. **You do not write it
-for an enum**: the `EXCHANGE_ENUM_*` X-macros in `core/util/enum_string.hpp`
+for an enum**: the `EXCHANGE_ENUM_*` X-macros in `foundation/util/enum_string.hpp`
 emit it alongside the accessor, so one declaration gives you both.
 
 ```cpp
@@ -963,7 +995,7 @@ cannot carry (`depth_error`, `depth_speed`, `parse_error`). An enum needing
 redefinition.
 
 Generic code that means "any of our enums" constrains on
-`core::util::FormattableEnum` rather than `std::is_enum_v`, so an enum without
+`foundation::util::FormattableEnum` rather than `std::is_enum_v`, so an enum without
 the hook fails at the call site instead of inside fmt's argument machinery.
 
 **`fmt::formatter<T>`** — for composite records with no such stand-in. These

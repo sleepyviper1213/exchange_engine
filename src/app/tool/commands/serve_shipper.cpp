@@ -3,8 +3,8 @@
 
 #include "serve_internal.hpp"
 
-#include "core/concurrency/affinity/format.hpp" // IWYU pragma: keep - fmt::formatter<topology>
-#include "core/metrics/format.hpp" // IWYU pragma: keep - fmt::formatter<registry>
+#include "foundation/concurrency/affinity/format.hpp" // IWYU pragma: keep - fmt::formatter<topology>
+#include "foundation/metrics/format.hpp" // IWYU pragma: keep - fmt::formatter<registry>
 #include "format.hpp" // IWYU pragma: keep - fmt::formatter<startup>, <shutdown>
 #include "market_data/format.hpp" // IWYU pragma: keep - fmt::formatter<depth_speed>
 #include "session/live_feed.hpp"

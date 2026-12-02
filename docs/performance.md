@@ -402,7 +402,7 @@ the batch size.
 
 **What a quantile here means.** The sample at zero-based rank `floor(q * n)`,
 clamped into range — so p99 of 100 samples is the 100th, not the 99th. One rule,
-in [src/core/metrics/quantile.hpp](../src/core/metrics/quantile.hpp), used by
+in [src/foundation/metrics/quantile.hpp](../src/foundation/metrics/quantile.hpp), used by
 the benchmark harness and by the engine's own `histogram` alike. That is worth
 stating because it was not always true: the harness used to take rank
 `floor(q * (n - 1))`, one lower, so a p99 measured here and a p99 reported by a
@@ -521,7 +521,7 @@ the one thing this file may not do.
 
 ### Production systems — metrics, measured
 
-`core/metrics` (`counter`, `histogram`, `registry`, `text_exposition`) gives
+`foundation/metrics` (`counter`, `histogram`, `registry`, `text_exposition`) gives
 `engine_partition` an optional `partition_metrics*` — see
 [directory_layout.md](directory_layout.md) and the class comments in
 [engine_partition.hpp](../src/execution/engine_partition.hpp).
@@ -627,9 +627,9 @@ behind" is about, and until now nothing in the tree could express it — a
 `depth_event` carried only `event_time`, the venue's own clock, from which no
 local interval can be derived.
 
-**What is now measured.** `core::chrono::ingress_time` is a stamp on the local
+**What is now measured.** `foundation::chrono::ingress_time` is a stamp on the local
 monotonic clock, taken at the transport edge and carried on the event
-([ingress.hpp](../src/core/chrono/ingress.hpp)). `live_session` closes the
+([ingress.hpp](../src/foundation/chrono/ingress.hpp)). `live_session` closes the
 interval after the commands that frame caused have crossed into the partition's
 queue, and records it into a `session::reaction_metrics` histogram
 ([reaction_metrics.hpp](../src/session/reaction_metrics.hpp)), exposed by `serve`

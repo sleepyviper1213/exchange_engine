@@ -16,9 +16,9 @@
 #include <chrono>
 
 using namespace exchange;
-using exchange::core::chrono::has_ingress;
-using exchange::core::chrono::ingress_clock;
-using exchange::core::chrono::ingress_time;
+using exchange::foundation::chrono::has_ingress;
+using exchange::foundation::chrono::ingress_clock;
+using exchange::foundation::chrono::ingress_time;
 using exchange::market_data::book_snapshot;
 using exchange::market_data::depth_event;
 using exchange::market_data::depth_reconstructor;

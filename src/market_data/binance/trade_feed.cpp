@@ -37,7 +37,7 @@ std::uint64_t trade_frame_decoder::malformed() const noexcept {
 
 std::expected<trade_print, feed_status>
 trade_frame_decoder::decode(std::string_view frame, std::uint64_t position,
-							core::chrono::ingress_time ingress) {
+							foundation::chrono::ingress_time ingress) {
 	return detail::decode_frame<trade_print>(
 		tally_,
 		position,

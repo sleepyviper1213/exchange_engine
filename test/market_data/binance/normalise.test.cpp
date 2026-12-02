@@ -1,6 +1,6 @@
 #include "market_data/binance/normalise.hpp"
 
-#include "core/util/inclusive_range.hpp"
+#include "foundation/util/inclusive_range.hpp"
 #include "market_data/binance/depth_snapshot.hpp"
 #include "market_data/binance/depth_update.hpp"
 #include "market_data/binance/depth_update_meta.hpp"
@@ -27,7 +27,7 @@ namespace binance = exchange::market_data::binance;
 // binance::normalise - U/u, milliseconds and scaled levels into neutral types.
 
 namespace {
-using range = exchange::core::util::inclusive_range<sequence_t>;
+using range = exchange::foundation::util::inclusive_range<sequence_t>;
 
 TEST(BinanceNormalise, UpperAndLowerUpdateIdsBecomeTheSequenceRange) {
 	binance::depth_update update;

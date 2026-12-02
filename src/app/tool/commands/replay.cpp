@@ -1,7 +1,7 @@
 #include "replay.hpp"
 
-#include "core/logging.hpp"
-#include "core/util/slurp.hpp"
+#include "foundation/logging.hpp"
+#include "foundation/util/slurp.hpp"
 #include "market_data.hpp"
 #include "market_data/format.hpp" // IWYU pragma: keep - the report's formatters
 #include "seed.hpp"
@@ -48,7 +48,7 @@ namespace exchange::app {
 // @see market_data/feed.hpp, market_data/reconstructor.hpp
 int cmd_replay(const std::string &file, const std::string &snapshot_file,
 			   int price_decimals, int qty_decimals) {
-	using exchange::core::util::slurp;
+	using exchange::foundation::util::slurp;
 	namespace md      = exchange::market_data;
 	namespace binance = md::binance;
 
@@ -107,7 +107,7 @@ int cmd_replay(const std::string &file, const std::string &snapshot_file,
 	// fmt::println writes straight through, so the interleaving was whatever
 	// the scheduler happened to do.
 	//
-	// core::logging::flush() would not have fixed it. Under settings::async it
+	// foundation::logging::flush() would not have fixed it. Under settings::async it
 	// *enqueues* a flush rather than performing one, so the ordering would
 	// still have been an accident that usually came out right - which is the
 	// kind of correctness this tree refuses elsewhere for the same reason.

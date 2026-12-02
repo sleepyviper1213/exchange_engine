@@ -9,8 +9,8 @@
 // translation units, and because a unity batch would otherwise merge them with
 // every other command's file-local helpers.
 
-#include "core/concurrency/affinity/format.hpp" // IWYU pragma: keep - fmt::formatter<topology>
-#include "core/metrics/format.hpp" // IWYU pragma: keep - fmt::formatter<registry>
+#include "foundation/concurrency/affinity/format.hpp" // IWYU pragma: keep - fmt::formatter<topology>
+#include "foundation/metrics/format.hpp" // IWYU pragma: keep - fmt::formatter<registry>
 #include "format.hpp" // IWYU pragma: keep - fmt::formatter<startup>, <shutdown>
 #include "market_data/binance/depth_speed.hpp"
 #include "market_data/format.hpp" // IWYU pragma: keep - fmt::formatter<depth_speed>
@@ -80,7 +80,7 @@ to_ms(std::uint64_t ns) noexcept {
 ///        taps the modules below cannot install for themselves. @see
 ///        session/gate_logger.hpp
 using serving_session =
-	live_session<core::chrono::steady_nanos, gate_logger, engine_logger>;
+	live_session<foundation::chrono::steady_nanos, gate_logger, engine_logger>;
 
 /**
  * @brief The shift naming a window of at least @p ms milliseconds.
@@ -127,7 +127,7 @@ struct shipper_stats {
  */
 inline asio::awaitable<void>
 periodically(std::chrono::milliseconds period,
-			 core::util::move_only_function<void()> tick) {
+			 foundation::util::move_only_function<void()> tick) {
 	asio::steady_timer timer(co_await asio::this_coro::executor);
 	for (;;) {
 		timer.expires_after(period);

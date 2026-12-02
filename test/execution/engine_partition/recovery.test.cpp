@@ -1,6 +1,6 @@
-#include "core/persistence/event_store.hpp"
-#include "core/persistence/persistence.fixture.hpp"
-#include "core/persistence/replay.hpp"
+#include "foundation/persistence/event_store.hpp"
+#include "foundation/persistence/persistence.fixture.hpp"
+#include "foundation/persistence/replay.hpp"
 #include "engine_partition.fixture.hpp"
 #include "event/command.hpp"
 #include "event/journal_record.hpp"
@@ -30,8 +30,8 @@ using namespace exchange::engine::event;
 using namespace exchange::engine::execution;
 using namespace exchange::engine::orders;
 
-using exchange::core::persistence::event_store;
-using exchange::core::persistence::replay;
+using exchange::foundation::persistence::event_store;
+using exchange::foundation::persistence::replay;
 
 using engine_partition_test::outcome_sink;
 using engine_partition_test::recording;

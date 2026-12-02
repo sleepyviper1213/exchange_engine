@@ -14,7 +14,7 @@
 // timer can call. `serve.cpp` owns the timer, because owning timers is what it
 // is for.
 
-#include "core/chrono/clock.hpp"
+#include "foundation/chrono/clock.hpp"
 #include "event/command.hpp"
 #include "simulation/wire.hpp"
 
@@ -33,7 +33,7 @@ namespace exchange::session {
  * @tparam Sink What is downstream - @c crossing_fill_model on the live chain,
  *         and through it the partition.
  * @tparam Clock Where "now" comes from. Wall-clock in a deployment, a clock a
- *         test moves by hand in the suite. @see core::chrono::nanosecond_clock
+ *         test moves by hand in the suite. @see foundation::chrono::nanosecond_clock
  *
  * @par Why a wrapper rather than a wire in the chain
  * Because a live session must be able to have *no* modelled latency, and mean
@@ -64,7 +64,7 @@ namespace exchange::session {
  * @note Producer thread only, like everything else it is composed with. It
  *       holds no atomics and is not safe to call from the consumer.
  */
-template <class Sink, core::chrono::nanosecond_clock Clock>
+template <class Sink, foundation::chrono::nanosecond_clock Clock>
 class latency_pipe {
 public:
 	using command   = engine::event::command;

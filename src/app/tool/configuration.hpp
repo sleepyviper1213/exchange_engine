@@ -1,7 +1,7 @@
 #pragma once
 
-#include "core/logging/fwd.hpp"
-#include "core/metrics/fwd.hpp"
+#include "foundation/logging/fwd.hpp"
+#include "foundation/metrics/fwd.hpp"
 
 namespace CLI {
 class App;
@@ -29,7 +29,7 @@ inline constexpr const char *DEFAULT_CONFIG_PATH = "EXCHANGE_tool.ini";
  * @param[out] log_settings Bound to the logging options, so it holds the
  *        resolved values once @p app has been parsed - and only then.
  * @param[out] metrics_settings Bound to the metrics options the same way.
- *        Metrics are off by default (@c core::metrics::settings::enabled),
+ *        Metrics are off by default (@c foundation::metrics::settings::enabled),
  *        so a caller that never mentions @c --metrics-* gets exactly the old
  *        behaviour.
  *
@@ -58,7 +58,7 @@ inline constexpr const char *DEFAULT_CONFIG_PATH = "EXCHANGE_tool.ini";
  * before anything runs. That is CLI11's behaviour and it applies equally to a
  * value that came from the file.
  */
-void add_configuration(CLI::App &app, core::logging::settings &log_settings,
-					   core::metrics::settings &metrics_settings);
+void add_configuration(CLI::App &app, foundation::logging::settings &log_settings,
+					   foundation::metrics::settings &metrics_settings);
 
 } // namespace exchange::app

@@ -1,6 +1,6 @@
 #include "gate_logger.hpp"
 
-#include "core/logging/channels.hpp"
+#include "foundation/logging/channels.hpp"
 #include "event/format.hpp" // IWYU pragma: keep - fmt::formatter<command>
 #include "risk_management/format.hpp" // IWYU pragma: keep - fmt::formatter<breach_set>
 #include "risk_management/hooks/system/trading_state.hpp"
@@ -34,7 +34,7 @@ void say(spdlog::logger &to, spdlog::level::level_enum at,
 } // namespace
 
 gate_logger::gate_logger() noexcept
-	: log_(&core::logging::logger_for(core::logging::channel::risk)) {}
+	: log_(&foundation::logging::logger_for(foundation::logging::channel::risk)) {}
 
 gate_logger::gate_logger(spdlog::logger &to) noexcept : log_(&to) {}
 

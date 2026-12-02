@@ -1,5 +1,5 @@
 #include "binance_trade.fixture.hpp"
-#include "core/chrono/ingress.hpp"
+#include "foundation/chrono/ingress.hpp"
 #include "market_data/binance/binance_trade.hpp"
 #include "market_data/binance/normalise.hpp"
 #include "market_data/trade_print.hpp"
@@ -94,7 +94,7 @@ TEST(NormaliseTrade, LeavesTheIngressStampUnset) {
 	// and sets it afterwards; normalise() inventing one would report the
 	// decoder's own speed as a reaction time.
 	const trade_print print = normalise(normalise_trade_message(true));
-	EXPECT_FALSE(exchange::core::chrono::has_ingress(print.ingress));
+	EXPECT_FALSE(exchange::foundation::chrono::has_ingress(print.ingress));
 }
 
 } // namespace

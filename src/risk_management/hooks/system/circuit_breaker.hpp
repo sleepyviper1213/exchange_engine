@@ -103,18 +103,18 @@ public:
 	 * @param now A reading of the same monotonic clock the gate screens with.
 	 * @return @c true if this call is what tripped the breaker.
 	 *
-	 * @note Takes a @c core::chrono::monotonic_time rather than a nanosecond
+	 * @note Takes a @c foundation::chrono::monotonic_time rather than a nanosecond
 	 * count, which is what the gate already holds: the count it used to have to
 	 * hand over was a wall-clock reading as far as the type system could tell,
 	 * and a breach window measured on a clock NTP can step is a breaker that
-	 * stops counting or trips on nothing. @see core::chrono::monotonic_clock
+	 * stops counting or trips on nothing. @see foundation::chrono::monotonic_clock
 	 */
 	RISK_MANAGEMENT_EXPORT bool
-	record_breach(core::chrono::monotonic_time now) noexcept;
+	record_breach(foundation::chrono::monotonic_time now) noexcept;
 
 	/// @brief Breaches counted in the window @p now falls in.
 	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint32_t
-	breaches(core::chrono::monotonic_time now) const noexcept;
+	breaches(foundation::chrono::monotonic_time now) const noexcept;
 
 	/// @brief How many times this breaker has left @c NORMAL since construction
 	///        - the number an operator looks at first.

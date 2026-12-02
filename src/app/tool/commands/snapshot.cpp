@@ -1,7 +1,7 @@
 #include "snapshot.hpp"
 
-#include "core/logging.hpp"
-#include "core/util/slurp.hpp"
+#include "foundation/logging.hpp"
+#include "foundation/util/slurp.hpp"
 #include "market_data.hpp"
 #include "market_data/format.hpp" // IWYU pragma: keep - fmt::formatter<book_ladder>
 #include "transport.hpp"
@@ -26,7 +26,7 @@ int cmd_snapshot(const std::string &symbol, const std::string &file, int limit,
 
 	if (!file.empty()) {
 		spdlog::info("loading depth snapshot from {}", file);
-		json = exchange::core::util::slurp(file);
+		json = exchange::foundation::util::slurp(file);
 		if (json->empty())
 			json = std::unexpected(fmt::format("cannot read {}", file));
 	} else {

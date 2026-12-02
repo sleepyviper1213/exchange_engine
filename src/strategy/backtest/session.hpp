@@ -7,7 +7,7 @@
 // them for a simulator would be testing the simulator.
 
 #include "concepts.hpp"
-#include "core/chrono/feed.hpp"
+#include "foundation/chrono/feed.hpp"
 #include "simulation/depth_feed_bridge.hpp"
 #include "event/command.hpp"
 #include "execution/book_manager.hpp"
@@ -154,8 +154,8 @@ public:
 
 	using partition_type  = engine::execution::engine_partition<QUEUE_CAPACITY>;
 	using fill_model_type = simulation::crossing_fill_model<partition_type>;
-	using wire_type       = simulation::wire<fill_model_type, core::chrono::clock_view>;
-	using gate_type = risk::risk_gate<wire_type, core::chrono::clock_view>;
+	using wire_type       = simulation::wire<fill_model_type, foundation::chrono::clock_view>;
+	using gate_type = risk::risk_gate<wire_type, foundation::chrono::clock_view>;
 
 	/**
 	 * @brief Build a run for @p spec's listing.
@@ -174,9 +174,9 @@ public:
 		  partition_(partition_type::TradeSink{}, partition_type::OutcomeSink{},
 					 options.book_capacity, options.order_capacity),
 		  fills_(partition_, spec, options.fills),
-		  wire_(fills_, core::chrono::clock_view{clock_}, options.latency),
+		  wire_(fills_, foundation::chrono::clock_view{clock_}, options.latency),
 		  gate_(wire_, spec.id(), options.limits, positions_, breaker_,
-				NO_PRICE, core::chrono::clock_view{clock_}),
+				NO_PRICE, foundation::chrono::clock_view{clock_}),
 		  bridge_(spec, options.feed) {
 		partition_.listing(spec.id());
 	}
@@ -357,8 +357,8 @@ public:
 		return breaker_;
 	}
 
-	/// @brief Market time, as of the last event. @see core::chrono::feed_clock
-	[[nodiscard]] const core::chrono::feed_clock &clock() const noexcept {
+	/// @brief Market time, as of the last event. @see foundation::chrono::feed_clock
+	[[nodiscard]] const foundation::chrono::feed_clock &clock() const noexcept {
 		return clock_;
 	}
 
@@ -739,11 +739,11 @@ private:
 	static constexpr order_id_t kAnonymous = 0;
 
 	// Declaration order is load-bearing twice over: the gate binds a
-	// core::chrono::clock_view onto clock_ and a pointer to fills_, and fills_
+	// foundation::chrono::clock_view onto clock_ and a pointer to fills_, and fills_
 	// binds one to partition_. Each must outlive what points at it.
 	session_options options_;
 	const engine::symbol_spec *spec_;
-	core::chrono::feed_clock clock_;
+	foundation::chrono::feed_clock clock_;
 	risk::hooks::pre_trade::position_book positions_;
 	risk::hooks::system::circuit_breaker breaker_;
 	partition_type partition_;

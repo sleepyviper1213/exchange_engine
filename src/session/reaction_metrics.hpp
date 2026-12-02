@@ -32,8 +32,8 @@
 // crosses the queue is the last instant this thread controls, so it is where
 // this thread's reaction is over.
 
-#include "core/metrics/counter.hpp"
-#include "core/metrics/histogram.hpp"
+#include "foundation/metrics/counter.hpp"
+#include "foundation/metrics/histogram.hpp"
 
 namespace exchange::session {
 
@@ -47,7 +47,7 @@ namespace exchange::session {
  * feed, and the shape that lets this be switched off is the shape that survives
  * one.
  *
- * @warning Single-writer, like every metric in @c core::metrics: these are
+ * @warning Single-writer, like every metric in @c foundation::metrics: these are
  *          written by the producer thread alone. @c read() from an operator's
  *          console is fine.
  */
@@ -60,7 +60,7 @@ struct reaction_metrics {
 	 * declined to act on still cost the time it took to decide that, and
 	 * dropping those observations would report only the expensive frames.
 	 */
-	core::metrics::histogram frame_reaction_ns;
+	foundation::metrics::histogram frame_reaction_ns;
 
 	/**
 	 * @brief Resync ingress to commands enqueued, in nanoseconds.
@@ -74,7 +74,7 @@ struct reaction_metrics {
 	 * whose p99 is the point. @see
 	 * market_data::depth_reconstructor::last_replay_ingress
 	 */
-	core::metrics::histogram resync_reaction_ns;
+	foundation::metrics::histogram resync_reaction_ns;
 
 	/**
 	 * @brief Messages that carried no ingress stamp, so were not timed.
@@ -84,7 +84,7 @@ struct reaction_metrics {
 	 * without this an empty histogram cannot be told from a pipeline that never
 	 * reacted to anything.
 	 */
-	core::metrics::counter unstamped;
+	foundation::metrics::counter unstamped;
 };
 
 } // namespace exchange::session

@@ -10,7 +10,7 @@ bool through_floor(notional_t pnl, const risk_limits &limits) noexcept {
 
 bool trip_on_drawdown(
 	circuit_breaker &breaker, const risk_limits &limits,
-	core::util::function_ref<notional_t() const noexcept> pnl_now) noexcept {
+	foundation::util::function_ref<notional_t() const noexcept> pnl_now) noexcept {
 	if (!limits.has_loss_limit()) return false;
 	if (!breaker.passes_new_orders()) return false;
 	if (!through_floor(pnl_now(), limits))

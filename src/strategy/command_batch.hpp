@@ -1,6 +1,6 @@
 #pragma once
 #include "command_writer.hpp"
-#include "core/util/start_lifetime_as.hpp"
+#include "foundation/util/start_lifetime_as.hpp"
 
 #include <array>
 
@@ -29,7 +29,7 @@ class command_batch {
 public:
 	/// @brief Storage for @p symbol's commands, empty and ready to write.
 	explicit command_batch(symbol_id_t symbol) noexcept
-		: writer_(core::util::start_lifetime_as_array<engine::event::command>(
+		: writer_(foundation::util::start_lifetime_as_array<engine::event::command>(
 					  storage_.data(), Capacity),
 				  Capacity, symbol) {}
 

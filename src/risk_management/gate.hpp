@@ -2,8 +2,8 @@
 // The pre-engine::trade check, sitting inline between a strategy host and the
 // gateway.
 
-#include "core/chrono/clock.hpp"
-#include "core/util/attributes.hpp"
+#include "foundation/chrono/clock.hpp"
+#include "foundation/util/attributes.hpp"
 #include "event/command.hpp"
 #include "event/command_sink.hpp"
 #include "fwd.hpp"
@@ -53,7 +53,7 @@ is_complete(const mass_cancel_result &result) noexcept {
  *
  * @tparam Sink Where surviving commands go - @c execution::engine_partition, or
  *         another gate, or a test double. Needs @c bool @c submit_range(span).
- * @tparam Clock Where "now" comes from. @see core::chrono::nanosecond_clock
+ * @tparam Clock Where "now" comes from. @see foundation::chrono::nanosecond_clock
  * @tparam Observer Who is told when a rule refuses a command, when the gate
  *         trips the breaker, or when the sink pushes back. Defaults to
  *         @c no_observer, which hears nothing and costs nothing. @see
@@ -143,7 +143,7 @@ is_complete(const mass_cancel_result &result) noexcept {
  * each documents its own contract.
  */
 template <engine::event::command_sink Sink,
-		  core::chrono::nanosecond_clock Clock = core::chrono::steady_nanos,
+		  foundation::chrono::nanosecond_clock Clock = foundation::chrono::steady_nanos,
 		  hooks::risk_observer Observer        = hooks::no_observer>
 class risk_gate {
 public:
@@ -656,7 +656,7 @@ private:
 	 *       number for it.
 	 */
 	[[nodiscard]] screen_state open_batch() const noexcept {
-		const core::chrono::monotonic_time now = clock_.now();
+		const foundation::chrono::monotonic_time now = clock_.now();
 		const hooks::pre_trade::position_snapshot holding =
 			positions_->snapshot(symbol_);
 		return {

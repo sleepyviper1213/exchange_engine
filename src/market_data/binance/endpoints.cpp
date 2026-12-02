@@ -1,13 +1,13 @@
 #include "endpoints.hpp"
 
-#include "core/util/lowered.hpp"
+#include "foundation/util/lowered.hpp"
 #include "venue/binance/host.hpp"
 
 #include <fmt/format.h>
 
 namespace exchange::market_data::binance {
 
-using core::util::lowered;
+using foundation::util::lowered;
 
 venue::stream_endpoint diff_depth_stream(std::string_view symbol,
 										 depth_speed speed,

@@ -11,7 +11,7 @@
 // into, and this is the live one.
 
 #include "book_snapshot.hpp"
-#include "core/chrono/ingress.hpp"
+#include "foundation/chrono/ingress.hpp"
 #include "depth_event.hpp"
 #include "feed.hpp"
 #include "venue/environment.hpp"
@@ -38,7 +38,7 @@ concept depth_venue =
 	std::constructible_from<typename D::decoder, int, int> &&
 	requires(std::string_view text, typename D::cadence cadence,
 			 venue::environment env, int scale, typename D::decoder &decoder,
-			 std::uint64_t position, core::chrono::ingress_time at) {
+			 std::uint64_t position, foundation::chrono::ingress_time at) {
 		{ D::DEFAULT_CADENCE } -> std::convertible_to<typename D::cadence>;
 		{ D::stream(text, cadence, env).target };
 		{ D::stream(text, cadence, env).port };

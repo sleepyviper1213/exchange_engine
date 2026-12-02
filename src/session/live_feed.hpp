@@ -49,7 +49,7 @@
 // second caller ever appears, it should move down beside them rather than stay
 // in the composition root.
 
-#include "core/logging.hpp"
+#include "foundation/logging.hpp"
 #include "market_data/binance/depth_venue.hpp"
 #include "market_data/book_snapshot.hpp"
 #include "market_data/depth_venue.hpp"
@@ -279,7 +279,7 @@ fetch_snapshot(std::string symbol, basic_live_feed_options<Venue> options,
 	// Before the parse, for the same reason the frame path stamps before the
 	// decode: the fetch is what took the time, and folding our own JSON pass
 	// into the arrival stamp would hide it.
-	const auto arrived = core::chrono::ingress_clock::now();
+	const auto arrived = foundation::chrono::ingress_clock::now();
 	if (!fetched) {
 		const transport::rest::failure &why = fetched.error();
 		// The venue's own words where it gave any: "Invalid symbol." beats
@@ -372,8 +372,8 @@ public:
 			// framing, neither of which a steady_clock can see - a venue where
 			// that matters wants the NIC's own stamp, which the DPDK path
 			// already takes into transport::packet_view.
-			// @see core::chrono::ingress_clock
-			const auto arrived = core::chrono::ingress_clock::now();
+			// @see foundation::chrono::ingress_clock
+			const auto arrived = foundation::chrono::ingress_clock::now();
 			if (!frame) {
 				if (!co_await handle_drop(frame.error())) break;
 				continue;
@@ -425,7 +425,7 @@ private:
 	/// @param arrived When the read that produced it completed. Travels onto
 	/// the
 	///        event so whoever reacts to it can say how late it was.
-	void on_frame(std::string_view frame, core::chrono::ingress_time arrived) {
+	void on_frame(std::string_view frame, foundation::chrono::ingress_time arrived) {
 		auto event = decoder_.decode(frame, reader_.frames(), arrived);
 		if (!event) {
 			// One unreadable frame is a sequence gap and nothing more: the

@@ -19,7 +19,7 @@
 // vocabularies are in scope - `session/`, not here. This module's job is to say
 // faithfully what the venue said.
 
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 #include "orders/side.hpp"
 #include "venue_export.hpp" // VENUE_EXPORT (generated)
 
@@ -29,7 +29,7 @@
 
 namespace exchange::venue {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /**
  * @brief Where the venue believes the order stands. Prints as its enumerator

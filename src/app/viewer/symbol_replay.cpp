@@ -1,6 +1,6 @@
 #include "symbol_replay.hpp"
 
-#include "core/util/slurp.hpp"
+#include "foundation/util/slurp.hpp"
 #include "market_data/binance/normalise.hpp"
 #include "market_data/binance/parse_depth.hpp"
 #include "orders/types.hpp"
@@ -162,11 +162,11 @@ std::expected<std::unique_ptr<symbol_replay>, std::string>
 open_symbol(std::string name, const std::filesystem::path &capture,
 			const std::filesystem::path &snapshot, int price_decimals,
 			int qty_decimals) {
-	std::string jsonl = core::util::slurp(capture);
+	std::string jsonl = foundation::util::slurp(capture);
 	if (jsonl.empty())
 		return std::unexpected("cannot read the capture (missing or empty)");
 
-	const std::string json = core::util::slurp(snapshot);
+	const std::string json = foundation::util::slurp(snapshot);
 	auto parsed =
 		binance::parse_binance_depth(json, price_decimals, qty_decimals);
 	if (!parsed)

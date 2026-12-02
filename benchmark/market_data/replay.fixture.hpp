@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/util/slurp.hpp"
+#include "foundation/util/slurp.hpp"
 #include "market_data/binance/depth_snapshot.hpp"
 #include "market_data/binance/depth_update.hpp"
 #include "market_data/binance/parse_depth.hpp"
@@ -45,7 +45,7 @@ using exchange::scaled_qty_t;
 using exchange::side_t;
 using exchange::market_data::l2_book;
 namespace binance = exchange::market_data::binance;
-using exchange::core::util::slurp;
+using exchange::foundation::util::slurp;
 
 /**
  * @brief Report which OB_* input could not be used, then abort.

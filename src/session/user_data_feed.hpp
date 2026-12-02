@@ -25,7 +25,7 @@
 // long as the connection, so a lapse and a drop are the same event and have one
 // handler. @see venue/binance/user_data.hpp
 
-#include "core/logging.hpp"
+#include "foundation/logging.hpp"
 #include "session/venue_bridge.hpp"
 #include "transport/tls_verify.hpp"
 #include "transport/websocket.hpp"
@@ -169,7 +169,7 @@ private:
 
 	/// Wall-clock milliseconds, for the venue's replay window. Wall rather than
 	/// steady because it is a statement the *venue* has to agree with, which is
-	/// the same split `core/chrono/wall.hpp` argues for the lifecycle records.
+	/// the same split `foundation/chrono/wall.hpp` argues for the lifecycle records.
 	[[nodiscard]] static std::int64_t wall_now_ms() {
 		return std::chrono::duration_cast<std::chrono::milliseconds>(
 				   std::chrono::system_clock::now().time_since_epoch())

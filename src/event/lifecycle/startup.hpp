@@ -16,7 +16,7 @@ namespace exchange::engine::event::lifecycle {
  * @brief The engine reached running state and will begin accepting commands.
  *
  * @par Why the timestamp is wall clock and not the steady clock
- * The exact inverse of @c core::chrono::steady_nanos' argument, and worth
+ * The exact inverse of @c foundation::chrono::steady_nanos' argument, and worth
  * stating because the two look interchangeable. Everything the risk gate times
  * is an *interval* - how far into a rate window, how long since a breach - so
  * it must use a clock NTP cannot step backwards. Nothing here is an interval. A
@@ -42,7 +42,7 @@ namespace exchange::engine::event::lifecycle {
  * @code
  * const lifecycle::startup opened{.session      = run_id,
  *                                 .timestamp    =
- * clock.core::chrono::wall_now(), .mode         = lifecycle::start_mode::COLD};
+ * clock.foundation::chrono::wall_now(), .mode         = lifecycle::start_mode::COLD};
  * @endcode
  *
  * @note Trivially copyable, like @c command and @c engine_event, so a journal

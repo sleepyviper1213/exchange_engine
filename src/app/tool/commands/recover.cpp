@@ -1,10 +1,10 @@
 #include "recover.hpp"
 
-#include "core/chrono/wall.hpp"
-#include "core/logging.hpp"
-#include "core/persistence/event_store.hpp"
-#include "core/persistence/format.hpp" // IWYU pragma: keep - fmt::formatter<manifest>
-#include "core/persistence/replay.hpp"
+#include "foundation/chrono/wall.hpp"
+#include "foundation/logging.hpp"
+#include "foundation/persistence/event_store.hpp"
+#include "foundation/persistence/format.hpp" // IWYU pragma: keep - fmt::formatter<manifest>
+#include "foundation/persistence/replay.hpp"
 #include "event/journal_record.hpp"
 #include "event/lifecycle/lifecycle.hpp"
 #include "execution.hpp"
@@ -27,7 +27,7 @@ namespace exchange::app {
 namespace {
 
 namespace lifecycle   = event::lifecycle;
-namespace persistence = core::persistence;
+namespace persistence = foundation::persistence;
 
 using journalled_store = persistence::event_store<event::journal_record>;
 
@@ -196,7 +196,7 @@ int cmd_recover(const recover_settings &settings) {
 	}
 
 	const bool inherited = *restored != 0 || *replayed != 0;
-	const auto opened_at = core::chrono::wall_now();
+	const auto opened_at = foundation::chrono::wall_now();
 	const lifecycle::startup opened{
 		.session   = lifecycle::session_of(opened_at),
 		.timestamp = opened_at,
@@ -217,7 +217,7 @@ int cmd_recover(const recover_settings &settings) {
 				lifecycle::recovery_modes{lifecycle::recovery_mode::JOURNAL});
 		const lifecycle::recovery rebuilt{.session        = opened.session,
 										  .recovered_from = opening.session,
-										  .timestamp = core::chrono::wall_now(),
+										  .timestamp = foundation::chrono::wall_now(),
 										  .source    = source,
 										  .entries_replayed = *replayed,
 										  .orders_restored  = *restored};
@@ -294,7 +294,7 @@ int cmd_recover(const recover_settings &settings) {
 
 	spdlog::info("{}",
 				 lifecycle::shutdown{.session   = opened.session,
-									 .timestamp = core::chrono::wall_now(),
+									 .timestamp = foundation::chrono::wall_now(),
 									 .reason    = lifecycle::stop_reason::CLEAN,
 									 .commands_applied = applied,
 									 .events_published = 0});

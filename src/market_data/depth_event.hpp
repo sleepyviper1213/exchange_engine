@@ -2,8 +2,8 @@
 // One normalised depth diff, and the one way to apply it to a book.
 // @see normalised.hpp for what "normalised" fixes and why.
 
-#include "core/chrono/ingress.hpp" // ingress_time, has_ingress
-#include "core/util/inclusive_range.hpp"
+#include "foundation/chrono/ingress.hpp" // ingress_time, has_ingress
+#include "foundation/util/inclusive_range.hpp"
 #include "fwd.hpp"                 // sequence_t
 #include "l2_book.hpp"
 #include "market_data_export.hpp"
@@ -23,12 +23,12 @@ namespace exchange::market_data {
  * and it is what makes replay idempotent for any event that is applied twice.
  */
 struct depth_event {
-	core::util::inclusive_range<sequence_t>
+	foundation::util::inclusive_range<sequence_t>
 		sequence;           ///< Venue sequence numbers covered.
 	timestamp event_time{}; ///< Venue event time, ns since epoch.
 	/// @brief When this process received the frame this event was decoded from,
 	///        or a default stamp if nothing stamped it. @see
-	///        core::chrono::ingress_clock
+	///        foundation::chrono::ingress_clock
 	///
 	/// Travels with the event rather than being tracked beside it, which is
 	/// what makes the buffered-replay path correct for free: an event retained
@@ -47,7 +47,7 @@ struct depth_event {
 	/// @c duration::zero() where a @c duration's leaves its rep indeterminate -
 	/// so clang-tidy is told to allow it rather than the compiler told to.
 	/// NOLINTNEXTLINE(readability-redundant-member-init)
-	core::chrono::ingress_time ingress{};
+	foundation::chrono::ingress_time ingress{};
 	std::vector<book_level> bids{}; ///< Changed bid levels, absolute size.
 	std::vector<book_level> asks{}; ///< Changed ask levels, absolute size.
 };

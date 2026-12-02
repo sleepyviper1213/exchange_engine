@@ -26,7 +26,7 @@
 // it - and asks it *again* at the gateway rather than trusting the gate's
 // earlier answer, because an order can sit in a queue across a trip.
 
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 #include "orders/order.hpp"
 #include "orders/types.hpp"
 #include "risk_management/hooks/system/circuit_breaker.hpp"
@@ -52,7 +52,7 @@
 
 namespace exchange::session {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /**
  * @brief Why the gateway declined to build a request. Prints, and reads

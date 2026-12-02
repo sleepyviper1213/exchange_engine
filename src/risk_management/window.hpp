@@ -2,7 +2,7 @@
 // Bucketing a monotonic reading into fixed-width windows, and the one place
 // this module takes the scalar back out of a time_point.
 
-#include "core/chrono/clock.hpp"
+#include "foundation/chrono/clock.hpp"
 
 #include <cstdint>
 
@@ -13,7 +13,7 @@ namespace exchange::risk {
  *        wide.
  *
  * The one operation in this module that legitimately needs the scalar out of a
- * @c core::chrono::monotonic_time, and therefore the only place that takes it
+ * @c foundation::chrono::monotonic_time, and therefore the only place that takes it
  * out. Both
  * @c rate_limiter and @c circuit_breaker bucket time this way - a shift rather
  * than a division, which is the whole reason their windows are stated as a
@@ -39,7 +39,7 @@ namespace exchange::risk {
  *       detail. @see rate_limiter, circuit_breaker
  */
 [[nodiscard]] constexpr std::uint64_t
-window_of(core::chrono::monotonic_time when, unsigned log2_ns) noexcept {
+window_of(foundation::chrono::monotonic_time when, unsigned log2_ns) noexcept {
 	return static_cast<std::uint64_t>(when.time_since_epoch().count()) >>
 		   log2_ns;
 }

@@ -1,7 +1,7 @@
 #include "configuration.hpp"
 
-#include "core/logging/settings.hpp"
-#include "core/metrics/settings.hpp"
+#include "foundation/logging/settings.hpp"
+#include "foundation/metrics/settings.hpp"
 
 #include <CLI/CLI.hpp>
 
@@ -9,8 +9,8 @@
 
 namespace exchange::app {
 
-void add_configuration(CLI::App &app, core::logging::settings &log_settings,
-					   core::metrics::settings &metrics_settings) {
+void add_configuration(CLI::App &app, foundation::logging::settings &log_settings,
+					   foundation::metrics::settings &metrics_settings) {
 	app.set_config("--config",
 				   DEFAULT_CONFIG_PATH,
 				   "INI file to read settings from",

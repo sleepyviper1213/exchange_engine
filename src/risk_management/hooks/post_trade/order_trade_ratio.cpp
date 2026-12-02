@@ -11,7 +11,7 @@ order_trade_ratio::order_trade_ratio(system::circuit_breaker &breaker,
 	  executions_(limits.ratio_window_log2_ns) {}
 
 bool order_trade_ratio::record_message(
-	core::chrono::monotonic_time now) noexcept {
+	foundation::chrono::monotonic_time now) noexcept {
 	const std::uint64_t seen = messages_.add(now, 1);
 	++total_messages_;
 
@@ -30,13 +30,13 @@ bool order_trade_ratio::record_message(
 }
 
 void order_trade_ratio::record_execution(
-	core::chrono::monotonic_time now) noexcept {
+	foundation::chrono::monotonic_time now) noexcept {
 	executions_.add(now, 1);
 	++total_executions_;
 }
 
 bool order_trade_ratio::is_breaching(
-	core::chrono::monotonic_time now) const noexcept {
+	foundation::chrono::monotonic_time now) const noexcept {
 	return is_over_ratio(messages_.count(now),
 						 executions_.count(now),
 						 threshold_,
@@ -44,12 +44,12 @@ bool order_trade_ratio::is_breaching(
 }
 
 std::uint64_t
-order_trade_ratio::messages(core::chrono::monotonic_time now) const noexcept {
+order_trade_ratio::messages(foundation::chrono::monotonic_time now) const noexcept {
 	return messages_.count(now);
 }
 
 std::uint64_t
-order_trade_ratio::executions(core::chrono::monotonic_time now) const noexcept {
+order_trade_ratio::executions(foundation::chrono::monotonic_time now) const noexcept {
 	return executions_.count(now);
 }
 

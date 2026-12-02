@@ -1,6 +1,6 @@
 #include "depth_feed_bridge.hpp"
 
-#include "core/util/units_math.hpp"
+#include "foundation/util/units_math.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -40,7 +40,7 @@ void depth_feed_bridge::consumed(side_t side, price_t price, volume_t lots) {
 	if (held <= scaled_qty_t::zero()) return;
 
 	const scaled_qty_t taken =
-		spec_->quantity_to_scaled(core::util::clamp<quantity_t>(lots));
+		spec_->quantity_to_scaled(foundation::util::clamp<quantity_t>(lots));
 	mirror_.set_level(side,
 					  scaled_price,
 					  std::max(held - taken, scaled_qty_t::zero()));

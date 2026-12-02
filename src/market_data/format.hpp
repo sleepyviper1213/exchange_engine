@@ -378,9 +378,9 @@ struct fmt::formatter<exchange::market_data::binance::depth_update_meta>
 ///        number - the range notation reads the same for every venue, which is
 ///        the point of normalising away @c U / @c u.
 template <typename T>
-struct fmt::formatter<exchange::core::util::inclusive_range<T>>
+struct fmt::formatter<exchange::foundation::util::inclusive_range<T>>
 	: fmt::nested_formatter<std::string_view> {
-	auto format(const exchange::core::util::inclusive_range<T> &sequence,
+	auto format(const exchange::foundation::util::inclusive_range<T> &sequence,
 				format_context &ctx) const -> format_context::iterator {
 		return write_padded(ctx, [&](auto out) {
 			if (sequence.is_identity())

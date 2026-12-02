@@ -172,25 +172,25 @@ public:
 	 * never needs to check.
 	 */
 	RISK_MANAGEMENT_EXPORT bool
-	record_message(core::chrono::monotonic_time now) noexcept;
+	record_message(foundation::chrono::monotonic_time now) noexcept;
 
 	/// @brief Count one execution, at @p now. Never trips - see
 	///        @c record_message.
 	RISK_MANAGEMENT_EXPORT void
-	record_execution(core::chrono::monotonic_time now) noexcept;
+	record_execution(foundation::chrono::monotonic_time now) noexcept;
 
 	/// @brief Whether the ratio is over its cap as of @p now. Pure, and
 	///        @c false whenever the rule is disabled or under its floor.
 	[[nodiscard]] RISK_MANAGEMENT_EXPORT bool
-	is_breaching(core::chrono::monotonic_time now) const noexcept;
+	is_breaching(foundation::chrono::monotonic_time now) const noexcept;
 
 	/// @brief Messages counted in @p now's window.
 	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
-	messages(core::chrono::monotonic_time now) const noexcept;
+	messages(foundation::chrono::monotonic_time now) const noexcept;
 
 	/// @brief Executions counted in @p now's window.
 	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
-	executions(core::chrono::monotonic_time now) const noexcept;
+	executions(foundation::chrono::monotonic_time now) const noexcept;
 
 	/// @brief Messages counted since construction - the session view, and the
 	///        one an operator compares against the venue's own invoice.

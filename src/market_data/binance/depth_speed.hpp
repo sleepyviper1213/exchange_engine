@@ -5,14 +5,14 @@
 // URL builders. The wire spelling each cadence maps to is its magic_enum name,
 // specialised at the foot of this file.
 
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 
 #include <chrono>
 #include <cstdint>
 
 namespace exchange::market_data::binance {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /// @brief How often the diff-depth stream pushes an update (Binance spot).
 ///        Prints as the cadence Binance names it, e.g. @c "100ms", and

@@ -76,7 +76,7 @@ public:
 	 */
 	[[nodiscard]] MARKET_DATA_EXPORT std::expected<trade_print, feed_status>
 	decode(std::string_view frame, std::uint64_t position = 0,
-		   core::chrono::ingress_time ingress = {});
+		   foundation::chrono::ingress_time ingress = {});
 
 	/// @brief Frames decoded successfully.
 	[[nodiscard]] MARKET_DATA_EXPORT std::uint64_t frames() const noexcept;
@@ -148,7 +148,7 @@ public:
 	 *       back, so stamping them here would report the replay loop's own
 	 *       speed as a reaction time - a number that gets *better* the further
 	 *       the harness drifts from the live path it stands in for.
-	 *       @see core::chrono::ingress_clock
+	 *       @see foundation::chrono::ingress_clock
 	 */
 	[[nodiscard]] MARKET_DATA_EXPORT trade_pull next();
 

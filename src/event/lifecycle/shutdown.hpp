@@ -40,7 +40,7 @@ namespace exchange::engine::event::lifecycle {
  * @code
  * const lifecycle::shutdown closed{.session          = run_id,
  *                                  .timestamp        =
- * clock.core::chrono::wall_now(), .reason           = stop_reason::CLEAN,
+ * clock.foundation::chrono::wall_now(), .reason           = stop_reason::CLEAN,
  *                                  .commands_applied = applied,
  *                                  .events_published = channel.published()};
  * @endcode

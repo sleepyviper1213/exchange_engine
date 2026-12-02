@@ -15,7 +15,7 @@
 //
 // Link OpenSSL + Boost (see transport/CMakeLists).
 
-#include "core/util/indirect.hpp"
+#include "foundation/util/indirect.hpp"
 #include "tls_verify.hpp"       // IWYU pragma: export - a constructor parameter
 #include "transport_export.hpp" // TRANSPORT_EXPORT (generated)
 
@@ -202,7 +202,7 @@ public:
 
 private:
 	struct impl;
-	core::util::indirect<impl> impl_;
+	foundation::util::indirect<impl> impl_;
 };
 
 /**

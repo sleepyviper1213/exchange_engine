@@ -5,7 +5,7 @@
 // is, and a reader of one - a journal, a client report, the outcome builder -
 // has no reason to also compile the slot table that stores it.
 
-#include "core/util/flag.hpp"
+#include "foundation/util/flag.hpp"
 #include "fwd.hpp"
 
 namespace exchange::engine::execution {
@@ -35,6 +35,6 @@ enum class record_flag : std::uint8_t {
 EXCHANGE_ENABLE_FLAGS(record_flag)
 
 /// @brief The venue-level facts recorded about one order.
-using record_flags = core::util::flag<record_flag>;
+using record_flags = foundation::util::flag<record_flag>;
 
 } // namespace exchange::engine::execution

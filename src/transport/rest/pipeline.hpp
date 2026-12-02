@@ -43,7 +43,7 @@
 // failing the batch. A server that will not pipeline is detected from its
 // behaviour instead of configured in advance.
 
-#include "core/util/indirect.hpp"
+#include "foundation/util/indirect.hpp"
 #include "transport/rest/options.hpp"  // IWYU pragma: export
 #include "transport/rest/request.hpp"  // IWYU pragma: export
 #include "transport/rest/response.hpp" // IWYU pragma: export
@@ -154,7 +154,7 @@ public:
 											   pipeline_options options = {});
 	TRANSPORT_EXPORT ~request_pipeline();
 	/**
-	 * @brief Not copyable, and with @c core::util::indirect that is now a
+	 * @brief Not copyable, and with @c foundation::util::indirect that is now a
 	 *        decision rather than a consequence.
 	 *
 	 * A @c unique_ptr pimpl cannot be copied, so the deletion used to be the
@@ -228,7 +228,7 @@ public:
 
 private:
 	struct impl;
-	core::util::indirect<impl> impl_;
+	foundation::util::indirect<impl> impl_;
 };
 
 } // namespace exchange::transport::rest

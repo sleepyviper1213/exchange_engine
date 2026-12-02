@@ -8,7 +8,7 @@
 // returns to empty, and a refusal count that makes a run measuring rejections
 // impossible to mistake for a fast one.
 
-#include "core/metrics/fwd.hpp"
+#include "foundation/metrics/fwd.hpp"
 
 #include <cstdint>
 
@@ -23,6 +23,6 @@ namespace exchange::app {
  *         throughput figure taken from a partial run is worse than none.
  */
 int cmd_demo(std::uint64_t num_orders,
-			 const core::metrics::settings &metrics_settings);
+			 const foundation::metrics::settings &metrics_settings);
 
 } // namespace exchange::app

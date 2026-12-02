@@ -38,7 +38,7 @@ if(EXCHANGE_ENABLE_CLANG_TIDY)
 
         # GCC enables sized deallocation in C++14 and later; clang does not, so
         # without this clang-tidy cannot see
-        # operator delete(void*, size_t, align_val_t) and core/memory/ fails to
+        # operator delete(void*, size_t, align_val_t) and foundation/memory/ fails to
         # parse.
         if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
             list(APPEND CMAKE_CXX_CLANG_TIDY

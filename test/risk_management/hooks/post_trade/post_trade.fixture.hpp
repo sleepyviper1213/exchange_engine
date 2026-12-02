@@ -25,7 +25,7 @@
 // A fixture at global scope cannot see these for free, and each is spelled from
 // the lane that owns it - which is the point of there being no flat alias.
 // @see testing.md
-using exchange::core::chrono::steady_nanos;
+using exchange::foundation::chrono::steady_nanos;
 
 using exchange::risk::hooks::post_trade::fill_burst;
 using exchange::risk::hooks::post_trade::order_trade_ratio;

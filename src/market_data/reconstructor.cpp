@@ -83,7 +83,7 @@ bool depth_reconstructor::on_snapshot(const book_snapshot &snapshot) {
 	// Describes this call only - a caller reading it after a snapshot that
 	// bridged nothing must see "nothing was replayed", not the last one that
 	// did. @see last_replay_ingress
-	replay_ingress_           = core::chrono::ingress_time{};
+	replay_ingress_           = foundation::chrono::ingress_time{};
 	const sequence_t sequence = snapshot.sequence;
 	reset(book_, snapshot);
 	sequencer_.seed(sequence);
@@ -104,7 +104,7 @@ bool depth_reconstructor::on_snapshot(const book_snapshot &snapshot) {
 		if (action == sequence_action::apply) {
 			// First applied is the oldest: the deque is in arrival order and
 			// everything ahead of it dropped out as already covered.
-			if (!core::chrono::has_ingress(replay_ingress_))
+			if (!foundation::chrono::has_ingress(replay_ingress_))
 				replay_ingress_ = event.ingress;
 			apply(book_, event);
 		}

@@ -86,7 +86,7 @@ using wall_time = std::chrono::sys_time<std::chrono::nanoseconds>;
  * the first session older than the one it wants.
  *
  * @param opened The wall-clock instant the session began, from @c
- * core::chrono::wall_now.
+ * foundation::chrono::wall_now.
  * @return The id, as an unsigned count of nanoseconds.
  *
  * @note Deriving rather than counting is a deployment's choice, and this is the

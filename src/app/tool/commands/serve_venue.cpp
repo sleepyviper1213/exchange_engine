@@ -4,8 +4,8 @@
 #include "serve_internal.hpp"
 
 #include "app/tool/commands/venue_orders.hpp"
-#include "core/concurrency/affinity/format.hpp" // IWYU pragma: keep - fmt::formatter<topology>
-#include "core/metrics/format.hpp" // IWYU pragma: keep - fmt::formatter<registry>
+#include "foundation/concurrency/affinity/format.hpp" // IWYU pragma: keep - fmt::formatter<topology>
+#include "foundation/metrics/format.hpp" // IWYU pragma: keep - fmt::formatter<registry>
 #include "core/scaled/decimal.hpp"
 #include "core/scaled/fixed_point.hpp"
 #include "format.hpp" // IWYU pragma: keep - fmt::formatter<startup>, <shutdown>

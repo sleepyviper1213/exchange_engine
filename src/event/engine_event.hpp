@@ -15,7 +15,7 @@
 // are the same idea pointed in opposite directions, and this module is
 // communication, not execution.
 
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 #include "event_export.hpp" // EVENT_EXPORT (generated)
 #include "fwd.hpp"
 #include "orders/outcome.hpp"
@@ -28,7 +28,7 @@
 
 namespace exchange::engine::event {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /**
  * @brief Which of the two published streams an @c engine_event came off.

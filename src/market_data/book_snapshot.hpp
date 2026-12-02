@@ -2,7 +2,7 @@
 // A normalised full-depth snapshot, and the one way to seed a book from it.
 // @see normalised.hpp for what "normalised" fixes and why.
 
-#include "core/chrono/ingress.hpp" // ingress_time
+#include "foundation/chrono/ingress.hpp" // ingress_time
 #include "fwd.hpp"                 // sequence_t
 #include "l2_book.hpp"
 #include "market_data_export.hpp"
@@ -33,9 +33,9 @@ struct book_snapshot {
 	/// @brief When this process received the payload this was decoded from, or
 	/// a
 	///        default stamp if nothing stamped it. @see
-	///        core::chrono::ingress_clock
+	///        foundation::chrono::ingress_clock
 	/// NOLINTNEXTLINE(readability-redundant-member-init)
-	core::chrono::ingress_time ingress{};
+	foundation::chrono::ingress_time ingress{};
 	std::vector<book_level> bids{}; ///< Complete bid depth, any order.
 	std::vector<book_level> asks{}; ///< Complete ask depth, any order.
 };

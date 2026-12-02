@@ -30,7 +30,7 @@ namespace exchange::engine {
  * a book and one that restores a book while quietly rewriting its history.
  *
  * @note Trivially copyable, so a snapshot of these is a raw append through
- *       @c core::persistence::record_log with no encode step. @see book_snapshot
+ *       @c foundation::persistence::record_log with no encode step. @see book_snapshot
  */
 struct resting_view {
 	order_id_t id;      ///< the client's id, or zero for anonymous liquidity

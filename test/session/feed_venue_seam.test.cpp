@@ -39,7 +39,7 @@ struct seam_stub_depth_decoder {
 	seam_stub_depth_decoder(int, int) {}
 	std::expected<depth_event, feed_status>
 	decode(std::string_view, std::uint64_t = 0,
-		   exchange::core::chrono::ingress_time = {}) {
+		   exchange::foundation::chrono::ingress_time = {}) {
 		return std::unexpected(feed_status{});
 	}
 };

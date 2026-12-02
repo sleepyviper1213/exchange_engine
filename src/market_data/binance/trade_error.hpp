@@ -21,14 +21,14 @@
 // carrying a category that is unreachable by construction, and a switch over it
 // having a case no test can reach.
 
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 #include "fwd.hpp"
 
 #include <cstdint>
 
 namespace exchange::market_data::binance {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /// @brief Why a trade payload was refused. Prints, and reads through
 ///        @c magic_enum::enum_name, as its category message.

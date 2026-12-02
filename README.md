@@ -178,7 +178,7 @@ separate build directory.
 
 **A sanitizer preset exists only where that sanitizer actually instruments** —
 there is no TSan on Windows at all, and no ASan under MinGW. The lock-free work
-in `core/concurrency/` is therefore checked on the macOS and Linux runners in
+in `foundation/concurrency/` is therefore checked on the macOS and Linux runners in
 [.github/workflows/ci.yml](.github/workflows/ci.yml). Run at least one sanitizer
 preset before calling concurrency or memory work done.
 

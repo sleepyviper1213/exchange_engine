@@ -9,7 +9,7 @@
 // @see
 // https://developers.binance.com/docs/binance-spot-api-docs/web-socket-streams
 
-#include "core/util/indirect.hpp"
+#include "foundation/util/indirect.hpp"
 #include "fwd.hpp"
 #include "market_data_export.hpp"
 #include "orders/types.hpp" // scaled_price_t, scaled_qty_t
@@ -123,7 +123,7 @@ public:
 	MARKET_DATA_EXPORT trade_parser();
 	MARKET_DATA_EXPORT ~trade_parser();
 	/**
-	 * @brief Not copyable, and with @c core::util::indirect that is now a
+	 * @brief Not copyable, and with @c foundation::util::indirect that is now a
 	 *        decision rather than a consequence.
 	 *
 	 * A @c unique_ptr pimpl cannot be copied, so the deletion used to be the
@@ -166,7 +166,7 @@ public:
 
 private:
 	struct impl;
-	core::util::indirect<impl> impl_;
+	foundation::util::indirect<impl> impl_;
 };
 
 } // namespace exchange::market_data::binance

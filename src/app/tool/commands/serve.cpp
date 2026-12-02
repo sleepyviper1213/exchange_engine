@@ -2,14 +2,14 @@
 #include "app/tool/commands/venue_orders.hpp"
 #include "app/tool/credentials_option.hpp"
 #include "app/tool/heartbeat.hpp"
-#include "core/chrono/wall.hpp"
-#include "core/concurrency/affinity.hpp"
-#include "core/concurrency/affinity/format.hpp" // IWYU pragma: keep - fmt::formatter<topology>
-#include "core/concurrency/synchronisation/stop_handshake.hpp"
-#include "core/logging.hpp"
-#include "core/metrics.hpp"
-#include "core/metrics/format.hpp" // IWYU pragma: keep - fmt::formatter<registry>
-#include "core/util/owned_file.hpp"
+#include "foundation/chrono/wall.hpp"
+#include "foundation/concurrency/affinity.hpp"
+#include "foundation/concurrency/affinity/format.hpp" // IWYU pragma: keep - fmt::formatter<topology>
+#include "foundation/concurrency/synchronisation/stop_handshake.hpp"
+#include "foundation/logging.hpp"
+#include "foundation/metrics.hpp"
+#include "foundation/metrics/format.hpp" // IWYU pragma: keep - fmt::formatter<registry>
+#include "foundation/util/owned_file.hpp"
 #include "event/lifecycle/lifecycle.hpp"
 #include "format.hpp" // IWYU pragma: keep - fmt::formatter<startup>, <shutdown>
 #include "market_data/binance/depth_speed.hpp"
@@ -81,9 +81,9 @@ namespace asio = boost::asio;
 /// @brief Overwrite @p file with @p registry's exposition. Failure is logged
 ///        and swallowed: this is the least important thing the command does and
 ///        it must not take a running session down with it.
-void write_exposition(const core::metrics::registry &registry,
+void write_exposition(const foundation::metrics::registry &registry,
 					  const std::filesystem::path &file) {
-	const core::util::owned_file out = core::util::open_shared(file, "wb");
+	const foundation::util::owned_file out = foundation::util::open_shared(file, "wb");
 	if (out == nullptr) {
 		spdlog::error("could not open metrics file {}", file);
 		return;
@@ -102,7 +102,7 @@ void write_exposition(const core::metrics::registry &registry,
  * quiescent and the numbers are the run's rather than a snapshot mid-frame.
  */
 asio::awaitable<void> publish_metrics(std::chrono::milliseconds every,
-									  const core::metrics::registry *registry,
+									  const foundation::metrics::registry *registry,
 									  std::filesystem::path file) {
 	co_await serve_detail::periodically(every,
 										[registry, file = std::move(file)] {
@@ -129,8 +129,8 @@ asio::awaitable<void> publish_metrics(std::chrono::milliseconds every,
  */
 void match_until_stopped(
 	serve_detail::serving_session &run,
-	core::concurrency::synchronisation::stop_handshake &handshake,
-	core::concurrency::affinity::core_allocator &cores) {
+	foundation::concurrency::synchronisation::stop_handshake &handshake,
+	foundation::concurrency::affinity::core_allocator &cores) {
 	if (!cores.pin_this_thread_to("matching"))
 		spdlog::warn("the matching thread is unpinned; its latency figures are "
 					 "not comparable with a pinned run");
@@ -230,11 +230,11 @@ asio::awaitable<void> beat(std::filesystem::path path,
 } // namespace
 
 int cmd_serve(const serve_settings &settings,
-			  const core::metrics::settings &metrics_settings) {
-	namespace affinity  = core::concurrency::affinity;
+			  const foundation::metrics::settings &metrics_settings) {
+	namespace affinity  = foundation::concurrency::affinity;
 	namespace binance   = market_data::binance;
 	namespace lifecycle = event::lifecycle;
-	namespace metrics   = core::metrics;
+	namespace metrics   = foundation::metrics;
 
 	if (settings.seconds < 0) {
 		spdlog::error("--seconds must not be negative (got {})",
@@ -443,7 +443,7 @@ int cmd_serve(const serve_settings &settings,
 				 core_str(feed_core),
 				 core_str(matching_core));
 
-	const auto opened_at = core::chrono::wall_now();
+	const auto opened_at = foundation::chrono::wall_now();
 	const auto session   = lifecycle::session_of(opened_at);
 	spdlog::info("{}",
 				 lifecycle::startup{.session   = session,
@@ -469,7 +469,7 @@ int cmd_serve(const serve_settings &settings,
 	// --- the matching thread ------------------------------------------------
 	// Owns exactly one member of the session, which is the whole threading
 	// contract. @see live_session.hpp
-	core::concurrency::synchronisation::stop_handshake handshake;
+	foundation::concurrency::synchronisation::stop_handshake handshake;
 	std::thread matching([&] { match_until_stopped(run, handshake, cores); });
 
 	// --- the feed thread, which is this one ---------------------------------
@@ -720,7 +720,7 @@ int cmd_serve(const serve_settings &settings,
 	matching.join();
 	run.pump_all();
 
-	const auto closed_at = core::chrono::wall_now();
+	const auto closed_at = foundation::chrono::wall_now();
 	spdlog::info("{}",
 				 lifecycle::shutdown{
 					 .session   = session,

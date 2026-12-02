@@ -5,14 +5,14 @@
 // gateway, a journal reader, a formatter - needs neither the record's layout
 // nor the factories that build one.
 
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 #include "fwd.hpp"
 
 #include <cstdint>
 
 namespace exchange::engine {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /**
  * @brief What happened to an order.

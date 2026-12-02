@@ -7,7 +7,7 @@
 // reports a trip_cause without owning anything. Both print as their enumerator
 // names; describe() says what each one means.
 
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 #include "fwd.hpp"
 
 #include <cstdint>
@@ -15,7 +15,7 @@
 
 namespace exchange::risk::hooks::system {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /**
  * @brief What the gate is currently willing to let through.

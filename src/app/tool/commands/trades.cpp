@@ -1,9 +1,9 @@
 #include "trades.hpp"
 
-#include "core/logging.hpp"
-#include "core/metrics/quantile.hpp"
+#include "foundation/logging.hpp"
+#include "foundation/metrics/quantile.hpp"
 #include "core/scaled/decimal.hpp"
-#include "core/util/slurp.hpp"
+#include "foundation/util/slurp.hpp"
 #include "market_data.hpp"
 #include "market_data/format.hpp" // IWYU pragma: keep - feed_status
 
@@ -129,7 +129,7 @@ private:
 int cmd_trades(const std::string &file, int price_decimals, int qty_decimals,
 			   int bucket_ms, unsigned long long max_trades) {
 	using core::scaled::to_decimal;
-	using exchange::core::util::slurp;
+	using exchange::foundation::util::slurp;
 
 	if (bucket_ms <= 0) {
 		spdlog::error("--bucket-ms must be positive (got {})", bucket_ms);
@@ -180,15 +180,15 @@ int cmd_trades(const std::string &file, int price_decimals, int qty_decimals,
 				 " (p50 {}, p95 {}, p99 {} per {}ms)",
 				 per_bucket * to_rate,
 				 double(counts.empty() ? 0 : counts.back()) * to_rate,
-				 core::metrics::quantile_of<std::uint64_t>(
+				 foundation::metrics::quantile_of<std::uint64_t>(
 					 counts,
-					 core::metrics::percentile::P50),
-				 core::metrics::quantile_of<std::uint64_t>(
+					 foundation::metrics::percentile::P50),
+				 foundation::metrics::quantile_of<std::uint64_t>(
 					 counts,
-					 core::metrics::percentile::P95),
-				 core::metrics::quantile_of<std::uint64_t>(
+					 foundation::metrics::percentile::P95),
+				 foundation::metrics::quantile_of<std::uint64_t>(
 					 counts,
-					 core::metrics::percentile::P99),
+					 foundation::metrics::percentile::P99),
 				 bucket_ms);
 
 	// Variance over mean: 1 for a Poisson arrival process, and far above it for

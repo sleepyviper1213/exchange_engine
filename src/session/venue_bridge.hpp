@@ -26,7 +26,7 @@
 // to *express* the command in the venue's terms, never a judgement about it.
 
 
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 #include "orders/order.hpp"
 #include "orders/outcome.hpp"
 #include "orders/types.hpp"
@@ -46,7 +46,7 @@
 
 namespace exchange::session {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /// @brief Why a command or a report could not be carried across the seam.
 ///        Prints, and reads through @c magic_enum::enum_name, as its category

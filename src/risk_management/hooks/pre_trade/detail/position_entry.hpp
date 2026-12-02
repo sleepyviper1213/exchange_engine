@@ -7,7 +7,7 @@
 // from a private member list. What `position_book` publishes is
 // `position_snapshot`; this is what it keeps.
 
-#include "core/concurrency/cache.hpp"
+#include "foundation/concurrency/cache.hpp"
 #include "orders/types.hpp"
 
 #include <atomic>
@@ -26,7 +26,7 @@ namespace exchange::risk::hooks::pre_trade::detail {
  * @see position_book for the single-writer contract these are read and written
  *      under, and for why every access is relaxed.
  */
-struct alignas(core::concurrency::FALSE_SHARING_RANGE) position_entry {
+struct alignas(foundation::concurrency::FALSE_SHARING_RANGE) position_entry {
 	std::atomic<volume_t> net_lots{};
 	std::atomic<notional_t> net_notional{};
 	std::atomic<volume_t> bought_lots{};

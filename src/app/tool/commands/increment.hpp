@@ -5,7 +5,7 @@
 // have to fail the same way - a bad increment is a usage error, so it is logged
 // and refused rather than thrown across a command boundary.
 
-#include "core/logging.hpp"             // IWYU pragma: keep - spdlog::error
+#include "foundation/logging.hpp"             // IWYU pragma: keep - spdlog::error
 #include "orders/reject_reason.hpp" // describe
 #include "symbol/symbol_spec.hpp"       // parse_exact_decimal
 #include <spdlog/spdlog.h>

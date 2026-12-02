@@ -1,4 +1,4 @@
-#include "core/persistence/persistence.fixture.hpp"
+#include "foundation/persistence/persistence.fixture.hpp"
 #include "execution/book_manager.hpp"
 #include "execution/book_snapshot.hpp"
 #include "order_book/order_book.hpp"
@@ -244,7 +244,7 @@ TEST(BookSnapshot, TheFileIsAHeaderThenAnArrayOfFramedRecords) {
 	ASSERT_TRUE(written.has_value()) << written.error();
 
 	EXPECT_EQ(std::filesystem::file_size(path),
-			  exchange::core::persistence::LOG_HEADER_SIZE +
+			  exchange::foundation::persistence::LOG_HEADER_SIZE +
 				  (*written * snapshot_log::ONDISK_STRIDE));
 }
 

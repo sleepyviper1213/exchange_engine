@@ -5,12 +5,12 @@
 // reads - outcomes, the order manager's records, a client report - while the
 // quantity machine that derives it is `order_state`'s own business.
 
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 #include "fwd.hpp"
 
 namespace exchange::engine {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /// @brief Where an order sits in its lifecycle.
 ///

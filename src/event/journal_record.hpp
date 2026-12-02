@@ -77,7 +77,7 @@ namespace exchange::engine::event {
  *       fifth tag.
  *
  * @note Trivially copyable and fixed-size, so
- *       @c core::persistence::record_log takes it unchanged and frames it with a
+ *       @c foundation::persistence::record_log takes it unchanged and frames it with a
  *       CRC32C exactly as it frames anything else. On disk a record is therefore
  *       44 bytes: these 40 plus the checksum.
  */

@@ -38,7 +38,7 @@
 // its update cannot be skipped; the monitor is surveillance, and a deployment
 // that attaches none pays one null check per span for it.
 
-#include "core/chrono/clock.hpp"
+#include "foundation/chrono/clock.hpp"
 #include "fwd.hpp"
 #include "orders/outcome.hpp"
 #include "orders/trade.hpp"
@@ -119,7 +119,7 @@ concept watched_gate = feedback_gate<G> && requires(const G &gate) {
  *         monitor is attached, because a deployment with none should not pay
  *         tens of nanoseconds per span for a reading nothing consumes. A
  *         replay needs recorded time here for the same reason the gate does.
- *         @see core::chrono::nanosecond_clock
+ *         @see foundation::chrono::nanosecond_clock
  *
  * @par Why the conformance is not asserted here
  * Naming @c event_handler means including @c event_dispatcher.hpp, which is the
@@ -158,7 +158,7 @@ concept watched_gate = feedback_gate<G> && requires(const G &gate) {
  * than one strategy trades.
  */
 template <feedback_gate Gate,
-		  core::chrono::nanosecond_clock Clock = core::chrono::steady_nanos>
+		  foundation::chrono::nanosecond_clock Clock = foundation::chrono::steady_nanos>
 class feedback_router {
 public:
 	/// @brief Listings a default set of hooks can route. Dense symbol ids index
@@ -283,7 +283,7 @@ public:
 		requires watched_gate<Gate>
 	{
 		if (watched_.empty()) return 0;
-		const core::chrono::monotonic_time now = clock_.now();
+		const foundation::chrono::monotonic_time now = clock_.now();
 		std::size_t tripped                    = 0;
 		for (const std::size_t id : watched_) {
 			entry &slot = slots_[id];

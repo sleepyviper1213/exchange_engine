@@ -17,7 +17,7 @@
 
 #include "execution_export.hpp" // EXECUTION_EXPORT (generated)
 #include "book_manager.hpp"
-#include "core/persistence/record_log.hpp"
+#include "foundation/persistence/record_log.hpp"
 #include "fwd.hpp"
 #include "order_book/resting_view.hpp"
 #include "orders/types.hpp"
@@ -35,7 +35,7 @@ namespace exchange::engine::execution {
  *
  * @note Trivially copyable, so a snapshot file is an array of these on disk with
  *       no encode step - the same property @c event::command relies on for the
- *       journal. @see core::persistence::record_log
+ *       journal. @see foundation::persistence::record_log
  */
 struct resting_record {
 	symbol_id_t symbol; ///< the listing the order rests on
@@ -63,7 +63,7 @@ static_assert(sizeof(resting_record) == 32,
 			  "be refused by record_log's stride check");
 
 /// @brief The log a book snapshot is written to and read from.
-using snapshot_log = core::persistence::record_log<resting_record>;
+using snapshot_log = foundation::persistence::record_log<resting_record>;
 
 /**
  * @brief Write every resting order in @p books to a new snapshot at @p path.

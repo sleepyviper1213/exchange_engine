@@ -1,5 +1,5 @@
 #include "binance_trade.fixture.hpp"
-#include "core/chrono/ingress.hpp"
+#include "foundation/chrono/ingress.hpp"
 #include "market_data/binance/trade_feed.hpp"
 #include "market_data/feed.hpp"
 
@@ -7,7 +7,7 @@
 
 #include <string>
 
-using exchange::core::chrono::ingress_clock;
+using exchange::foundation::chrono::ingress_clock;
 using exchange::market_data::feed_stop;
 using exchange::market_data::binance::trade_frame_decoder;
 
@@ -88,7 +88,7 @@ TEST(TradeFrameDecoder, LeavesTheStampUnsetWhenNobodySuppliesOne) {
 	trade_frame_decoder decoder(2, 2);
 	const auto print = decoder.decode(BINANCE_TRADE_JSON);
 	ASSERT_TRUE(print.has_value());
-	EXPECT_FALSE(exchange::core::chrono::has_ingress(print->ingress));
+	EXPECT_FALSE(exchange::foundation::chrono::has_ingress(print->ingress));
 }
 
 } // namespace

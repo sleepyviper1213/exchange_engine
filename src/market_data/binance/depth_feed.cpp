@@ -37,7 +37,7 @@ std::uint64_t depth_frame_decoder::malformed() const noexcept {
 
 std::expected<depth_event, feed_status>
 depth_frame_decoder::decode(std::string_view frame, std::uint64_t position,
-							core::chrono::ingress_time ingress) {
+							foundation::chrono::ingress_time ingress) {
 	return detail::decode_frame<depth_event>(
 		tally_,
 		position,

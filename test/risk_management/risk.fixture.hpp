@@ -2,7 +2,7 @@
 // Shared scaffolding for the risk suites: a clock a test can move by hand, and
 // the small builders that keep a command out of the assertion.
 
-#include "core/chrono/clock.hpp"
+#include "foundation/chrono/clock.hpp"
 #include "orders/order.hpp"
 #include "orders/types.hpp"
 #include "risk_management/limits.hpp"
@@ -22,9 +22,9 @@
 // using-directives on the engine namespaces. The scalars have to be spelled out
 // because these fixtures sit at global scope - nothing here is nested inside
 // `order_book`, so nothing is inherited from it.
-using exchange::core::chrono::monotonic_clock;
-using exchange::core::chrono::monotonic_time;
-using exchange::core::chrono::nanosecond_clock;
+using exchange::foundation::chrono::monotonic_clock;
+using exchange::foundation::chrono::monotonic_time;
+using exchange::foundation::chrono::nanosecond_clock;
 
 using exchange::order_id_t;
 using exchange::price_t;

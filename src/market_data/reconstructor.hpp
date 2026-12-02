@@ -193,9 +193,9 @@ public:
 	 * half and hide the slow one.
 	 *
 	 * Reset at the start of every @c on_snapshot, so it describes that call and
-	 * not an earlier one. @see core::chrono::has_ingress
+	 * not an earlier one. @see foundation::chrono::has_ingress
 	 */
-	[[nodiscard]] core::chrono::ingress_time
+	[[nodiscard]] foundation::chrono::ingress_time
 	last_replay_ingress() const noexcept {
 		return replay_ingress_;
 	}
@@ -232,7 +232,7 @@ private:
 	/// @c {} to match the fields it is compared against; see the note on
 	/// @c depth_event::ingress for why it is kept despite being redundant.
 	/// NOLINTNEXTLINE(readability-redundant-member-init)
-	core::chrono::ingress_time replay_ingress_{};
+	foundation::chrono::ingress_time replay_ingress_{};
 	std::uint64_t dropped_         = 0;
 	std::uint64_t crosses_         = 0;
 	std::uint64_t stale_snapshots_ = 0;

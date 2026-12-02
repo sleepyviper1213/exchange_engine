@@ -13,7 +13,7 @@
 // copy of a 270-line decoder.
 
 #include "core/scaled/fixed_point.hpp"
-#include "core/util/function_ref.hpp"
+#include "foundation/util/function_ref.hpp"
 #include "market_data/binance/depth_parse_error.hpp"
 #include "market_data/binance/depth_snapshot.hpp"
 #include "market_data/binance/depth_update.hpp"
@@ -63,7 +63,7 @@ namespace exchange::market_data::binance::detail {
 ///       parse_levels).
 inline std::expected<void, depth_parse_error> for_each_level(
 	simdjson::ondemand::value array_value, int price_decimals, int qty_decimals,
-	core::util::function_ref<void(scaled_price_t, scaled_qty_t) const>
+	foundation::util::function_ref<void(scaled_price_t, scaled_qty_t) const>
 		on_level) {
 	using namespace simdjson;
 

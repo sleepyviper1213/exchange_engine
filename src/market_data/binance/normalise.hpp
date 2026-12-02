@@ -10,7 +10,7 @@
 // https://developers.binance.com/docs/binance-spot-api-docs/web-socket-streams
 
 #include "binance_trade.hpp"
-#include "core/util/inclusive_range.hpp"
+#include "foundation/util/inclusive_range.hpp"
 #include "depth_parser.hpp"
 #include "depth_snapshot.hpp"
 #include "depth_update.hpp"
@@ -34,17 +34,17 @@ namespace exchange::market_data::binance {
  * @param meta The bookkeeping fields of a decoded @c depthUpdate.
  * @return The inclusive range @c [U, u].
  */
-[[nodiscard]] MARKET_DATA_EXPORT core::util::inclusive_range<sequence_t>
+[[nodiscard]] MARKET_DATA_EXPORT foundation::util::inclusive_range<sequence_t>
 sequence_of(const depth_update_meta &meta) noexcept;
 
 /// @copydoc sequence_of(const depth_update_meta &)
-[[nodiscard]] MARKET_DATA_EXPORT core::util::inclusive_range<sequence_t>
+[[nodiscard]] MARKET_DATA_EXPORT foundation::util::inclusive_range<sequence_t>
 sequence_of(const depth_update &update) noexcept;
 
 /**
  * @brief Normalise a decoded @c depthUpdate into a venue-neutral event.
  *
- * Maps @c U / @c u onto @ref core::util::inclusive_range, converts @c E from
+ * Maps @c U / @c u onto @ref foundation::util::inclusive_range, converts @c E from
  * milliseconds to the neutral nanosecond epoch, and copies the already-scaled
  * levels across.
  * @param update The decoded diff event.

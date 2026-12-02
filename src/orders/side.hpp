@@ -7,11 +7,11 @@
 // prints it. That belongs in a file of its own, and types.hpp re-exports it so
 // no call site has to care.
 
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 
 namespace exchange {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /// @brief A book side. Prints as its enumerator name, e.g. @c "bid".
 enum class side_t : bool {

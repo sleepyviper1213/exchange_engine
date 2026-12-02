@@ -24,9 +24,9 @@
 #include <chrono>
 #include <cstdint>
 
-using exchange::core::metrics::percentile;
-using exchange::core::chrono::ingress_clock;
-using exchange::core::chrono::ingress_time;
+using exchange::foundation::metrics::percentile;
+using exchange::foundation::chrono::ingress_clock;
+using exchange::foundation::chrono::ingress_time;
 using exchange::market_data::book_level;
 using exchange::market_data::book_snapshot;
 using exchange::market_data::depth_event;

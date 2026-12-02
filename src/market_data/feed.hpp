@@ -32,8 +32,8 @@
 // and priced accordingly.
 
 #include "book_snapshot.hpp"       // depth_event, book_snapshot
-#include "core/chrono/ingress.hpp" // ingress_time - a decode parameter
-#include "core/util/enum_format.hpp"
+#include "foundation/chrono/ingress.hpp" // ingress_time - a decode parameter
+#include "foundation/util/enum_format.hpp"
 #include "depth_event.hpp"         // depth_event, book_snapshot
 #include "fwd.hpp"
 #include "trade_print.hpp"         // depth_event, book_snapshot
@@ -49,7 +49,7 @@
 
 namespace exchange::market_data {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /**
  * @brief Why a feed stopped producing messages.
@@ -176,7 +176,7 @@ concept depth_feed = requires(F &feed) {
 template <class D, class Payload>
 concept frame_decoder =
 	requires(D &decoder, std::string_view frame, std::uint64_t position,
-			 core::chrono::ingress_time ingress) {
+			 foundation::chrono::ingress_time ingress) {
 		{
 			decoder.decode(frame, position, ingress)
 		} -> std::same_as<std::expected<Payload, feed_status>>;

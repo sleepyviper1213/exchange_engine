@@ -3,7 +3,7 @@
 // @see parse_depth.hpp for the one-shot forms this exists to replace on a live
 // feed.
 
-#include "core/util/indirect.hpp"
+#include "foundation/util/indirect.hpp"
 #include "depth_parse_error.hpp"
 #include "depth_snapshot.hpp"
 #include "depth_update.hpp"
@@ -38,7 +38,7 @@ public:
 	MARKET_DATA_EXPORT depth_parser();
 	MARKET_DATA_EXPORT ~depth_parser();
 	/**
-	 * @brief Not copyable, and with @c core::util::indirect that is now a
+	 * @brief Not copyable, and with @c foundation::util::indirect that is now a
 	 *        decision rather than a consequence.
 	 *
 	 * A @c unique_ptr pimpl cannot be copied, so the deletion used to be the
@@ -108,7 +108,7 @@ public:
 
 private:
 	struct impl;
-	core::util::indirect<impl> impl_;
+	foundation::util::indirect<impl> impl_;
 };
 
 } // namespace exchange::market_data::binance

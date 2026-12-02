@@ -8,13 +8,13 @@
 // nothing needs a lock. Concurrency lives entirely in the queue.
 
 #include "book_manager.hpp"
-#include "core/concurrency/lockfree/spsc_queue.hpp"
-#include "core/metrics/counter.hpp"
-#include "core/metrics/histogram.hpp"
-#include "core/metrics/settings.hpp"
-#include "core/metrics/timer.hpp"
-#include "core/persistence/record_log.hpp"
-#include "core/util/move_only_function.hpp"
+#include "foundation/concurrency/lockfree/spsc_queue.hpp"
+#include "foundation/metrics/counter.hpp"
+#include "foundation/metrics/histogram.hpp"
+#include "foundation/metrics/settings.hpp"
+#include "foundation/metrics/timer.hpp"
+#include "foundation/persistence/record_log.hpp"
+#include "foundation/util/move_only_function.hpp"
 #include "event/engine_event.hpp"
 #include "event/journal_record.hpp"
 #include "fwd.hpp"
@@ -50,20 +50,20 @@ using exchange::engine::event::symbol_run;
  * one. The owner constructs this alongside the partition and keeps it alive for
  * the partition's whole life - the same "single ownership" rule the rest of the
  * engine follows for mutable state, just applied to metrics too. See
- * core/metrics.hpp for what @c counter and @c histogram guarantee.
+ * foundation/metrics.hpp for what @c counter and @c histogram guarantee.
  */
 struct partition_metrics {
 	/// @brief Commands this partition has applied (drain() call count summed).
-	core::metrics::counter commands_processed{};
+	foundation::metrics::counter commands_processed{};
 	/// @brief Trades this partition has published via flush().
-	core::metrics::counter trades_emitted{};
+	foundation::metrics::counter trades_emitted{};
 	/// @brief @copydoc engine_partition::misrouted
-	core::metrics::counter misroutes{};
+	foundation::metrics::counter misroutes{};
 	/// @brief Wall-clock time of each drain() call, in nanoseconds. One
 	///        observation per batch, not per command - see
-	///        core/metrics/timer.hpp on why that is the unit this can afford to
+	///        foundation/metrics/timer.hpp on why that is the unit this can afford to
 	///        time.
-	core::metrics::histogram drain_latency_ns{};
+	foundation::metrics::histogram drain_latency_ns{};
 };
 
 /**
@@ -75,7 +75,7 @@ struct partition_metrics {
  *
  * Exists because @c demo and @c serve had written the same aggregate
  * initialiser out in full, mangled comment and all, and a third command would
- * have written it a third time. A budget added to @c core::metrics::settings
+ * have written it a third time. A budget added to @c foundation::metrics::settings
  * now reaches every partition through one place rather than however many
  * composition roots remembered to plumb it.
  *
@@ -86,9 +86,9 @@ struct partition_metrics {
  *       these is a few cache lines of stack and no more.
  */
 [[nodiscard]] inline partition_metrics
-metrics_with_budgets(const core::metrics::settings &settings) {
+metrics_with_budgets(const foundation::metrics::settings &settings) {
 	return partition_metrics{
-		.drain_latency_ns{core::metrics::latency_budgets{
+		.drain_latency_ns{foundation::metrics::latency_budgets{
 			.p99  = std::chrono::nanoseconds{settings.drain_p99_budget_ns},
 			.p999 = std::chrono::nanoseconds{settings.drain_p999_budget_ns},
 			.max  = std::chrono::nanoseconds{settings.drain_max_budget_ns},
@@ -173,11 +173,11 @@ public:
 	///        trades. The buffer is reused, so copy out anything kept past the
 	///        call.
 	using TradeSink =
-		core::util::move_only_function<void(const std::vector<trade> &)>;
+		foundation::util::move_only_function<void(const std::vector<trade> &)>;
 
 	/// @brief The same for lifecycle records - acks, rejects, fills per order,
 	///        and cancel confirmations.
-	using OutcomeSink = core::util::move_only_function<void(
+	using OutcomeSink = foundation::util::move_only_function<void(
 		const std::vector<order_outcome> &)>;
 
 	/**
@@ -229,7 +229,7 @@ public:
 	~engine_partition()                                   = default;
 
 	/// @brief The durable command log this partition writes, if it has one.
-	using journal = core::persistence::record_log<event::journal_record>;
+	using journal = foundation::persistence::record_log<event::journal_record>;
 
 	/// @brief Give this partition responsibility for @p symbol, creating its
 	///        book. Idempotent - a second call returns the existing book rather
@@ -324,7 +324,7 @@ public:
 	 * is set.
 	 *
 	 * Recovering means a new partition replaying the store, which is the whole
-	 * reason the store exists. @see core::persistence::event_store
+	 * reason the store exists. @see foundation::persistence::event_store
 	 */
 	[[nodiscard]] bool is_journal_faulted() const noexcept {
 		return journal_faulted_;
@@ -376,10 +376,10 @@ public:
 		outcomes_.clear();
 		runs_.clear();
 		// One observation per drain, not per command - see partition_metrics
-		// and core/metrics/timer.hpp on why the batch is the unit this can
+		// and foundation/metrics/timer.hpp on why the batch is the unit this can
 		// afford to time. Guarded by metrics_ so an unmetered partition pays
 		// for neither the clock read nor the histogram bump.
-		std::optional<core::metrics::scoped_timer> timer;
+		std::optional<foundation::metrics::scoped_timer> timer;
 		if (metrics_ != nullptr) timer.emplace(metrics_->drain_latency_ns);
 
 		const std::size_t trade_room   = trades_.capacity();
@@ -760,7 +760,7 @@ private:
 	book_manager books_;
 	order_manager orders_;
 	matching_engine engine_;
-	core::concurrency::lockfree::spsc_queue<command, QueueCapacity> queue_;
+	foundation::concurrency::lockfree::spsc_queue<command, QueueCapacity> queue_;
 	std::vector<trade> trades_;           ///< reused across drains
 	std::vector<order_outcome> outcomes_; ///< reused across drains
 	std::vector<symbol_run> runs_;        ///< reused across drains; @see runs()

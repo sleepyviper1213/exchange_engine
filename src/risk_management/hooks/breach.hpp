@@ -9,8 +9,8 @@
 // also happens to be the *complete* answer, which is what an operator wants
 // when an order is refused for three reasons at once.
 
-#include "core/util/enum_format.hpp"
-#include "core/util/flag.hpp"
+#include "foundation/util/enum_format.hpp"
+#include "foundation/util/flag.hpp"
 #include "orders/reject_reason.hpp"
 
 #include <array>
@@ -22,7 +22,7 @@
 
 namespace exchange::risk::hooks {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /**
  * @brief One risk rule, as a single bit. Prints as its enumerator name, e.g.
@@ -89,7 +89,7 @@ namespace exchange::risk::hooks {
 }
 
 /// @brief A set of broken rules - possibly empty, possibly several at once.
-using breach_set = core::util::flag<breach>;
+using breach_set = foundation::util::flag<breach>;
 
 /**
  * @brief Every rule, in bit order - worst first. @c NONE is not a rule and is

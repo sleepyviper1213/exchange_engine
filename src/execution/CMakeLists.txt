@@ -5,7 +5,7 @@
 # trading_engine target. It links `event` because it consumes commands and
 # publishes engine events, `order_book` because a partition owns books, and
 # `core` for the SPSC queue, the metrics and - the one worth naming -
-# `core::persistence`, since `engine_partition` journals every command it applies
+# `foundation::persistence`, since `engine_partition` journals every command it applies
 # before applying it.
 #
 # Note what is *not* here: no market data, no risk, no strategy. A partition is

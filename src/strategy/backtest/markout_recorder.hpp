@@ -77,7 +77,7 @@ public:
 	/**
 	 * @brief Market time has reached @p now_ns and the midpoint is @p mid.
 	 *
-	 * @param mid Exact, in half-ticks: the @c core::util::midpoint of the bid
+	 * @param mid Exact, in half-ticks: the @c foundation::util::midpoint of the bid
 	 *        and ask each taken @c in_half_ticks. @see half_tick_price_t on
 	 *        why a mid rounded to ticks would bias the curve.
 	 *

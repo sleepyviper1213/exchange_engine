@@ -17,7 +17,7 @@
 // barrier is per batch, the append is per command, and only the second is on
 // the path this measures.
 
-#include "core/persistence/record_log.hpp"
+#include "foundation/persistence/record_log.hpp"
 #include "event/command.hpp"
 #include "execution/engine_partition.fixture.hpp"
 #include "execution/engine_partition.hpp"

@@ -1,5 +1,5 @@
 
-#include "core/concurrency/affinity/format.hpp"
+#include "foundation/concurrency/affinity/format.hpp"
 #include "core/scaled/fixed_point.hpp"
 #include "format.hpp"
 #include "market_data/binance/endpoints.hpp"
@@ -16,12 +16,12 @@
 #include <type_traits>
 
 
-namespace aff     = exchange::core::concurrency::affinity;
+namespace aff     = exchange::foundation::concurrency::affinity;
 namespace binance = exchange::market_data::binance;
 namespace md      = exchange::market_data;
 
 using exchange::side_t;
-using exchange::core::util::formattable_enum;
+using exchange::foundation::util::formattable_enum;
 using exchange::engine::order_book;
 using exchange::engine::price_level;
 using exchange::engine::trade;

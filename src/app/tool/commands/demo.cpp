@@ -1,11 +1,11 @@
 #include "demo.hpp"
 
-#include "core/chrono/wall.hpp"
-#include "core/concurrency/affinity.hpp"
-#include "core/concurrency/affinity/format.hpp" // IWYU pragma: keep - fmt::formatter<topology>
-#include "core/metrics.hpp"
-#include "core/metrics/format.hpp" // IWYU pragma: keep - fmt::formatter<registry>, <histogram::snapshot>
-#include "core/util/owned_file.hpp"
+#include "foundation/chrono/wall.hpp"
+#include "foundation/concurrency/affinity.hpp"
+#include "foundation/concurrency/affinity/format.hpp" // IWYU pragma: keep - fmt::formatter<topology>
+#include "foundation/metrics.hpp"
+#include "foundation/metrics/format.hpp" // IWYU pragma: keep - fmt::formatter<registry>, <histogram::snapshot>
+#include "foundation/util/owned_file.hpp"
 #include "event/lifecycle/lifecycle.hpp"
 #include "execution.hpp"
 #include "format.hpp" // IWYU pragma: keep - fmt::formatter<order_book>, <order_manager>, <startup>, <shutdown>
@@ -28,9 +28,9 @@ using namespace exchange::engine::orders;
 
 namespace exchange::app {
 int cmd_demo(std::uint64_t num_orders,
-			 const core::metrics::settings &metrics_settings) {
-	namespace affinity  = core::concurrency::affinity;
-	namespace metrics   = core::metrics;
+			 const foundation::metrics::settings &metrics_settings) {
+	namespace affinity  = foundation::concurrency::affinity;
+	namespace metrics   = foundation::metrics;
 	namespace lifecycle = event::lifecycle;
 
 	// The reference price the synthetic flow orbits.
@@ -116,14 +116,14 @@ int cmd_demo(std::uint64_t num_orders,
 
 	// Declared unconditionally (it is four cache lines on the stack, nothing
 	// more) but only wired into the partition - and so only ever written to -
-	// when the operator asked for it. See core/metrics/settings.hpp: metrics
+	// when the operator asked for it. See foundation/metrics/settings.hpp: metrics
 	// are off by default, and a caller that never mentions --metrics-enabled
 	// gets exactly the cost of an unmetered partition.
 	execution::partition_metrics engine_metrics =
 		execution::metrics_with_budgets(metrics_settings);
 
 	// Watches drain_latency_ns on metrics_settings.interval_ms for the whole
-	// run rather than only at the end - see core/metrics/sla_monitor.hpp.
+	// run rather than only at the end - see foundation/metrics/sla_monitor.hpp.
 	// std::optional so it is constructed only when metrics were asked for,
 	// and reset() right after the run so the monitor's thread is not still
 	// polling a histogram this function is about to let go out of scope.
@@ -184,7 +184,7 @@ int cmd_demo(std::uint64_t num_orders,
 	// command.
 	// The id is the reading, and why that is enough is now stated where the
 	// contract is rather than here. @see lifecycle::session_of
-	const auto opened_at = core::chrono::wall_now();
+	const auto opened_at = foundation::chrono::wall_now();
 	const lifecycle::startup opened{.session = lifecycle::session_of(opened_at),
 									.timestamp = opened_at,
 									.mode      = lifecycle::start_mode::COLD};
@@ -237,7 +237,7 @@ int cmd_demo(std::uint64_t num_orders,
 	// would mean the in-memory state is not to be trusted. Neither is this run.
 	const lifecycle::shutdown closed{
 		.session          = opened.session,
-		.timestamp        = core::chrono::wall_now(),
+		.timestamp        = foundation::chrono::wall_now(),
 		.reason           = lifecycle::stop_reason::CLEAN,
 		.commands_applied = applied_count.load(std::memory_order_relaxed),
 		.events_published = trade_count.load(std::memory_order_relaxed) +
@@ -260,7 +260,7 @@ int cmd_demo(std::uint64_t num_orders,
 	// from, and this is the only place it can be read.
 	fmt::println("{}", engine.orders());
 
-	// Reference wiring for core/metrics: name the fields recorded above, print
+	// Reference wiring for foundation/metrics: name the fields recorded above, print
 	// the drain-latency distribution the way docs/performance.md asks any
 	// latency budget be read (a percentile, not a mean), and - if the operator
 	// asked for it - overwrite the exposition file a scrape-based collector
@@ -282,7 +282,7 @@ int cmd_demo(std::uint64_t num_orders,
 		// One last, synchronous check for the gap between drain_monitor's
 		// last periodic tick and now, reusing its own callback instead of
 		// hand-rolling the same is_healthy()-then-warn a second time - see
-		// core/metrics/sla_monitor.hpp::check_now().
+		// foundation/metrics/sla_monitor.hpp::check_now().
 		drain_monitor->check_now();
 		// Stop watching now that the run is over and this function is about
 		// to let drain_latency_ns' owner (engine_metrics) go out of scope.
@@ -299,10 +299,10 @@ int cmd_demo(std::uint64_t num_orders,
 		// whose real work has already finished and been reported.
 		//
 		// "wb" truncates, and the handle owns itself - see
-		// core/util/owned_file.hpp on both the mode strings and why the
+		// foundation/util/owned_file.hpp on both the mode strings and why the
 		// ownership is in the type rather than spelled out here.
-		const core::util::owned_file out =
-			core::util::open_shared(metrics_settings.output_file, "wb");
+		const foundation::util::owned_file out =
+			foundation::util::open_shared(metrics_settings.output_file, "wb");
 		if (out == nullptr) {
 			spdlog::error("could not open metrics file {}",
 						  metrics_settings.output_file);

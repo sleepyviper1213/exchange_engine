@@ -356,7 +356,7 @@ void order_book::add_order(side_t side, price_t price, quantity_t volume) {
 }
 
 void order_book::for_each_resting(
-	core::util::function_ref<void(const resting_view &) const> visit) const {
+	foundation::util::function_ref<void(const resting_view &) const> visit) const {
 	// Bids then asks, each side best-first because that is the ladder's own
 	// order, and oldest-first within a level because that is the FIFO's. The
 	// result is exactly fill order - and restore_order appends, so handing this

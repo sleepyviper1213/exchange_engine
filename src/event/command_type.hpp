@@ -1,11 +1,11 @@
 #pragma once
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 
 #include <cstdint>
 
 namespace exchange::engine::event {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /**
  * @brief Which book mutation a command carries.

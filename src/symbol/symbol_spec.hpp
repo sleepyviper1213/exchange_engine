@@ -1,6 +1,6 @@
 #pragma once
 
-#include "core/util/attributes.hpp"
+#include "foundation/util/attributes.hpp"
 #include "fwd.hpp"
 #include "orders/reject_reason.hpp"
 #include "orders/types.hpp"

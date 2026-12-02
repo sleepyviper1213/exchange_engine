@@ -87,7 +87,7 @@ public:
 
 	/// @brief What has been counted in the window @p now falls in. Pure.
 	[[nodiscard]] constexpr std::uint64_t
-	count(core::chrono::monotonic_time now) const noexcept {
+	count(foundation::chrono::monotonic_time now) const noexcept {
 		return count_ &
 			   (std::uint64_t{0} -
 				static_cast<std::uint64_t>(window_of(now, shift_) == epoch_));
@@ -100,7 +100,7 @@ public:
 	 * over its threshold a fresh empty window, which is precisely backwards -
 	 * the runaway case is the one that would reach the ceiling.
 	 */
-	constexpr std::uint64_t add(core::chrono::monotonic_time now,
+	constexpr std::uint64_t add(foundation::chrono::monotonic_time now,
 								std::uint64_t n) noexcept {
 		constexpr std::uint64_t CEILING =
 			std::numeric_limits<std::uint64_t>::max();

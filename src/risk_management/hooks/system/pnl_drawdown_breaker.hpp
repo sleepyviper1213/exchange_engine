@@ -9,7 +9,7 @@
 
 // Exported for the same reason duplicate.hpp is: the caller is the gate, and a
 // template is instantiated in its consumer's translation unit.
-#include "core/util/function_ref.hpp"
+#include "foundation/util/function_ref.hpp"
 #include "fwd.hpp"
 #include "orders/types.hpp"
 #include "risk_management_export.hpp"
@@ -63,6 +63,6 @@ through_floor(notional_t pnl, const risk_limits &limits) noexcept;
  */
 RISK_MANAGEMENT_EXPORT bool trip_on_drawdown(
 	circuit_breaker &breaker, const risk_limits &limits,
-	core::util::function_ref<notional_t() const noexcept> pnl_now) noexcept;
+	foundation::util::function_ref<notional_t() const noexcept> pnl_now) noexcept;
 
 } // namespace exchange::risk::hooks::system

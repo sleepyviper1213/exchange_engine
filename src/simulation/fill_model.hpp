@@ -17,7 +17,7 @@
 #include "queue_position.hpp"
 #include "resting_source.hpp"
 #include "symbol/symbol_spec.hpp"
-#include "core/util/units_math.hpp"
+#include "foundation/util/units_math.hpp"
 
 #include <algorithm>
 #include <array>
@@ -479,7 +479,7 @@ private:
 			}
 
 			const volume_t take  = std::min(ours.lots, room);
-			const quantity_t qty = core::util::clamp<quantity_t>(take);
+			const quantity_t qty = foundation::util::clamp<quantity_t>(take);
 			if (mp_units::is_lteq_zero(qty)) continue;
 
 			out.push_back(command::place(engine::orders::order{

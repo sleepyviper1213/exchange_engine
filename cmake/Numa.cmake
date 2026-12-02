@@ -7,8 +7,8 @@ include_guard(GLOBAL)
 # when this module finds libnuma; arena::init(size) alone remains available
 # everywhere. Because arena.hpp itself includes <numa.h> and switches its
 # declared surface on EXCHANGE_WITH_NUMA, both the include directory and the
-# macro are part of core's PUBLIC interface — a consumer compiling against a
-# NUMA-enabled core must see the same declarations core was built with.
+# macro are part of foundation's PUBLIC interface — a consumer compiling against a
+# NUMA-enabled foundation must see the same declarations foundation was built with.
 #
 # Enable with -D EXCHANGE_WITH_NUMA=ON (see ProjectOptions.cmake).
 #

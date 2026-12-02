@@ -19,7 +19,7 @@
 // So they are one file - one rule asked in two units, the way the size checks
 // are - and two trip causes, because the operator's next action differs.
 
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 #include "fwd.hpp"
 #include "limits.hpp"
 #include "orders/trade.hpp"
@@ -33,7 +33,7 @@
 
 namespace exchange::risk::hooks::post_trade {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /**
  * @brief Which way the tape is going, as of the last print that moved it.
@@ -170,12 +170,12 @@ public:
 	 *       has the record - the ids on it are simply not something this rule
 	 *       can use. @see post_trade/fwd.hpp
 	 */
-	RISK_MANAGEMENT_EXPORT bool record(core::chrono::monotonic_time now,
+	RISK_MANAGEMENT_EXPORT bool record(foundation::chrono::monotonic_time now,
 									   const engine::trade &execution) noexcept;
 
 	/// @brief Whether either cap is exceeded as of @p now. Pure.
 	[[nodiscard]] RISK_MANAGEMENT_EXPORT bool
-	is_bursting(core::chrono::monotonic_time now) const noexcept;
+	is_bursting(foundation::chrono::monotonic_time now) const noexcept;
 
 	/// @brief Whether the run is over its cap. Pure, and windowless - see the
 	///        class note.
@@ -183,11 +183,11 @@ public:
 
 	/// @brief Prints counted in @p now's window.
 	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
-	executions(core::chrono::monotonic_time now) const noexcept;
+	executions(foundation::chrono::monotonic_time now) const noexcept;
 
 	/// @brief Lots printed in @p now's window.
 	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
-	volume(core::chrono::monotonic_time now) const noexcept;
+	volume(foundation::chrono::monotonic_time now) const noexcept;
 
 	/// @brief Consecutive moves the tape has made in @c direction().
 	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint32_t run() const noexcept;

@@ -9,7 +9,7 @@
 
 #include "market_data/binance/depth_speed.hpp"
 
-// Directly, not through core/logging.hpp: this header calls the free
+// Directly, not through foundation/logging.hpp: this header calls the free
 // spdlog::error, and a header that names a symbol includes its declaration
 // rather than relying on whatever its includer happened to pull in first.
 #include <magic_enum/magic_enum.hpp>

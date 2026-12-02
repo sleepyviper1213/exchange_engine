@@ -39,7 +39,7 @@ namespace exchange::session {
  */
 class engine_logger {
 public:
-	/// @brief Log to the matching channel. @see core::logging::channel
+	/// @brief Log to the matching channel. @see foundation::logging::channel
 	SESSION_EXPORT engine_logger() noexcept;
 
 	/// @param to Must outlive every fan-out this is copied into.

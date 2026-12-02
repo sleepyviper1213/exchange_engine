@@ -1,6 +1,6 @@
 #include "engine_logger.hpp"
 
-#include "core/logging/channels.hpp"
+#include "foundation/logging/channels.hpp"
 #include "orders/format.hpp"
 #include "orders/units_format.hpp"
 
@@ -9,7 +9,7 @@
 namespace exchange::session {
 
 engine_logger::engine_logger() noexcept
-	: log_(&core::logging::logger_for(core::logging::channel::matching)) {}
+	: log_(&foundation::logging::logger_for(foundation::logging::channel::matching)) {}
 
 engine_logger::engine_logger(spdlog::logger &to) noexcept : log_(&to) {}
 

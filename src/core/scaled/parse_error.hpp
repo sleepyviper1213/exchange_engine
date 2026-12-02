@@ -1,11 +1,11 @@
 #pragma once
-#include "core/util/enum_format.hpp"
+#include "foundation/util/enum_format.hpp"
 
 #include <cstdint>
 
 namespace exchange::core::scaled {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /// @brief Why a @c parse_fixed_point call rejected its input. Prints, and
 ///        reads through @c magic_enum::enum_name, as a short human-readable

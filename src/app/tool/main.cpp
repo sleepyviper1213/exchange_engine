@@ -15,8 +15,8 @@
 
 #include "cli.hpp"
 #include "configuration.hpp"
-#include "core/logging.hpp"
-#include "core/metrics/settings.hpp"
+#include "foundation/logging.hpp"
+#include "foundation/metrics/settings.hpp"
 
 #include <CLI/CLI.hpp>
 #include <internal_use_only/config.hpp>
@@ -27,8 +27,8 @@
 
 int main(int argc, char **argv) {
 	using namespace exchange::app;
-	namespace logging = exchange::core::logging;
-	namespace metrics = exchange::core::metrics;
+	namespace logging = exchange::foundation::logging;
+	namespace metrics = exchange::foundation::metrics;
 
 	CLI::App app{"EXCHANGE_tool -- order-book market_data & engine CLI"};
 

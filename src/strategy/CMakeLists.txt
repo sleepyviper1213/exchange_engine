@@ -14,7 +14,7 @@ target_link_libraries(strategy
     exchange_engine::event
     exchange_engine::market_data
     exchange_engine::symbol
-    exchange_engine::core
+    exchange_engine::foundation
 )
 
 target_compile_options(strategy PUBLIC

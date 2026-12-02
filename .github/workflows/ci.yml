@@ -212,7 +212,7 @@ jobs:
           - { os: windows-2025, preset: windows-msvc-asan, dir: windows-msvc, apt: "" }
           - { os: macos-14, preset: macos-arm64-appleclang-asan, dir: macos-arm64-appleclang, apt: "" }
           - { os: ubuntu-24.04, preset: linux-gcc-asan, dir: linux-gcc, apt: ninja-build }
-          # TSan: the only place the lock-free primitives in core/concurrency/
+          # TSan: the only place the lock-free primitives in foundation/concurrency/
           # can be checked at all. Windows has no TSan.
           - { os: macos-14, preset: macos-arm64-appleclang-tsan, dir: macos-arm64-appleclang, apt: "" }
           - { os: ubuntu-24.04, preset: linux-gcc-tsan, dir: linux-gcc, apt: ninja-build }

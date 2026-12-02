@@ -34,7 +34,7 @@ void circuit_breaker::arm() noexcept {
 	state_.store(trading_state::NORMAL, std::memory_order_relaxed);
 }
 
-bool circuit_breaker::record_breach(core::chrono::monotonic_time now) noexcept {
+bool circuit_breaker::record_breach(foundation::chrono::monotonic_time now) noexcept {
 	const std::uint64_t epoch = window_of(now, shift_);
 	// Same branchless rollover as rate_limiter: keep the count if it belongs to
 	// this window, otherwise start from zero.
@@ -71,7 +71,7 @@ circuit_breaker::circuit_breaker(std::uint32_t breaches_to_trip,
 }
 
 [[nodiscard]] std::uint32_t
-circuit_breaker::breaches(core::chrono::monotonic_time now) const noexcept {
+circuit_breaker::breaches(foundation::chrono::monotonic_time now) const noexcept {
 	const std::uint64_t epoch = window_of(now, shift_);
 	return breaches_ &
 		   (std::uint32_t{0} - static_cast<std::uint32_t>(epoch == epoch_));

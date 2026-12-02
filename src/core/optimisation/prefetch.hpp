@@ -21,7 +21,7 @@
 // At -O0 it is a real branch, which is the usual -O0 bargain. A caller that
 // picks its hint at run time now can, and pays for the choice it asked for.
 
-#include "core/concurrency/cache.hpp" // CACHE_LINE_SIZE
+#include "foundation/concurrency/cache.hpp" // CACHE_LINE_SIZE
 
 #include <cstddef>
 #include <cstdint>
@@ -187,14 +187,14 @@ inline void prefetch_for_write(const void *address) noexcept {
  *          means to fill, or pass @c locality_hint::none for a pass that is
  *          read once and should not disturb the working set. The size of that
  *          cache is a runtime property of the host -
- *          @c concurrency::last_level_cache_size reports it.
+ *          @c foundation::concurrency::last_level_cache_size reports it.
  */
 inline void prefetch_range(const void *address, std::size_t bytes,
 						   locality_hint hint = locality_hint::high,
 						   operation op       = operation::read) noexcept {
 	const auto *const first = static_cast<const std::byte *>(address);
 	for (std::size_t offset = 0; offset < bytes;
-		 offset += concurrency::CACHE_LINE_SIZE)
+		 offset += foundation::concurrency::CACHE_LINE_SIZE)
 		prefetch(first + offset, hint, op);
 }
 

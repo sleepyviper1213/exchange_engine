@@ -14,10 +14,10 @@
 // between files is not an option. Same reasoning that puts cross-module
 // benchmarks under app/.
 
-#include "core/concurrency/affinity/affinity.hpp"
-#include "core/metrics/quantile.hpp"
-#include "core/util/function_ref.hpp"
-#include "core/util/saturating.hpp"
+#include "foundation/concurrency/affinity/affinity.hpp"
+#include "foundation/metrics/quantile.hpp"
+#include "foundation/util/function_ref.hpp"
+#include "foundation/util/saturating.hpp"
 
 #include <benchmark/benchmark.h>
 
@@ -42,7 +42,7 @@
 
 namespace exchange::bench {
 
-namespace affinity = exchange::core::concurrency::affinity;
+namespace affinity = exchange::foundation::concurrency::affinity;
 
 /**
  * @brief Pin this thread and raise its priority, via core's affinity layer.
@@ -198,7 +198,7 @@ public:
 	}
 
 	/// @brief Time one invocation of @p operation and retain the sample.
-	void sample(core::util::function_ref<void() const> operation) {
+	void sample(foundation::util::function_ref<void() const> operation) {
 		const auto start = cycle_start();
 		operation();
 		const auto stop = cycle_stop();
@@ -209,23 +209,23 @@ public:
 	/// @brief p50 / p99 / p99.9 / max in nanoseconds, harness overhead removed,
 	///        into @p state's counters.
 	void publish(benchmark::State &state) {
-		using namespace exchange::core::metrics;
+		using namespace exchange::foundation::metrics;
 
 		if (samples_.empty()) return;
 		std::ranges::sort(samples_);
 
-		// The rank comes from `core::metrics::rank_of`, which is what the
+		// The rank comes from `foundation::metrics::rank_of`, which is what the
 		// engine's own histogram uses. It did not: this took rank
 		// `floor(q * (n - 1))` where the histogram takes `floor(q * n)`, so at
 		// n=100 a p99 here was the 99th sample and a p99 there was the 100th.
 		// A benchmark figure that cannot be reproduced by the running engine is
 		// worse than no figure, and the difference was invisible at both call
-		// sites. @see core/metrics/quantile.hpp
+		// sites. @see foundation/metrics/quantile.hpp
 		const auto quantile = [&](percentile q) {
 			const auto ticks = samples_[rank_of(q, samples_.size())];
 			// Saturate rather than wrap: a sample can land below the median
 			// overhead purely by measurement jitter.
-			const auto net = core::util::saturating_sub(ticks, overhead_);
+			const auto net = foundation::util::saturating_sub(ticks, overhead_);
 			return static_cast<double>(net) / per_ns_;
 		};
 

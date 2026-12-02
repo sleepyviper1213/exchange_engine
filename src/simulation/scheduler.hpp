@@ -36,7 +36,7 @@ namespace exchange::simulation {
  *
  * That is fatal here rather than untidy. A backtest's result must be a function
  * of its input alone - the property the whole harness is arranged around, @see
- * core::chrono::feed_clock and @c session's note on having no consumer thread -
+ * foundation::chrono::feed_clock and @c session's note on having no consumer thread -
  * and a simultaneous cancel and quote applied in either order can produce
  * different fills. A run would then answer differently on two machines and
  * neither answer could be attributed to the strategy.

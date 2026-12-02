@@ -1,13 +1,13 @@
 #pragma once
-#include "core/util/enum_format.hpp"
-#include "core/util/flag.hpp"
+#include "foundation/util/enum_format.hpp"
+#include "foundation/util/flag.hpp"
 
 #include <cstdint>
 #include <string_view>
 
 namespace exchange::engine::event::lifecycle {
 
-using core::util::format_as;
+using foundation::util::format_as;
 
 /// @brief The two places rebuilt state can come from, one bit each. Prints as
 ///        its enumerator name, e.g. @c "SNAPSHOT".
@@ -47,7 +47,7 @@ describe(recovery_mode value) noexcept {
  * checkpoint, which for a venue stopped outside trading hours is legitimately
  * nothing.
  */
-using recovery_modes = core::util::flag<recovery_mode>;
+using recovery_modes = foundation::util::flag<recovery_mode>;
 
 } // namespace exchange::engine::event::lifecycle
 

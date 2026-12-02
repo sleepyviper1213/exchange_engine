@@ -1,4 +1,4 @@
-// What core/metrics costs an engine_partition that opts into it: the
+// What foundation/metrics costs an engine_partition that opts into it: the
 // per-drain overhead of one steady_clock pair plus three counter bumps and a
 // histogram record, against a partition that carries no metrics at all.
 // docs/performance.md's order-processing budget is a latency target, not a
@@ -60,7 +60,7 @@ BENCHMARK(BM_EnginePartitionLatency_DrainNoMetrics);
 // rather than trusting the bucketing argument on paper.
 void BM_EnginePartitionLatency_DrainWithMetrics(benchmark::State &state) {
 	partition_metrics metrics;
-	using namespace exchange::core::metrics;
+	using namespace exchange::foundation::metrics;
 
 	auto engine = std::make_unique<Engine>(nullptr,
 										   Engine::OutcomeSink{},

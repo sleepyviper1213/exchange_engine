@@ -64,7 +64,7 @@ struct quoter_options {
 	 * @brief Minimum market time between requotes, in nanoseconds. Zero
 	 *        requotes on every event.
 	 *
-	 * Market time, from @c core::chrono::feed_clock - so a run's requote
+	 * Market time, from @c foundation::chrono::feed_clock - so a run's requote
 	 * cadence is a property of the capture and not of how fast the machine
 	 * replayed it.
 	 */

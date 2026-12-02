@@ -12,7 +12,7 @@
 // what one hook is *about*, so keeping it here made the one rule whose state is
 // worth reading the one rule a caller could not name.
 
-#include "core/chrono/clock.hpp"
+#include "foundation/chrono/clock.hpp"
 #include "orders/types.hpp"
 #include "risk_management/hooks/breach.hpp"
 #include "risk_management/hooks/system/trading_state.hpp"
@@ -47,7 +47,7 @@ namespace exchange::risk::hooks::detail {
  */
 struct screen_state {
 	/// @brief The batch's single clock reading, from the gate's injected clock.
-	core::chrono::monotonic_time now;
+	foundation::chrono::monotonic_time now;
 	system::trading_state state;
 	std::uint32_t headroom;    ///< messages still allowed this window
 	volume_t base_net;         ///< position at batch start
