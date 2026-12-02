@@ -4,8 +4,8 @@
 // finally calls lives in app/commands/backtest.cpp. @see app/cli.hpp
 // for the lifetime rule every registrar here obeys.
 
-#include "app/cli.hpp"
-#include "app/commands/backtest.hpp"
+#include "app/tool/cli.hpp"
+#include "app/tool/commands/backtest.hpp"
 
 #include <CLI/CLI.hpp>
 

@@ -3,7 +3,7 @@
 
 #include "serve_internal.hpp"
 
-#include "app/commands/venue_orders.hpp"
+#include "app/tool/commands/venue_orders.hpp"
 #include "core/concurrency/affinity/format.hpp" // IWYU pragma: keep - fmt::formatter<topology>
 #include "core/metrics/format.hpp" // IWYU pragma: keep - fmt::formatter<registry>
 #include "core/scaled/decimal.hpp"

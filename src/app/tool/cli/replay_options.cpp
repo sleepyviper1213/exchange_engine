@@ -4,9 +4,9 @@
 // finally calls lives in app/commands/replay.cpp. @see app/cli.hpp
 // for the lifetime rule every registrar here obeys.
 
-#include "app/cli.hpp"
+#include "app/tool/cli.hpp"
 
-#include "app/commands/replay.hpp"
+#include "app/tool/commands/replay.hpp"
 
 #include <CLI/CLI.hpp>
 

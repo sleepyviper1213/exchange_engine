@@ -20,8 +20,8 @@
 # below in src/ order.
 
 add_executable(exchange_test
-    app/credentials_option.test.cpp
-    app/heartbeat.test.cpp
+    app/tool/credentials_option.test.cpp
+    app/tool/heartbeat.test.cpp
 
     core/concurrency/cache_line_assumptions.test.cpp
 

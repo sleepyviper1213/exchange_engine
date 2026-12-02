@@ -4,9 +4,9 @@
 // finally calls lives in app/commands/capture.cpp. @see app/cli.hpp
 // for the lifetime rule every registrar here obeys.
 
-#include "app/cli.hpp"
+#include "app/tool/cli.hpp"
 
-#include "app/commands/capture.hpp"
+#include "app/tool/commands/capture.hpp"
 
 #include <CLI/CLI.hpp>
 #include <spdlog/spdlog.h>

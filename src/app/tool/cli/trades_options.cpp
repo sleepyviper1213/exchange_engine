@@ -4,9 +4,9 @@
 // finally calls lives in app/commands/trades.cpp. @see app/cli.hpp
 // for the lifetime rule every registrar here obeys.
 
-#include "app/cli.hpp"
+#include "app/tool/cli.hpp"
 
-#include "app/commands/trades.hpp"
+#include "app/tool/commands/trades.hpp"
 
 #include <CLI/CLI.hpp>
 

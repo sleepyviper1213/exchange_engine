@@ -4,9 +4,9 @@
 // finally calls lives in app/commands/demo.cpp. @see app/cli.hpp
 // for the lifetime rule every registrar here obeys.
 
-#include "app/cli.hpp"
+#include "app/tool/cli.hpp"
 
-#include "app/commands/demo.hpp"
+#include "app/tool/commands/demo.hpp"
 #include "core/metrics/settings.hpp"
 
 #include <CLI/CLI.hpp>

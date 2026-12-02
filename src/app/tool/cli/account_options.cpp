@@ -4,10 +4,10 @@
 // finally calls lives in app/commands/account.cpp. @see app/cli.hpp
 // for the lifetime rule every registrar here obeys.
 
-#include "app/cli.hpp"
+#include "app/tool/cli.hpp"
 
-#include "app/commands/account.hpp"
-#include "app/credentials_option.hpp"
+#include "app/tool/commands/account.hpp"
+#include "app/tool/credentials_option.hpp"
 
 #include <CLI/CLI.hpp>
 

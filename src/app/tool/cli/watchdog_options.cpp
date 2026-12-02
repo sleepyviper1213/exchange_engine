@@ -4,9 +4,9 @@
 // lives in app/commands/watchdog.cpp. @see app/cli.hpp for the lifetime rule
 // every registrar here obeys.
 
-#include "app/cli.hpp"
-#include "app/commands/watchdog.hpp"
-#include "app/credentials_option.hpp"
+#include "app/tool/cli.hpp"
+#include "app/tool/commands/watchdog.hpp"
+#include "app/tool/credentials_option.hpp"
 
 #include <CLI/CLI.hpp>
 

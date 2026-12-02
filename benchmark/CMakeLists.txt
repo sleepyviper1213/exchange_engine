@@ -8,7 +8,7 @@
 add_executable(exchange_bench
     main.cpp
 
-    app/market_replay.bench.cpp
+    app/tool/market_replay.bench.cpp
 
     core/concurrency/lockfree/queue/fifo5b.bench.cpp
     core/concurrency/lockfree/queue/llc_placement.bench.cpp

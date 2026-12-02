@@ -1,8 +1,8 @@
 #include "watchdog.hpp"
 
-#include "app/commands/venue_orders.hpp"
-#include "app/credentials_option.hpp"
-#include "app/heartbeat.hpp"
+#include "app/tool/commands/venue_orders.hpp"
+#include "app/tool/credentials_option.hpp"
+#include "app/tool/heartbeat.hpp"
 #include "session/venue_bridge.hpp"
 #include "venue/weight_budget.hpp"
 

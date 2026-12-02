@@ -4,9 +4,9 @@
 // finally calls lives in app/commands/recover.cpp. @see app/cli.hpp
 // for the lifetime rule every registrar here obeys.
 
-#include "app/cli.hpp"
+#include "app/tool/cli.hpp"
 
-#include "app/commands/recover.hpp"
+#include "app/tool/commands/recover.hpp"
 
 #include <CLI/CLI.hpp>
 

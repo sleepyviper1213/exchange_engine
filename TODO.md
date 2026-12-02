@@ -439,7 +439,7 @@ The **thread topology** used to be what was missing here, and it no longer is:
 `core/concurrency/affinity`, with the feed on the producer side and the
 partition's published trades and outcomes coming back over `event_channel` to
 the strategy and the risk gate
-([serve.cpp](src/app/commands/serve.cpp), [live_session.hpp](src/session/live_session.hpp)).
+([serve.cpp](src/app/tool/commands/serve.cpp), [live_session.hpp](src/session/live_session.hpp)).
 The headline concurrency story is switched on.
 
 What is still missing is **plurality**. One partition on one thread is the
