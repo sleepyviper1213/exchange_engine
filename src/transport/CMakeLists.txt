@@ -50,4 +50,6 @@ endif()
 
 generate_module_export_header(transport)
 set_warnings(transport)
+set_source_files_properties(websocket.cpp PROPERTIES
+    COMPILE_OPTIONS "$<$<CXX_COMPILER_ID:GNU>:-Wno-error=array-bounds>")
 enable_coverage(transport)
