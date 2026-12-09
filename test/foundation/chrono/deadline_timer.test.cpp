@@ -6,6 +6,7 @@
 #include <concepts>
 #include <cstdint>
 #include <limits>
+#include <ratio>
 #include <thread>
 
 // A deadline saturates on every clock: one too far ahead is forever, one too
@@ -63,10 +64,12 @@ TEST(DeadlineTimer, OrdinaryDeadlinesAreExact) {
 }
 
 TEST(DeadlineTimer, TheLargestDurationFromNowIsForeverOnEveryClock) {
-	constexpr auto huge = std::chrono::hours::max();
-	EXPECT_TRUE(
-		basic_deadline_timer<std::chrono::steady_clock>::after(huge)
-			.is_forever());
+	// Not hours::max(): MSVC's hours count in int, so its maximum is 245
+	// thousand years - still short of forever once scaled to milliseconds.
+	constexpr auto huge =
+		std::chrono::duration<std::int64_t, std::ratio<3600>>::max();
+	EXPECT_TRUE(basic_deadline_timer<std::chrono::steady_clock>::after(huge)
+					.is_forever());
 	EXPECT_TRUE(tick_deadline_timer::after(huge).is_forever());
 	EXPECT_TRUE(deadline_timer::after(huge).is_forever());
 }
