@@ -168,6 +168,11 @@ public:
 		const size_t count              = std::ranges::size(r);
 		const size_t old_write_position = write_position_local_;
 
+		// An empty range may have a null data(), and memcpy with a null
+		// pointer is undefined even for zero bytes.
+		if (count == 0U) [[unlikely]]
+			return true;
+
 		if (!has_room(count)) [[unlikely]]
 			return false;
 
@@ -248,6 +253,9 @@ public:
 			return 0;
 
 		const size_t count = std::min(available, std::ranges::size(out));
+		// An empty buffer may have a null data(); see try_emplace_range.
+		if (count == 0U) [[unlikely]]
+			return 0;
 
 		T *dst = std::ranges::data(out);
 

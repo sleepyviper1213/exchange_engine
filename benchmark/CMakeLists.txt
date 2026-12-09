@@ -68,4 +68,7 @@ set_target_properties(exchange_bench PROPERTIES UNITY_BUILD OFF)
 
 set_warnings(exchange_bench)
 
+target_compile_options(exchange_bench PRIVATE
+    $<$<CXX_COMPILER_ID:Clang,AppleClang>:-Wno-c2y-extensions>)
+
 add_executable(exchange::benchmark ALIAS exchange_bench)
