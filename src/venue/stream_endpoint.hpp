@@ -21,9 +21,9 @@ namespace exchange::venue {
 /// @brief A resolved WebSocket endpoint: everything transport needs to open a
 ///        connection, and nothing about what the frames mean.
 struct stream_endpoint {
-	std::string host{};   ///< TLS host, also the SNI
-	std::string port{};   ///< TLS port
-	std::string target{}; ///< stream path, e.g. @c /ws/solusdt@depth@100ms
+	std::string host;     ///< TLS host, also the SNI
+	std::string port;     ///< TLS port
+	std::string target;   ///< stream path, e.g. @c /ws/solusdt@depth@100ms
 
 	bool operator==(const stream_endpoint &) const noexcept = default;
 };
