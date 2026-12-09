@@ -115,7 +115,7 @@ read_scaled(simdjson::ondemand::document &doc, std::string_view key,
 /// The three listen-key requests differ only in verb and query, and the verb is
 /// the caller's to apply - this module hands out an endpoint, not a request.
 [[nodiscard]] std::expected<keyed_request, user_data_error>
-listen_key_request(std::string query, const credentials &creds,
+listen_key_request(const std::string &query, const credentials &creds,
 				   environment env) {
 	// The key alone, deliberately: USER_STREAM endpoints take no signature, and
 	// `creds.secret` is neither read nor needed here.

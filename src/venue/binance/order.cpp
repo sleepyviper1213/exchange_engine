@@ -63,7 +63,8 @@ venue_tif(time_in_force_instruction tif) noexcept {
 
 /// Assemble the finished request from a query that is complete but
 /// unsigned.
-[[nodiscard]] signed_request finish(std::string_view path, std::string query,
+[[nodiscard]] signed_request finish(std::string_view path,
+									const std::string &query,
 									const credentials &creds, int weight,
 									environment env) {
 	const std::string signed_query = sign_query(query, creds.secret);
