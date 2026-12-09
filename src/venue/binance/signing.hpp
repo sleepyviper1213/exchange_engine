@@ -40,20 +40,4 @@ inline constexpr std::size_t SIGNATURE_CHARS = 64;
 [[nodiscard]] VENUE_EXPORT std::string sign(std::string_view payload,
 											std::string_view secret);
 
-/**
- * @brief @p query with its @c signature parameter appended.
- *
- * The whole of the signing convention in one function, so no caller has to
- * remember that the signature covers everything before it and goes last.
- *
- * @param query The query string, no leading @c ?, already in the order it will
- *        be sent.
- * @param secret The API secret.
- * @return @c "<query>&signature=<hex>", or @p query unchanged when @p secret is
- *         empty - an unsigned request the venue will refuse, which is a clearer
- *         failure than a request signed with nothing.
- */
-[[nodiscard]] VENUE_EXPORT std::string sign_query(std::string_view query,
-												  std::string_view secret);
-
 } // namespace exchange::venue::binance

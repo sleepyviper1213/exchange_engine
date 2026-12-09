@@ -15,7 +15,6 @@
 // https://developers.binance.com/docs/binance-spot-api-docs/rest-api/endpoint-security-type
 
 using exchange::venue::binance::sign;
-using exchange::venue::binance::sign_query;
 using exchange::venue::binance::SIGNATURE_CHARS;
 
 namespace {
@@ -66,16 +65,3 @@ TEST(BinanceSignQuery, ADifferentSecretSignsDifferently) {
 			  sign(SIGN_TEST_QUERY, "a different secret"));
 }
 
-TEST(BinanceSignQuery, TheSignatureGoesLastAndCoversEverythingBeforeIt) {
-	const std::string full = sign_query(SIGN_TEST_QUERY, SIGN_TEST_SECRET);
-
-	EXPECT_EQ(full,
-			  std::string(SIGN_TEST_QUERY) +
-				  "&signature=" + SIGN_TEST_EXPECTED);
-}
-
-TEST(BinanceSignQuery, AnEmptySecretLeavesTheQueryUnsigned) {
-	// Not "signed with an empty key": a request that looks signed and is not
-	// gets a confusing refusal, where an unsigned one is refused by name.
-	EXPECT_EQ(sign_query(SIGN_TEST_QUERY, ""), SIGN_TEST_QUERY);
-}

@@ -1,6 +1,5 @@
 #include "venue/binance/signing.hpp"
 
-#include <fmt/format.h>
 #include <openssl/evp.h>
 #include <openssl/hmac.h>
 
@@ -42,14 +41,6 @@ std::string sign(std::string_view payload, std::string_view secret) {
 		hex.push_back(HEX_DIGITS[digest[i] & 0x0FU]);
 	}
 	return hex;
-}
-
-std::string sign_query(std::string_view query, std::string_view secret) {
-	// An empty secret is a configuration mistake, and appending a signature
-	// computed over nothing would send a request that looks signed and is not.
-	// Returning the query unsigned makes the venue refuse it by name.
-	if (secret.empty()) return std::string(query);
-	return fmt::format("{}&signature={}", query, sign(query, secret));
 }
 
 } // namespace exchange::venue::binance

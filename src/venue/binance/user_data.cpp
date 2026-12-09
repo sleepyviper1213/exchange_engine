@@ -275,7 +275,7 @@ subscribe_request(const credentials &creds, std::int64_t timestamp_ms,
 
 	// Signed exactly as a REST request is: the parameters in the venue's
 	// canonical order, joined as a query string, HMACed whole. It is the same
-	// `sign_query` every other signed request here uses, which is the point of
+	// `sign` every other signed request here uses, which is the point of
 	// choosing the signature method over an Ed25519 session logon.
 	const std::string payload = fmt::format("apiKey={}&timestamp={}",
 											creds.key,
