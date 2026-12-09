@@ -131,7 +131,11 @@ parse_fixed_point(std::string_view text, int scale) noexcept {
 		if (const auto err =
 				consume_digits(p, end, scale, value, any_digit, consumed))
 			return std::unexpected(*err);
+		// Surplus digits are still digits: at scale 0 nothing is folded, so
+		// ".2" would otherwise read as "no digits" while "1.2" reads as 1.
+		const char *const surplus = p;
 		skip_digits(p, end);
+		if (p != surplus) any_digit = true;
 	}
 
 	// Anything left is a stray byte the grammar does not allow (a second '.', a

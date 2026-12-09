@@ -80,6 +80,13 @@ TEST(FixedPoint, RejectsNoDigits) {
 	EXPECT_EQ(parse_fixed_point(".", 2).error(), parse_error::no_digits);
 }
 
+TEST(FixedPoint, SurplusFractionAloneIsADigit) {
+	EXPECT_EQ(parse_fixed_point(".2", 0).value(), 0);
+	EXPECT_EQ(parse_fixed_point("-.99", 0).value(), 0);
+	EXPECT_EQ(parse_fixed_point(".005", 2).value(), 0);
+	EXPECT_EQ(parse_fixed_point(".", 0).error(), parse_error::no_digits);
+}
+
 TEST(FixedPoint, RejectsOverflow) {
 	// Twenty 9s cannot fit in int64.
 	const auto r = parse_fixed_point("99999999999999999999", 0);
