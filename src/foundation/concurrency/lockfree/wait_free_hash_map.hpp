@@ -1,5 +1,6 @@
 #pragma once
 #include "foundation/concurrency/cache.hpp"
+#include "foundation/concurrency/tsan_fence.hpp"
 #include "foundation/util/attributes.hpp"
 #include "fwd.hpp"
 
@@ -93,7 +94,7 @@ public:
 		// the data stores below from being reordered ahead of it, so a reader
 		// that sees the new data is guaranteed to also see a changed version.
 		bucket.version.store(version + 1U, std::memory_order_relaxed);
-		std::atomic_thread_fence(std::memory_order_release);
+		fence_release(&bucket.version);
 
 		bucket.store_key(key);
 		bucket.store_value(value);
@@ -123,7 +124,7 @@ public:
 
 			// Re-read the version; if a write straddled the snapshot the two
 			// reads disagree and we retry, so the snapshot is never torn.
-			std::atomic_thread_fence(std::memory_order_acquire);
+			fence_acquire(&bucket.version);
 			if (bucket.version.load(std::memory_order_relaxed) != before)
 				continue;
 

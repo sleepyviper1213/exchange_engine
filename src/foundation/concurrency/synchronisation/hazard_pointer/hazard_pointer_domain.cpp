@@ -1,4 +1,5 @@
 #include "hazard_pointer_domain.hpp"
+#include "foundation/concurrency/tsan_fence.hpp"
 
 #include <boost/container/static_vector.hpp>
 
@@ -143,7 +144,7 @@ void hazard_pointer_domain::reclaim(detail::reclaim_mode mode) noexcept {
 	// Asymmetric fence: pairs with the seq_cst fence in
 	// hazard_pointer::try_protect so that any protection published before a
 	// reader re-validated its load is visible to the scan below.
-	std::atomic_thread_fence(std::memory_order_seq_cst);
+	fence_seq_cst(this);
 
 	// Inline storage, not a vector: this function is noexcept and runs on the
 	// reclamation path, so it may not reach an allocator - a throwing bad_alloc

@@ -1,4 +1,5 @@
 #pragma once
+#include "foundation/concurrency/tsan_fence.hpp"
 #include "fwd.hpp"
 #include "hazard_pointer_domain.hpp"
 #include "hazard_pointer_thread_cache.hpp"
@@ -64,7 +65,7 @@ public:
 		// Pairs with the domain's seq_cst fence before it scans records: the
 		// publish above must be globally ordered before the reload below, so a
 		// reclaimer either sees our protection or we see its unlink.
-		std::atomic_thread_fence(std::memory_order_seq_cst);
+		fence_seq_cst(domain_);
 		T *reloaded = src.load(std::memory_order_acquire);
 		if (reloaded == ptr) [[likely]]
 			return true;
