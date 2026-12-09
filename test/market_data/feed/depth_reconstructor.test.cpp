@@ -218,11 +218,10 @@ TEST(DepthReconstructor, DropsTheOldestPendingEventsAtTheCap) {
 
 TEST(DepthReconstructor, ZeroCapMeansUnbounded) {
 	depth_reconstructor reconstructor{reconstructor_options{.max_pending = 0}};
-	for (std::uint64_t sequence = 1; sequence <= 100; ++sequence)
-		reconstructor.on_event(
-			bid_at(sequence,
-				   at_scaled(100 + static_cast<std::int64_t>(sequence)),
-				   1 * units::scaled_size));
+	for (std::int64_t sequence = 1; sequence <= 100; ++sequence)
+		reconstructor.on_event(bid_at(sequence,
+									  at_scaled(100 + sequence),
+									  1 * units::scaled_size));
 	EXPECT_EQ(reconstructor.pending(), 100u);
 	EXPECT_EQ(reconstructor.dropped(), 0u);
 }
