@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.."
 
 seconds="${1:-60}"
 preset=linux-clang-fuzz
-bin_dir="build/$preset/bin/Debug"
+bin_dir="build/$preset/fuzz/Debug"
 crashes="fuzz-crashes"
 mkdir -p "$crashes"
 
