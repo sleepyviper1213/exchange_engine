@@ -114,8 +114,11 @@ void book_fuzz_same(const std::vector<T> &engine, const std::vector<T> &referenc
 }
 
 /// @brief Everything observable about @p book, held to @p reference.
+/// @param may_cross True once @c add_order has rested depth without a
+///        crossing check, which can legitimately leave bid >= ask; until
+///        then a crossed book means matching failed to clear it.
 void book_fuzz_compare(const order_book &book, const reference_book &reference,
-					   std::size_t step) {
+					   std::size_t step, bool may_cross) {
 	const std::vector<resting_view> resting = book_fuzz_resting(book);
 	const std::vector<resting_view> expected = reference.resting();
 	FUZZ_CHECK_MSG(resting.size() == expected.size(),
@@ -142,7 +145,9 @@ void book_fuzz_compare(const order_book &book, const reference_book &reference,
 	FUZZ_CHECK_MSG(book.best_ask() == reference.best(side_t::ask),
 				   "step {}: best ask differs",
 				   step);
-	FUZZ_CHECK_MSG(!reference.is_crossed(), "step {}: the reference is crossed", step);
+	FUZZ_CHECK_MSG(may_cross || !reference.is_crossed(),
+				   "step {}: the reference is crossed",
+				   step);
 	FUZZ_CHECK_MSG(book.last_trade_id() == reference.last_trade_id(),
 				   "step {}: tape position: engine {}, reference {}",
 				   step,
@@ -203,6 +208,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *data, std::size_t size
 	std::vector<trade> reference_trades;
 	std::vector<order_outcome> engine_outcomes;
 	std::vector<order_outcome> reference_outcomes;
+	bool may_cross = false;
 
 	for (std::size_t step = 0; step < BOOK_FUZZ_MAX_OPS && !input.is_empty(); ++step) {
 		engine_trades.clear();
@@ -238,6 +244,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *data, std::size_t size
 			const quantity_t volume = book_fuzz_quantity(input);
 			book.add_order(side, price, volume);
 			reference.add(side, price, volume);
+			may_cross = true;
 			break;
 		}
 		case 13: {
@@ -252,6 +259,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *data, std::size_t size
 			if (input.take<std::uint8_t>() == 0) {
 				book.clear();
 				reference.clear();
+				may_cross = false;
 			}
 			break;
 		default: break;
@@ -259,7 +267,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *data, std::size_t size
 
 		book_fuzz_same(engine_trades, reference_trades, "trade", step);
 		book_fuzz_same(engine_outcomes, reference_outcomes, "outcome", step);
-		book_fuzz_compare(book, reference, step);
+		book_fuzz_compare(book, reference, step, may_cross);
 	}
 
 	order_book restored(BOOK_FUZZ_CAPACITY, policy);
@@ -268,6 +276,6 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t *data, std::size_t size
 					   "restore_order refused id {} that the engine itself holds",
 					   view.id);
 	restored.restore_trade_id(book.last_trade_id());
-	book_fuzz_compare(restored, reference, BOOK_FUZZ_MAX_OPS);
+	book_fuzz_compare(restored, reference, BOOK_FUZZ_MAX_OPS, may_cross);
 	return 0;
 }
