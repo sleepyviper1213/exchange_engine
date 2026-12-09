@@ -7,6 +7,7 @@
 
 #include <fmt/format.h>
 
+#include <iterator>
 #include <optional>
 #include <simdjson.h>
 #include <string>
@@ -67,13 +68,16 @@ venue_tif(time_in_force_instruction tif) noexcept {
 									const std::string &query,
 									const credentials &creds, int weight,
 									environment env) {
-	const std::string signed_query = sign_query(query, creds.secret);
+	std::string target = fmt::format("{}?{}", path, query);
+	if (!creds.secret.empty())
+		fmt::format_to(std::back_inserter(target),
+					   "&signature={}",
+					   sign(query, creds.secret));
 	return signed_request{
-		.endpoint =
-			http_endpoint{.host   = std::string(host_for(env).rest),
-						  .target = fmt::format("{}?{}", path, signed_query)},
-		.api_key = creds.key,
-		.weight  = weight};
+		.endpoint = http_endpoint{.host   = std::string(host_for(env).rest),
+								  .target = std::move(target)},
+		.api_key  = creds.key,
+		.weight   = weight};
 }
 
 /// The checks every signed request shares.
