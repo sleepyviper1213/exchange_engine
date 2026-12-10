@@ -330,6 +330,21 @@ elseif(EXCHANGE_ENABLE_PCH AND NOT CMAKE_CXX_CLANG_TIDY)
     set_target_properties(exchange_test PROPERTIES UNITY_BUILD OFF)
     target_precompile_headers(exchange_test PRIVATE
         <gtest/gtest.h>
+        <algorithm>
+        <array>
+        <atomic>
+        <chrono>
+        <cstddef>
+        <cstdint>
+        <functional>
+        <memory>
+        <optional>
+        <span>
+        <string>
+        <string_view>
+        <thread>
+        <utility>
+        <vector>
         <boost/pool/pool.hpp>
         <boost/intrusive/list.hpp>
         <boost/intrusive/set.hpp>
