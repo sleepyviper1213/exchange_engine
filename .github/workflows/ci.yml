@@ -154,7 +154,7 @@ jobs:
         include:
           - { os: ubuntu-24.04, preset: linux-gcc-debug, dir: linux-gcc, apt: ninja-build }
           - { os: ubuntu-24.04, preset: linux-clang-debug, dir: linux-clang, apt: ninja-build clang }
-          - { os: macos-14, preset: macos-arm64-appleclang-debug, dir: macos-arm64-appleclang, apt: "" }
+          - { os: macos-26, preset: macos-arm64-appleclang-debug, dir: macos-arm64-appleclang, apt: "" }
           - { os: windows-2025, preset: windows-msvc-debug, dir: windows-msvc, apt: "" }
     steps:
       - uses: actions/checkout@v4
@@ -210,11 +210,11 @@ jobs:
           # ASan on every platform that has a runtime.
           # Shares the windows-msvc tree as its AddressSanitizer configuration.
           - { os: windows-2025, preset: windows-msvc-asan, dir: windows-msvc, apt: "" }
-          - { os: macos-14, preset: macos-arm64-appleclang-asan, dir: macos-arm64-appleclang, apt: "" }
+          - { os: macos-26, preset: macos-arm64-appleclang-asan, dir: macos-arm64-appleclang, apt: "" }
           - { os: ubuntu-24.04, preset: linux-gcc-asan, dir: linux-gcc, apt: ninja-build }
           # TSan: the only place the lock-free primitives in foundation/concurrency/
           # can be checked at all. Windows has no TSan.
-          - { os: macos-14, preset: macos-arm64-appleclang-tsan, dir: macos-arm64-appleclang, apt: "" }
+          - { os: macos-26, preset: macos-arm64-appleclang-tsan, dir: macos-arm64-appleclang, apt: "" }
           - { os: ubuntu-24.04, preset: linux-gcc-tsan, dir: linux-gcc, apt: ninja-build }
           # UBSan standalone. The ASan config folds UBSan in on GCC/Clang, so
           # this mainly covers what ASan cannot reach.
@@ -390,7 +390,7 @@ jobs:
   macos-homebrew-llvm:
     name: ${{ matrix.preset }}
     if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-14
+    runs-on: macos-26
     strategy:
       fail-fast: false
       matrix:
