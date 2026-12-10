@@ -4,8 +4,8 @@ if(NOT PROJECT_IS_TOP_LEVEL)
     return()
 endif()
 
-if(WIN32 OR NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    message(STATUS "sanitizers: AUTO needs GCC or Clang outside Windows; Debug and RelWithDebInfo stay uninstrumented")
+if(WIN32 OR APPLE OR NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    message(STATUS "sanitizers: AUTO needs GCC or Clang on Linux; Debug and RelWithDebInfo stay uninstrumented")
     return()
 endif()
 
