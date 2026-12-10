@@ -122,6 +122,7 @@ TEST(WaitFreeHashMap, SingleWriterManyReadersNeverTear) {
 	std::atomic<std::uint64_t> tears{0};
 
 	std::vector<std::thread> readers;
+	readers.reserve(4);
 	for (int r = 0; r < 4; ++r)
 		readers.emplace_back([&] {
 			while (!stop.load(std::memory_order_relaxed))
