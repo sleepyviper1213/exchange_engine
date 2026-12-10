@@ -281,7 +281,7 @@ private:
 		// For write: move_backward stores into these lines, so the hint says
 		// so rather than asking for them shared and upgrading on the first
 		// store. @see optimisation::prefetch_for_write
-		if (first != last)
+		if (count != 0U && first != last)
 			core::optimisation::prefetch_for_write(&*std::prev(last));
 
 		std::move_backward(first, last, std::next(last));
