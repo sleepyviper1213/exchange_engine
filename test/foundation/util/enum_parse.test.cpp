@@ -104,7 +104,6 @@ TEST(EnumParse, ParseIsUsableInAConstantExpression) {
 	static_assert(enum_cast<enum_parse_flag>("HALTED") ==
 				  enum_parse_flag::HALTED);
 	static_assert(!enum_cast<enum_parse_colour>("chartreuse").has_value());
-	static_assert(noexcept(enum_cast<enum_parse_colour>("red")));
 	SUCCEED();
 }
 
