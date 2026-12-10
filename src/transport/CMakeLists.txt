@@ -52,6 +52,7 @@ generate_module_export_header(transport)
 set_warnings(transport)
 target_compile_options(transport PRIVATE
     $<$<CXX_COMPILER_ID:GNU>:-Wno-error=array-bounds>
-    $<$<CXX_COMPILER_ID:GNU>:-Wno-error=mismatched-new-delete>
+    $<$<CXX_COMPILER_ID:GNU>:-Wno-error=mismatched-new-delete>)
+target_compile_options(transport PUBLIC
     $<$<CXX_COMPILER_ID:GNU>:-Wno-error=tsan>)
 enable_coverage(transport)
