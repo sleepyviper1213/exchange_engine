@@ -4,6 +4,7 @@
 
 #include <concepts>
 #include <functional>
+#include <stdexcept>
 #include <string>
 #include <type_traits>
 
@@ -41,7 +42,7 @@ struct mutating {
 };
 
 struct throwing {
-	void operator()() const { throw; }
+	void operator()() const { throw std::runtime_error{"unused"}; }
 };
 
 TEST(FunctionRef, CallsThroughToTheReferencedCallable) {
