@@ -6,7 +6,7 @@
 // `stream_endpoint` is: both directions of traffic resolve to an endpoint
 // before transport sees one. @see stream_endpoint.hpp, docs/directory_layout.md
 
-#include "venue_export.hpp" // VENUE_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <string>
 

@@ -1,4 +1,5 @@
 #include "topology.hpp"
+#include "foundation/config.hpp"
 
 #include "affinity.hpp" // logical_cpu_count
 
@@ -10,7 +11,7 @@
 
 // The OS probes live behind this include wall. affinity.hpp no longer carries
 // <windows.h>, so this TU pulls it in for itself.
-#ifdef _WIN32
+#if EXCHANGE_WINDOWS
 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -18,7 +19,7 @@
 
 #include <windows.h>
 
-#elifdef __linux__
+#elif EXCHANGE_LINUX
 #include <fmt/format.h>
 
 #include <fstream>
@@ -126,7 +127,7 @@ namespace {
 	return detail::from_sibling_groups(std::move(groups));
 }
 
-#ifdef _WIN32
+#if EXCHANGE_WINDOWS
 [[nodiscard]] topology discover_impl() {
 	DWORD len = 0;
 	// First call sizes the buffer (fails with ERROR_INSUFFICIENT_BUFFER).
@@ -162,7 +163,7 @@ namespace {
 						  : detail::from_sibling_groups(std::move(groups));
 }
 
-#elifdef __linux__
+#elif EXCHANGE_LINUX
 [[nodiscard]] topology discover_impl() {
 	// Group logical CPUs by (physical_package_id, core_id) read from sysfs.
 	// Keying on the pair distinguishes same-numbered cores on different
@@ -202,7 +203,7 @@ namespace {
 // Each returned group is the set of logical CPUs sharing one last-level cache.
 // Empty result means "unknown" - the caller then assumes a single shared LLC.
 
-#ifdef _WIN32
+#if EXCHANGE_WINDOWS
 [[nodiscard]] std::vector<std::vector<core_id>> llc_groups_impl() {
 	DWORD len = 0;
 	GetLogicalProcessorInformationEx(RelationCache, nullptr, &len);
@@ -253,7 +254,7 @@ namespace {
 	return groups;
 }
 
-#elifdef __linux__
+#elif EXCHANGE_LINUX
 [[nodiscard]] std::vector<std::vector<core_id>> llc_groups_impl() {
 	// CPUs sharing a cache report an identical shared_cpu_list, so group on
 	// that string for each CPU's deepest data/unified cache index.

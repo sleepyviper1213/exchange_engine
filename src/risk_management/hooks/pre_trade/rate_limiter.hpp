@@ -21,7 +21,7 @@
 #include "foundation/chrono/clock.hpp"
 #include "risk_management/hooks/breach.hpp"
 #include "risk_management/hooks/detail/screening.hpp" // bit_if, screen_state
-#include "risk_management_export.hpp" // RISK_MANAGEMENT_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <cstdint>
 
@@ -82,15 +82,15 @@ public:
 	 * @param window_log2_ns Base-2 log of the window in nanoseconds
 	 * @pre at most @c MAX_WINDOW_LOG2_NS.
 	 */
-	RISK_MANAGEMENT_EXPORT explicit rate_limiter(
+	EXCHANGE_EXPORT explicit rate_limiter(
 		std::uint32_t max_per_window,
 		unsigned window_log2_ns = DEFAULT_WINDOW_LOG2_NS) noexcept;
 
 	/// @brief The allowance per window.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint32_t limit() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::uint32_t limit() const noexcept;
 
 	/// @brief The window's width in nanoseconds.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 	window_ns() const noexcept;
 
 	/**
@@ -102,15 +102,15 @@ public:
 	 * branch, and no need to have noticed the rollover beforehand - a limiter
 	 * left untouched for an hour reports zero used the moment it is asked.
 	 */
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint32_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint32_t
 	used(foundation::chrono::monotonic_time now) const noexcept;
 
 	/// @brief How many more messages fit in @p now's window. Pure.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint32_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint32_t
 	headroom(foundation::chrono::monotonic_time now) const noexcept;
 
 	/// @brief Whether @p count more messages would fit. Pure.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT bool
+	[[nodiscard]] EXCHANGE_EXPORT bool
 	admits(foundation::chrono::monotonic_time now,
 		   std::uint32_t count) const noexcept;
 
@@ -123,12 +123,12 @@ public:
 	 * full window.
 	 */
 
-	RISK_MANAGEMENT_EXPORT void charge(foundation::chrono::monotonic_time now,
+	EXCHANGE_EXPORT void charge(foundation::chrono::monotonic_time now,
 									   std::uint32_t count) noexcept;
 
 	/// @brief Forget the current window. A session boundary, or a test.
 
-	RISK_MANAGEMENT_EXPORT void reset() noexcept;
+	EXCHANGE_EXPORT void reset() noexcept;
 
 private:
 	std::uint32_t limit_;

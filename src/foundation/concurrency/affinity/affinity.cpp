@@ -1,4 +1,5 @@
 #include "affinity.hpp"
+#include "foundation/config.hpp"
 
 #include <cstdint>
 #include <thread>
@@ -8,7 +9,7 @@
 // drags in a large surface (and needs the LEAN_AND_MEAN/NOMINMAX guards below
 // to stay tolerable), and a header that pulled it in would push that cost onto
 // every consumer of the affinity layer.
-#ifdef _WIN32
+#if EXCHANGE_WINDOWS
 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -20,7 +21,7 @@
 
 #include <windows.h>
 
-#elifdef __linux__
+#elif EXCHANGE_LINUX
 #include <numeric>
 #include <pthread.h>
 #include <sched.h>
@@ -35,10 +36,10 @@ unsigned logical_cpu_count() noexcept {
 
 bool set_this_thread_affinity(std::uint64_t mask) noexcept {
 	if (mask == 0U) return false;
-#ifdef _WIN32
+#if EXCHANGE_WINDOWS
 	return SetThreadAffinityMask(GetCurrentThread(),
 								 static_cast<DWORD_PTR>(mask)) != 0;
-#elifdef __linux__
+#elif EXCHANGE_LINUX
 	cpu_set_t set;
 	CPU_ZERO(&set);
 	for (unsigned cpu = 0; cpu < 64U; ++cpu)
@@ -57,7 +58,7 @@ bool pin_this_thread(core_id core) noexcept {
 }
 
 bool set_this_thread_priority(thread_priority priority) noexcept {
-#if defined(_WIN32)
+#if EXCHANGE_WINDOWS
 	int level = THREAD_PRIORITY_NORMAL;
 	switch (priority) {
 		using enum thread_priority;
@@ -66,7 +67,7 @@ bool set_this_thread_priority(thread_priority priority) noexcept {
 	case realtime: level = THREAD_PRIORITY_TIME_CRITICAL; break;
 	}
 	return SetThreadPriority(GetCurrentThread(), level) != 0;
-#elif defined(__linux__)
+#elif EXCHANGE_LINUX
 	// normal rides the default fair scheduler (SCHED_OTHER, nice 0); the hot
 	// tiers use real-time SCHED_FIFO, whose priorities need CAP_SYS_NICE - a
 	// denied call just returns false.

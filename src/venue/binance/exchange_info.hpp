@@ -14,7 +14,7 @@
 
 #include "venue/environment.hpp"
 #include "venue/http_endpoint.hpp"
-#include "venue_export.hpp" // VENUE_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <expected>
 #include <string>
@@ -110,7 +110,7 @@ struct symbol_filters {
  * "what scale we must read on", and a rule that decides how every price in a
  * run is quantised deserves to be testable on its own.
  */
-[[nodiscard]] VENUE_EXPORT int
+[[nodiscard]] EXCHANGE_EXPORT int
 significant_decimals(std::string_view increment) noexcept;
 
 /**
@@ -128,7 +128,7 @@ significant_decimals(std::string_view increment) noexcept;
  *       decision - a capture of a halt is a legitimate thing to want - and this
  *       function's job is to report what the venue said.
  */
-[[nodiscard]] VENUE_EXPORT std::expected<symbol_filters, std::string>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<symbol_filters, std::string>
 parse_exchange_info(std::string_view json, std::string_view symbol);
 
 /**
@@ -143,7 +143,7 @@ parse_exchange_info(std::string_view json, std::string_view symbol);
  *       rate-limit weight, which is why there is deliberately no overload that
  *       omits it.
  */
-[[nodiscard]] VENUE_EXPORT http_endpoint exchange_info_endpoint(
+[[nodiscard]] EXCHANGE_EXPORT http_endpoint exchange_info_endpoint(
 	std::string_view symbol, environment env = environment::production);
 
 /// @brief Rate-limit weight of one @c exchange_info_endpoint request.

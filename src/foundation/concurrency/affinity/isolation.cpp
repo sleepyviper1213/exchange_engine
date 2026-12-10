@@ -1,4 +1,5 @@
 #include "isolation.hpp"
+#include "foundation/config.hpp"
 
 #include "foundation/util/slurp.hpp"
 
@@ -123,7 +124,7 @@ std::string_view cmdline_value(std::string_view cmdline, std::string_view key) {
 
 } // namespace detail
 
-#ifdef __linux__
+#if EXCHANGE_LINUX
 
 isolation discover_isolation() {
 	isolation iso;

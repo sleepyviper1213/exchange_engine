@@ -13,7 +13,7 @@
 
 #include "orders/outcome.hpp"
 #include "orders/trade.hpp"
-#include "session_export.hpp"
+#include "foundation/config.hpp"
 
 #include <spdlog/fwd.h>
 
@@ -40,15 +40,15 @@ namespace exchange::session {
 class engine_logger {
 public:
 	/// @brief Log to the matching channel. @see foundation::logging::channel
-	SESSION_EXPORT engine_logger() noexcept;
+	EXCHANGE_EXPORT engine_logger() noexcept;
 
 	/// @param to Must outlive every fan-out this is copied into.
-	SESSION_EXPORT explicit engine_logger(spdlog::logger &to) noexcept;
+	EXCHANGE_EXPORT explicit engine_logger(spdlog::logger &to) noexcept;
 
-	SESSION_EXPORT
+	EXCHANGE_EXPORT
 	void on_trades(std::span<const engine::trade> executions) const noexcept;
 
-	SESSION_EXPORT void
+	EXCHANGE_EXPORT void
 	on_outcomes(std::span<const engine::order_outcome> records) const noexcept;
 
 private:

@@ -8,12 +8,11 @@
 // `command_writer &` and stays a plain class rather than becoming a template on
 // somebody else's buffer size.
 
-#include "foundation/util/attributes.hpp"
+#include "foundation/config.hpp"
 #include "event/command.hpp"
 #include "fwd.hpp"
 #include "orders/order.hpp"
 #include "orders/types.hpp"
-#include "strategy_export.hpp"
 
 #include <cassert>
 #include <cstddef>
@@ -54,17 +53,17 @@ public:
 	 * @param capacity Number of writable slots.
 	 * @param symbol The listing every command written here is addressed to.
 	 */
-	STRATEGY_EXPORT command_writer(engine::event::command *first,
+	EXCHANGE_EXPORT command_writer(engine::event::command *first,
 								   std::size_t capacity,
 								   symbol_id_t symbol) noexcept;
 
 	/// @brief Send @p o to the book, stamped with this writer's symbol.
 	/// @note Takes the order by value because it rewrites @c symbol_id - a
 	///       strategy's own copy is left alone.
-	STRATEGY_EXPORT void place(engine::orders::order o) noexcept;
+	EXCHANGE_EXPORT void place(engine::orders::order o) noexcept;
 
 	/// @brief Withdraw the resting order @p id.
-	STRATEGY_EXPORT void cancel(order_id_t id) noexcept;
+	EXCHANGE_EXPORT void cancel(order_id_t id) noexcept;
 
 	/// @brief Amend the resting order @p id onto @p price and @p quantity.
 	///
@@ -75,35 +74,35 @@ public:
 	///
 	/// @param quantity The new *order* quantity, counted from inception and
 	///        including what has filled. @see engine::orders::amendment
-	STRATEGY_EXPORT void modify(order_id_t id, price_t price,
+	EXCHANGE_EXPORT void modify(order_id_t id, price_t price,
 								quantity_t quantity,
 								timestamp_t at = 0) noexcept;
 
 	/// @brief Rest anonymous liquidity - no id, no matching, no outcomes.
-	STRATEGY_EXPORT void add(side_t side, price_t price,
+	EXCHANGE_EXPORT void add(side_t side, price_t price,
 							 quantity_t volume) noexcept;
 
 	/// @brief Drain @p volume from a price level, oldest order first.
-	STRATEGY_EXPORT void reduce(side_t side, price_t price,
+	EXCHANGE_EXPORT void reduce(side_t side, price_t price,
 								quantity_t volume) noexcept;
 
 	/// @brief The commands written so far. Valid until @c reset.
-	[[nodiscard]] STRATEGY_EXPORT std::span<const engine::event::command>
+	[[nodiscard]] EXCHANGE_EXPORT std::span<const engine::event::command>
 	written() const noexcept EXCHANGE_LIFETIMEBOUND;
 
 	/// @brief Drop everything written; the storage is reused, not freed.
-	STRATEGY_EXPORT void reset() noexcept;
+	EXCHANGE_EXPORT void reset() noexcept;
 
-	[[nodiscard]] STRATEGY_EXPORT std::size_t size() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::size_t size() const noexcept;
 
 	/// @brief Slots still free. The host compares this against the compile-time
 	///        per-event bound to decide whether to flush before the next event.
-	[[nodiscard]] STRATEGY_EXPORT std::size_t remaining() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::size_t remaining() const noexcept;
 
-	[[nodiscard]] STRATEGY_EXPORT bool empty() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool empty() const noexcept;
 
 	/// @brief The listing every command written here names.
-	[[nodiscard]] STRATEGY_EXPORT symbol_id_t symbol() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT symbol_id_t symbol() const noexcept;
 
 private:
 	void write(const engine::event::command &cmd) noexcept;

@@ -7,7 +7,7 @@
 #include "order_request.hpp"
 #include "orders/order.hpp"
 #include "orders/types.hpp"
-#include "symbol_export.hpp" // SYMBOL_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "symbol_spec.hpp"
 
 #include <expected>
@@ -28,15 +28,15 @@ struct symbol_registry {
 	std::unordered_map<symbol_id_t, symbol_spec> by_id;
 
 	/// @brief Register @p spec, replacing any listing under the same id.
-	SYMBOL_EXPORT void add(symbol_spec spec);
+	EXCHANGE_EXPORT void add(symbol_spec spec);
 
 	/// @brief The listing for @p id, or nullptr if there is none.
-	[[nodiscard]] SYMBOL_EXPORT const symbol_spec *
+	[[nodiscard]] EXCHANGE_EXPORT const symbol_spec *
 	find(symbol_id_t id) const noexcept;
 
 	/// @brief Look the symbol up and validate against it in one step.
 	/// @return @c UNKNOWN_SYMBOL if @p request names a listing we do not have.
-	[[nodiscard]] SYMBOL_EXPORT std::expected<orders::order, reject_reason>
+	[[nodiscard]] EXCHANGE_EXPORT std::expected<orders::order, reject_reason>
 	validate(const order_request &request) const noexcept;
 };
 

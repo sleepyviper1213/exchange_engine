@@ -29,7 +29,7 @@
 // A channel asked for before `init` has run clones whatever spdlog's own
 // default logger is, which keeps a test that never initialises logging working.
 
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <spdlog/logger.h>
 
@@ -65,7 +65,7 @@ enum class channel : std::uint8_t {
  * with @c init, which must run before the threads that log are started. @see
  * lifecycle.hpp
  */
-[[nodiscard]] FOUNDATION_EXPORT spdlog::logger &logger_for(channel which) noexcept;
+[[nodiscard]] EXCHANGE_EXPORT spdlog::logger &logger_for(channel which) noexcept;
 
 /**
  * @brief Install a clone of the default logger for every channel.
@@ -74,6 +74,6 @@ enum class channel : std::uint8_t {
  * this. Exposed because a test that installs its own default logger wants the
  * channels to follow it rather than to keep the sinks of whatever came before.
  */
-FOUNDATION_EXPORT void install_channels();
+EXCHANGE_EXPORT void install_channels();
 
 } // namespace exchange::foundation::logging

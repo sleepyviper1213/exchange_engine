@@ -1,6 +1,6 @@
 #pragma once
 
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "fwd.hpp"
 #include "isolation.hpp"
 #include "types.hpp"
@@ -46,22 +46,22 @@ struct topology {
 
 	/// The primary (lowest-id) logical CPU of each physical core - the set to
 	/// pin to when you want one thread per physical core, no sibling sharing.
-	[[nodiscard]] FOUNDATION_EXPORT std::vector<core_id> primary_core_ids() const;
+	[[nodiscard]] EXCHANGE_EXPORT std::vector<core_id> primary_core_ids() const;
 
 	/// True when @p a and @p b share a last-level cache - the cheap cross-core
 	/// hand-off (a line bounces within one LLC instead of across sockets). A
 	/// core always shares with itself; an unknown core_id yields false.
-	[[nodiscard]] FOUNDATION_EXPORT bool share_llc(core_id a, core_id b) const;
+	[[nodiscard]] EXCHANGE_EXPORT bool share_llc(core_id a, core_id b) const;
 
 	/// True when the kernel runs nothing on @p core unless a thread names it -
 	/// the placement worth spending on a role whose tail latency is a budget.
 	/// An unknown core_id yields false, which is the safe answer: a caller
 	/// that cannot find the CPU must not assume it is undisturbed.
-	[[nodiscard]] FOUNDATION_EXPORT bool is_isolated(core_id id) const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool is_isolated(core_id id) const noexcept;
 
 	/// Every isolated logical CPU, ascending. Empty on a host with no
 	/// isolation configured - see docs/deployment.md for how to configure it.
-	[[nodiscard]] FOUNDATION_EXPORT std::vector<core_id> isolated_core_ids() const;
+	[[nodiscard]] EXCHANGE_EXPORT std::vector<core_id> isolated_core_ids() const;
 
 private:
 	/// LLC group index of @p id, or -1 if no such core. Never leaves core.
@@ -73,19 +73,19 @@ namespace detail {
 // The two builders below are the seam the tests drive: they let a test assemble
 // a synthetic topology (a 2-socket SMT box on a single-core CI runner) without
 // an OS query. Nothing else in the project calls them, so they carry
-// FOUNDATION_AUTOTEST_EXPORT - the symbol is exported only in a test build and stays
+// EXCHANGE_EXPORT - the symbol is exported only in a test build and stays
 // out of the shipping library's export table. The actual OS probes have no
 // declaration here at all; they are internal to topology.cpp.
 
 /// Assemble a topology from sibling groups (each group = the logical CPUs of
 /// one physical core). Groups are assigned dense physical indices in arrival
 /// order; the lowest core_id in a group is its primary sibling.
-[[nodiscard]] FOUNDATION_AUTOTEST_EXPORT topology
+[[nodiscard]] EXCHANGE_EXPORT topology
 from_sibling_groups(std::vector<std::vector<core_id>> groups);
 
 /// Overlay LLC-sharing onto @p topo. With no cache info, assume a single shared
 /// last-level cache (the common single-socket case) so share_llc stays usable.
-FOUNDATION_AUTOTEST_EXPORT void
+EXCHANGE_EXPORT void
 assign_llc(topology &topo, const std::vector<std::vector<core_id>> &groups);
 
 /// Overlay kernel isolation onto @p topo, the same way assign_llc overlays
@@ -93,7 +93,7 @@ assign_llc(topology &topo, const std::vector<std::vector<core_id>> &groups);
 /// apply to it are stamped on afterwards. Ids in @p iso that name no CPU in
 /// @p topo are ignored - an isolcpus= naming a CPU this machine does not have
 /// is the operator's bug to see in a boot log, not a core to hand out.
-FOUNDATION_AUTOTEST_EXPORT void apply_isolation(topology &topo, const isolation &iso);
+EXCHANGE_EXPORT void apply_isolation(topology &topo, const isolation &iso);
 
 } // namespace detail
 
@@ -102,6 +102,6 @@ FOUNDATION_AUTOTEST_EXPORT void apply_isolation(topology &topo, const isolation 
 /// partial OS query degrades gracefully (flat physical-core model; single
 /// shared LLC; nothing isolated) so callers always get a usable, pinnable
 /// layout.
-[[nodiscard]] FOUNDATION_EXPORT topology discover();
+[[nodiscard]] EXCHANGE_EXPORT topology discover();
 
 } // namespace exchange::foundation::concurrency::affinity

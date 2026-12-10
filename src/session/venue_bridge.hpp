@@ -31,7 +31,7 @@
 #include "orders/outcome.hpp"
 #include "orders/types.hpp"
 #include "session/client_order_id.hpp"
-#include "session_export.hpp"
+#include "foundation/config.hpp"
 #include "symbol/symbol_spec.hpp"
 #include "venue/execution_report.hpp"
 #include "venue/outbound_cancel.hpp"
@@ -74,14 +74,14 @@ enum class bridge_error : std::uint8_t {
  *       out of the engine's grid happens exactly once, here, where the grid is
  *       in scope. @see venue::outbound_order
  */
-[[nodiscard]] SESSION_EXPORT std::expected<venue::outbound_order, bridge_error>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<venue::outbound_order, bridge_error>
 to_outbound_order(const engine::orders::order &order,
 				  const engine::symbol_spec &spec,
 				  std::string_view venue_symbol);
 
 /// @brief Translate a cancellation of leg @p leg of @p id on @p venue_symbol.
 /// @see venue_legs, which is what knows which leg is working.
-[[nodiscard]] SESSION_EXPORT venue::outbound_cancel
+[[nodiscard]] EXCHANGE_EXPORT venue::outbound_cancel
 to_outbound_cancel(order_id_t id, venue_leg_t leg,
 				   std::string_view venue_symbol);
 
@@ -142,7 +142,7 @@ to_outcome_type(venue::execution_kind kind) noexcept {
  *       that as an off-grid quantity would drop the two most common reports
  *       the venue sends.
  */
-[[nodiscard]] SESSION_EXPORT std::expected<quantity_t, bridge_error>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<quantity_t, bridge_error>
 lots_from(std::int64_t scaled, const engine::symbol_spec &spec);
 
 /**
@@ -159,7 +159,7 @@ lots_from(std::int64_t scaled, const engine::symbol_spec &spec);
  *       sum of the per-message quantities. A report delivered twice or out of
  *       order corrupts a sum and cannot corrupt this.
  */
-[[nodiscard]] SESSION_EXPORT std::expected<engine::order_outcome, bridge_error>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<engine::order_outcome, bridge_error>
 to_outcome(const venue::execution_report &report,
 		   const engine::symbol_spec &spec);
 /**
@@ -207,7 +207,7 @@ struct reconciled_order {
  *       cannot say which - only that it is not working now. What to tell the
  *       engine is the caller's decision.
  */
-[[nodiscard]] SESSION_EXPORT std::vector<reconciled_order>
+[[nodiscard]] EXCHANGE_EXPORT std::vector<reconciled_order>
 reconcile(std::span<const order_id_t> ours,
 		  std::span<const std::string> venue_open);
 

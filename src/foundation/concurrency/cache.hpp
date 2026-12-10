@@ -13,13 +13,27 @@
 //   CACHE_LINE_SIZE      how wide is one line
 //   COLOCATION_SIZE      how much fits together so one reader pays one miss
 
+#include "foundation/config.hpp"
+
+#include <cstddef>
 #include <new>
 
 namespace exchange::foundation::concurrency {
 
 namespace detail {
+/// @brief Apple silicon's line, which no standard library reports: both GCC and
+/// clang answer 64 there while @c hw.cachelinesize is 128, so a layout written
+/// in terms of the standard's value pads to half a line and gets no diagnostic.
+///
+/// Written down rather than asked of the compiler, which also takes the layout
+/// out of the standard library's hands: it does not move with the libc++
+/// version or with @c --param destructive-interference-size, so this target has
+/// no ODR hazard of the kind @c CACHE_LINE_SIZE warns about for the others.
+/// Used by @c CACHE_LINE_SIZE and @c COLOCATION_SIZE below.
+inline constexpr std::size_t APPLE_SILICON_CACHE_LINE_SIZE = 128;
+
 /// @brief What the constants below fall back to where the standard library
-/// does not offer @c <new>'s interference sizes.
+/// does not offer @c <new>'s interference sizes, and are not Apple silicon.
 ///
 /// libc++ only shipped @c __cpp_lib_hardware_interference_size in LLVM 19, so
 /// an older Homebrew LLVM or AppleClang turns a header eleven files include
@@ -27,15 +41,9 @@ namespace detail {
 /// (@c folly/lang/Align.h:148) and for the same reason.
 ///
 /// @warning This deliberately mirrors what the compilers here *report* rather
-///          than what the hardware *has*. 64 is what both GCC and clang answer
-///          on x86-64 and on arm64, so a build with the guard and a build
-///          without it lay out identically. Picking the truer 128 for Apple
-///          silicon would make the layout depend on the standard library
-///          version, which is the ODR-with-an-ABI-break that CACHE_LINE_SIZE's
-///          own warning is about. Under-padding on that target is real and is
-///          caught at run time instead - see
-///          cache_line_size() in cache_probe.hpp and the invariant the
-///          test beside it pins.
+///          than what the hardware *has*, so a build with the guard and a build
+///          without it lay out identically. Apple silicon is the exception and
+///          is handled above.
 inline constexpr std::size_t ASSUMED_CACHE_LINE_SIZE = 64;
 } // namespace detail
 
@@ -63,14 +71,14 @@ inline constexpr std::size_t ASSUMED_CACHE_LINE_SIZE = 64;
  *          different layout for anything padded with it. That is a property of
  *          the standard's facility, not of this constant.
  *
- * @warning It is also not reliably the hardware's line. The compiler reports 64
- *          on x86-64 and 64 on arm64, but Apple silicon runs a 128-byte line
- *          (@c hw.cachelinesize), so @c macos-arm64-* pads to half a line and
- *          gets no diagnostic. Padding that must be right rather than merely
- *          conventional wants @c FALSE_SHARING_RANGE, which is written down
- *          here rather than asked of the compiler.
+ * @note Apple silicon is 128 bytes (@c hw.cachelinesize), where the compilers
+ *       report 64, so @c macos-arm64-* uses 128 here instead of the standard's
+ *       value.
  */
-#if defined(__cpp_lib_hardware_interference_size)
+#if EXCHANGE_APPLE && EXCHANGE_AARCH64
+inline constexpr std::size_t CACHE_LINE_SIZE =
+	detail::APPLE_SILICON_CACHE_LINE_SIZE;
+#elif defined(__cpp_lib_hardware_interference_size)
 inline constexpr std::size_t CACHE_LINE_SIZE =
 	std::hardware_destructive_interference_size;
 #else
@@ -92,7 +100,10 @@ inline constexpr std::size_t CACHE_LINE_SIZE = detail::ASSUMED_CACHE_LINE_SIZE;
  *       argument stops being true on the next target. Name the one you mean.
  *       @see execution::detail::SLOT_STRIDE for the worked case.
  */
-#if defined(__cpp_lib_hardware_interference_size)
+#if EXCHANGE_APPLE && EXCHANGE_AARCH64
+inline constexpr std::size_t COLOCATION_SIZE =
+	detail::APPLE_SILICON_CACHE_LINE_SIZE;
+#elif defined(__cpp_lib_hardware_interference_size)
 inline constexpr std::size_t COLOCATION_SIZE =
 	std::hardware_constructive_interference_size;
 #else

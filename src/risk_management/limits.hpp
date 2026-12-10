@@ -4,7 +4,7 @@
 // read-only - a limits object is copied into the gate at construction and every
 // check reads it out of the same cache line.
 
-#include "risk_management_export.hpp" // RISK_MANAGEMENT_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "fwd.hpp"
 #include "orders/types.hpp"
 
@@ -117,7 +117,7 @@ struct risk_limits {
 	static constexpr notional_t NO_LOSS_LIMIT = {};
 
 	/// @brief Whether a loss floor is configured at all.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT bool has_loss_limit() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool has_loss_limit() const noexcept;
 
 	/// @brief Basis points denominator, matching @c
 	/// symbol_spec::BPS_DENOMINATOR.

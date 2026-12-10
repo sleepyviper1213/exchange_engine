@@ -1,4 +1,6 @@
 #pragma once
+
+#include "foundation/config.hpp"
 // Prefetch hints, and the one constraint that shapes the interface.
 //
 // Both spellings of the intrinsic demand that the locality and read/write
@@ -29,8 +31,7 @@
 // clang-cl defines both _MSC_VER and __clang__ and has __builtin_prefetch, so
 // the GNU test comes first everywhere it appears. MSVC targeting arm64 has no
 // _mm_prefetch at all, hence the architecture half.
-#if !defined(__GNUC__) && !defined(__clang__) && defined(_MSC_VER) &&          \
-	(defined(_M_X64) || defined(_M_IX86))
+#if EXCHANGE_MSVC && (EXCHANGE_X86_64 || EXCHANGE_X86_32)
 #include <intrin.h> // _mm_prefetch, _MM_HINT_*
 #endif
 
@@ -67,8 +68,7 @@ enum class locality_hint : std::uint8_t {
 enum class operation : std::uint8_t { read = 0, write = 1 };
 
 namespace detail {
-#if !defined(__GNUC__) && !defined(__clang__) && defined(_MSC_VER) &&          \
-	(defined(_M_X64) || defined(_M_IX86))
+#if EXCHANGE_MSVC && (EXCHANGE_X86_64 || EXCHANGE_X86_32)
 /// @brief A locality in @c _mm_prefetch's encoding, which orders its temporal
 /// hints the other way round and spells the streaming one apart.
 template <int Locality>
@@ -87,9 +87,9 @@ template <int Rw, int Locality>
 void issue(const void *address) noexcept {
 	static_assert(Rw == 0 || Rw == 1);
 	static_assert(Locality >= 0 && Locality <= 3);
-#if defined(__GNUC__) || defined(__clang__)
+#if EXCHANGE_GNU_LIKE
 	__builtin_prefetch(address, Rw, Locality);
-#elif defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
+#elif EXCHANGE_MSVC && (EXCHANGE_X86_64 || EXCHANGE_X86_32)
 	_mm_prefetch(static_cast<const char *>(address),
 				 MSVC_PREFETCH_HINT<Locality>);
 #else

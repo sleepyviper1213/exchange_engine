@@ -20,7 +20,7 @@
 #include "orders/order_type.hpp"
 #include "orders/side.hpp"
 #include "orders/time_in_force_instruction.hpp"
-#include "venue_export.hpp" // VENUE_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <cstdint>
 #include <string>

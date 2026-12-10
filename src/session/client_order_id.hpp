@@ -36,7 +36,7 @@
 // @see session::venue_legs
 
 #include "orders/types.hpp"
-#include "session_export.hpp"
+#include "foundation/config.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -84,7 +84,7 @@ constexpr std::size_t CLIENT_ORDER_ID_MAX = 36;
  *       UI and in its trade history exports, and an operator comparing it
  *       against a log line should not have to convert a base.
  */
-[[nodiscard]] SESSION_EXPORT std::string client_order_id(order_id_t id,
+[[nodiscard]] EXCHANGE_EXPORT std::string client_order_id(order_id_t id,
 														 venue_leg_t leg = 0);
 
 /**
@@ -100,16 +100,16 @@ constexpr std::size_t CLIENT_ORDER_ID_MAX = 36;
  *       and 1. A partial match here would attach a venue order to an unrelated
  *       engine order.
  */
-[[nodiscard]] SESSION_EXPORT std::optional<order_id_t>
+[[nodiscard]] EXCHANGE_EXPORT std::optional<order_id_t>
 engine_order_id(std::string_view text) noexcept;
 
 /// @brief The leg @p text names, if this process wrote it. Zero for an id
 ///        with no leg suffix. @see engine_order_id for what is refused.
-[[nodiscard]] SESSION_EXPORT std::optional<venue_leg_t>
+[[nodiscard]] EXCHANGE_EXPORT std::optional<venue_leg_t>
 venue_leg(std::string_view text) noexcept;
 
 /// @brief Whether @p text names an order this process placed.
-[[nodiscard]] SESSION_EXPORT bool is_ours(std::string_view text) noexcept;
+[[nodiscard]] EXCHANGE_EXPORT bool is_ours(std::string_view text) noexcept;
 
 /**
  * @brief The client order id to send with a *cancel* of @p id.
@@ -120,10 +120,10 @@ venue_leg(std::string_view text) noexcept;
  * the suffix keeps it parseable, so a cancel we sent is still recognisably
  * ours.
  */
-[[nodiscard]] SESSION_EXPORT std::string cancel_order_id(order_id_t id);
+[[nodiscard]] EXCHANGE_EXPORT std::string cancel_order_id(order_id_t id);
 
 /// @brief Whether @p text is one of our *cancel* requests rather than an
 /// order.
-[[nodiscard]] SESSION_EXPORT bool is_cancel_id(std::string_view text) noexcept;
+[[nodiscard]] EXCHANGE_EXPORT bool is_cancel_id(std::string_view text) noexcept;
 
 } // namespace exchange::session

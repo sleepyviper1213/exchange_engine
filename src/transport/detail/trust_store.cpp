@@ -1,10 +1,11 @@
 #include "trust_store.hpp"
+#include "foundation/config.hpp"
 
 #include <openssl/ssl.h>
 #include <openssl/x509.h>
 
 
-#ifdef _WIN32
+#if EXCHANGE_WINDOWS
 // wincrypt.h defines X509_NAME (and four others) as *macros*, while OpenSSL
 // declares them as types. OpenSSL's headers come first here - it pulls in
 // windows.h itself, through e_ostime.h and winsock2.h - so wincrypt.h's macros
@@ -30,7 +31,7 @@
 
 namespace exchange::transport::detail {
 
-#ifdef _WIN32
+#if EXCHANGE_WINDOWS
 
 namespace {
 

@@ -22,7 +22,7 @@
 #include "orders/outcome.hpp"
 #include "risk_management/hooks/detail/fixed_window.hpp"
 #include "risk_management/hooks/system/circuit_breaker.hpp"
-#include "risk_management_export.hpp" // RISK_MANAGEMENT_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <cstdint>
 
@@ -158,7 +158,7 @@ public:
 	 *       three adjacent integers is one a caller can transpose into a rule
 	 *       that never fires, and clang-tidy flags exactly that shape.
 	 */
-	RISK_MANAGEMENT_EXPORT
+	EXCHANGE_EXPORT
 	order_trade_ratio(system::circuit_breaker &breaker,
 					  const post_trade_limits &limits) noexcept;
 
@@ -171,46 +171,46 @@ public:
 	 * it *up*. An execution moves it down, so recording one never trips and
 	 * never needs to check.
 	 */
-	RISK_MANAGEMENT_EXPORT bool
+	EXCHANGE_EXPORT bool
 	record_message(foundation::chrono::monotonic_time now) noexcept;
 
 	/// @brief Count one execution, at @p now. Never trips - see
 	///        @c record_message.
-	RISK_MANAGEMENT_EXPORT void
+	EXCHANGE_EXPORT void
 	record_execution(foundation::chrono::monotonic_time now) noexcept;
 
 	/// @brief Whether the ratio is over its cap as of @p now. Pure, and
 	///        @c false whenever the rule is disabled or under its floor.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT bool
+	[[nodiscard]] EXCHANGE_EXPORT bool
 	is_breaching(foundation::chrono::monotonic_time now) const noexcept;
 
 	/// @brief Messages counted in @p now's window.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 	messages(foundation::chrono::monotonic_time now) const noexcept;
 
 	/// @brief Executions counted in @p now's window.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 	executions(foundation::chrono::monotonic_time now) const noexcept;
 
 	/// @brief Messages counted since construction - the session view, and the
 	///        one an operator compares against the venue's own invoice.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 	total_messages() const noexcept;
 
 	/// @brief Executions counted since construction.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 	total_executions() const noexcept;
 
 	/// @brief The cap, or @c NO_LIMIT.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint32_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint32_t
 	threshold() const noexcept;
 
 	/// @brief The window's width in nanoseconds.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 	window_ns() const noexcept;
 
 	/// @brief Times this rule has tripped the breaker.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t trips() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t trips() const noexcept;
 
 private:
 	system::circuit_breaker *breaker_;

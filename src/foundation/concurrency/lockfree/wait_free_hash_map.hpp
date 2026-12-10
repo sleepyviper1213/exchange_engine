@@ -1,7 +1,7 @@
 #pragma once
 #include "foundation/concurrency/cache.hpp"
 #include "foundation/concurrency/tsan_fence.hpp"
-#include "foundation/util/attributes.hpp"
+#include "foundation/config.hpp"
 #include "fwd.hpp"
 
 #include <array>

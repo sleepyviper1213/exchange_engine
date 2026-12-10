@@ -13,8 +13,7 @@
 // ownership" rule the rest of the engine applies to every other piece of
 // mutable state applies here too.
 
-#include "foundation/util/attributes.hpp"
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "counter.hpp"
 #include "fwd.hpp"
 #include "histogram.hpp"
@@ -50,13 +49,13 @@ public:
 	/// @brief Register @p value under @p name. @p value must outlive the
 	///        registry, and its address must not change afterwards - the same
 	///        contract counter/histogram already carry by being non-movable.
-	FOUNDATION_EXPORT void add(std::string_view name, const counter &value);
+	EXCHANGE_EXPORT void add(std::string_view name, const counter &value);
 
 	/// @copydoc add(std::string_view, const counter &)
-	FOUNDATION_EXPORT void add(std::string_view name, const histogram &value);
+	EXCHANGE_EXPORT void add(std::string_view name, const histogram &value);
 
 	/// @brief Every metric named so far, in registration order.
-	[[nodiscard]] FOUNDATION_EXPORT std::span<const entry>
+	[[nodiscard]] EXCHANGE_EXPORT std::span<const entry>
 	entries() const noexcept EXCHANGE_LIFETIMEBOUND;
 
 private:

@@ -22,7 +22,6 @@ target_compile_options(strategy_backtest PUBLIC
     $<$<CXX_COMPILER_ID:MSVC>:/wd4251 /wd4275>
 )
 
-generate_module_export_header(strategy_backtest)
 enable_coverage(strategy_backtest)
 set_warnings(strategy_backtest)
 enable_hardening(strategy_backtest)

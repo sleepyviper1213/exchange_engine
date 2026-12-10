@@ -12,7 +12,7 @@
 // `explicit` - compiles code the standard rejects, which is the worse of the
 // two. @see the tests in test/foundation/util/indirect.test.cpp
 
-#include "attributes.hpp"
+#include "foundation/config.hpp"
 
 #include <compare>
 #include <initializer_list>

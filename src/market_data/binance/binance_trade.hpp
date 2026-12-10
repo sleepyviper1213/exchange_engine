@@ -11,7 +11,7 @@
 
 #include "foundation/util/indirect.hpp"
 #include "fwd.hpp"
-#include "market_data_export.hpp"
+#include "foundation/config.hpp"
 #include "orders/types.hpp" // scaled_price_t, scaled_qty_t
 #include "trade_error.hpp"       // IWYU pragma: export
 
@@ -80,7 +80,7 @@ struct trade_message {
  * @return The parsed print, or an error on malformed input.
  * @note @c e (event type), @c s (symbol) and @c M (ignore flag) are skipped.
  */
-[[nodiscard]] MARKET_DATA_EXPORT std::expected<trade_message, trade_parse_error>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<trade_message, trade_parse_error>
 parse_binance_trade(std::string_view json, int price_decimals,
 					int qty_decimals);
 
@@ -99,7 +99,7 @@ parse_binance_trade(std::string_view json, int price_decimals,
  *       minute - so a driver reading a capture should use @ref jsonl_trade_feed
  *       instead, which decodes one frame per pull.
  */
-[[nodiscard]] MARKET_DATA_EXPORT
+[[nodiscard]] EXCHANGE_EXPORT
 	std::expected<std::vector<trade_message>, trade_parse_error>
 	parse_binance_trades(std::string_view jsonl, int price_decimals,
 						 int qty_decimals);
@@ -120,8 +120,8 @@ parse_binance_trade(std::string_view json, int price_decimals,
  */
 class trade_parser {
 public:
-	MARKET_DATA_EXPORT trade_parser();
-	MARKET_DATA_EXPORT ~trade_parser();
+	EXCHANGE_EXPORT trade_parser();
+	EXCHANGE_EXPORT ~trade_parser();
 	/**
 	 * @brief Not copyable, and with @c foundation::util::indirect that is now a
 	 *        decision rather than a consequence.
@@ -148,8 +148,8 @@ public:
 	 * @post The moved-from object owns no @c impl. @see
 	 * indirect::valueless_after_move
 	 */
-	MARKET_DATA_EXPORT trade_parser(trade_parser &&) noexcept;
-	MARKET_DATA_EXPORT trade_parser &operator=(trade_parser &&) noexcept;
+	EXCHANGE_EXPORT trade_parser(trade_parser &&) noexcept;
+	EXCHANGE_EXPORT trade_parser &operator=(trade_parser &&) noexcept;
 
 	/**
 	 * @brief Parse one @c trade frame, reusing this parser's buffers.
@@ -159,7 +159,7 @@ public:
 	 * @return The parsed print, or an error on malformed input.
 	 * @see parse_binance_trade
 	 */
-	[[nodiscard]] MARKET_DATA_EXPORT
+	[[nodiscard]] EXCHANGE_EXPORT
 		std::expected<trade_message, trade_parse_error>
 		parse_trade(std::string_view json, int price_decimals,
 					int qty_decimals);

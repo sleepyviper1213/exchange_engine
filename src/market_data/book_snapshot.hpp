@@ -5,7 +5,7 @@
 #include "foundation/chrono/ingress.hpp" // ingress_time
 #include "fwd.hpp"                 // sequence_t
 #include "l2_book.hpp"
-#include "market_data_export.hpp"
+#include "foundation/config.hpp"
 #include "normalised.hpp"          // book_level, timestamp
 #include "orders/types.hpp" // IWYU pragma: keep - Price/Volume via book_level
 
@@ -49,6 +49,6 @@ struct book_snapshot {
  * @param snapshot The full depth to install; read, not consumed - the book
  *        copies what fits into storage it already owns.
  */
-MARKET_DATA_EXPORT void reset(l2_book &book, const book_snapshot &snapshot);
+EXCHANGE_EXPORT void reset(l2_book &book, const book_snapshot &snapshot);
 
 } // namespace exchange::market_data

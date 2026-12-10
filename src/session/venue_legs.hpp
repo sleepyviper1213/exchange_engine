@@ -31,7 +31,7 @@
 #include "orders/time_in_force_instruction.hpp"
 #include "orders/types.hpp"
 #include "session/client_order_id.hpp"
-#include "session_export.hpp"
+#include "foundation/config.hpp"
 
 #include <array>
 #include <cstddef>
@@ -109,7 +109,7 @@ struct venue_leg_chain {
 
 	/// @brief Executed across every leg - the engine order's own traded
 	///        quantity, which is what an amendment's size is counted from.
-	[[nodiscard]] SESSION_EXPORT quantity_t traded() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT quantity_t traded() const noexcept;
 };
 
 /**
@@ -122,19 +122,19 @@ struct venue_leg_chain {
 class venue_legs {
 public:
 	/// @brief Start tracking @p id, placed as leg zero.
-	SESSION_EXPORT void open(order_id_t id, side_t side,
+	EXCHANGE_EXPORT void open(order_id_t id, side_t side,
 							 engine::orders::time_in_force_instruction tif);
 
 	/// @brief The chain for @p id, or null if this session never placed it or
 	///        has already seen it finish.
-	[[nodiscard]] SESSION_EXPORT venue_leg_chain *find(order_id_t id) noexcept;
-	[[nodiscard]] SESSION_EXPORT const venue_leg_chain *
+	[[nodiscard]] EXCHANGE_EXPORT venue_leg_chain *find(order_id_t id) noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT const venue_leg_chain *
 	find(order_id_t id) const noexcept;
 
 	/// @brief The leg a cancel of @p id should name. Zero for an order this
 	///        session is not tracking, which is the spelling it was placed
 	///        under if it was ever placed at all.
-	[[nodiscard]] SESSION_EXPORT venue_leg_t
+	[[nodiscard]] EXCHANGE_EXPORT venue_leg_t
 	working_leg(order_id_t id) const noexcept;
 
 	/**
@@ -153,7 +153,7 @@ public:
 	 * withdrawal of the old leg, or the fill that will make it fail, and the
 	 * answer settles which.
 	 */
-	SESSION_EXPORT std::optional<quantity_t> on_report(order_id_t id,
+	EXCHANGE_EXPORT std::optional<quantity_t> on_report(order_id_t id,
 													   venue_leg_t leg,
 													   quantity_t cumulative,
 													   bool is_terminal);
@@ -163,7 +163,7 @@ public:
 	 * @return The leg the replacement will be placed as.
 	 * @pre @p id is tracked and has no replace in flight.
 	 */
-	SESSION_EXPORT venue_leg_t begin_replace(order_id_t id) noexcept;
+	EXCHANGE_EXPORT venue_leg_t begin_replace(order_id_t id) noexcept;
 
 	/**
 	 * @brief Apply the venue's answer to @p id's replace in flight.
@@ -178,10 +178,10 @@ public:
 	 * withdrawal, or a replacement that filled at once - is settled here, and
 	 * the chain dropped if the leg it now stands on is already finished.
 	 */
-	SESSION_EXPORT void resolve(order_id_t id, replace_answer answer) noexcept;
+	EXCHANGE_EXPORT void resolve(order_id_t id, replace_answer answer) noexcept;
 
 	/// @brief Stop tracking @p id.
-	SESSION_EXPORT void forget(order_id_t id) noexcept;
+	EXCHANGE_EXPORT void forget(order_id_t id) noexcept;
 
 	/**
 	 * @brief Whether @p id is one of the last orders this stopped tracking.
@@ -191,7 +191,7 @@ public:
 	 * fills had been reported, and called them orphans. One of these is a
 	 * stale listing, not a bookkeeping gap. @see order_router::on_open_orders
 	 */
-	[[nodiscard]] SESSION_EXPORT bool
+	[[nodiscard]] EXCHANGE_EXPORT bool
 	was_recently_forgotten(order_id_t id) const noexcept;
 
 	/// @brief Orders tracked right now.

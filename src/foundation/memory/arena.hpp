@@ -1,7 +1,7 @@
 #pragma once
 
 #include "foundation/concurrency/cache.hpp"
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "detail/block_list.hpp"
 #include "fwd.hpp"
 
@@ -48,26 +48,26 @@ public:
 
 	/// @brief Bind this arena to a @p size-byte pool from the system allocator.
 	///        Portable - available on every platform.
-	FOUNDATION_AUTOTEST_EXPORT void init(std::size_t size);
+	EXCHANGE_EXPORT void init(std::size_t size);
 
 #ifdef EXCHANGE_WITH_NUMA
 	/// @brief Bind this arena to @p node with a @p size-byte node-local pool.
 	///        Falls back to the portable path when libnuma reports no NUMA.
-	FOUNDATION_AUTOTEST_EXPORT void init(std::size_t size, int node);
+	EXCHANGE_EXPORT void init(std::size_t size, int node);
 #endif
 
-	FOUNDATION_AUTOTEST_EXPORT ~arena();
+	EXCHANGE_EXPORT ~arena();
 
 	/// @brief Try to satisfy a @p bytes / @p align request: the matching size
 	///        class's free list first, then bump the pointer.
 	/// @return Pointer to the block, or nullptr if this arena cannot serve it.
-	[[nodiscard]] FOUNDATION_AUTOTEST_EXPORT void *
+	[[nodiscard]] EXCHANGE_EXPORT void *
 	allocate(std::size_t bytes, std::align_val_t align) noexcept;
 
 	/// @brief Return @p ptr to its size class's free list for reuse.
 	/// @note @p bytes and @p align must match the allocate() call that produced
 	///       @p ptr - they select the class the block goes back to.
-	FOUNDATION_AUTOTEST_EXPORT void deallocate(void *ptr, std::size_t bytes,
+	EXCHANGE_EXPORT void deallocate(void *ptr, std::size_t bytes,
 										 std::align_val_t align) noexcept;
 
 private:

@@ -12,7 +12,7 @@
 // So this is a watchdog, and the thing it watches is the absence of events.
 
 #include "circuit_breaker.hpp"
-#include "risk_management_export.hpp" // RISK_MANAGEMENT_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <cstdint>
 
@@ -87,12 +87,12 @@ public:
 	 * feed has connected gets its whole timeout to see the first frame instead
 	 *        of tripping on silence that predates it.
 	 */
-	RISK_MANAGEMENT_EXPORT heartbeat_monitor(circuit_breaker &breaker,
+	EXCHANGE_EXPORT heartbeat_monitor(circuit_breaker &breaker,
 											 std::uint64_t timeout_ns,
 											 std::uint64_t now_ns) noexcept;
 
 	/// @brief The venue said something at @p now_ns.
-	RISK_MANAGEMENT_EXPORT void beat(std::uint64_t now_ns) noexcept;
+	EXCHANGE_EXPORT void beat(std::uint64_t now_ns) noexcept;
 
 	/**
 	 * @brief Check for silence as of @p now_ns, and trip if there is too much.
@@ -104,31 +104,31 @@ public:
 	 * circuit_breaker's own contract: a re-arm into a condition that still
 	 * holds does not buy a fresh allowance.
 	 */
-	RISK_MANAGEMENT_EXPORT bool poll(std::uint64_t now_ns) noexcept;
+	EXCHANGE_EXPORT bool poll(std::uint64_t now_ns) noexcept;
 
 	/// @brief Whether the feed is past its timeout as of @p now_ns. Always
 	///        @c false when disabled.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT bool
+	[[nodiscard]] EXCHANGE_EXPORT bool
 	is_silent(std::uint64_t now_ns) const noexcept;
 
 	/// @brief Nanoseconds between the last beat and @p now_ns.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 	silence_ns(std::uint64_t now_ns) const noexcept;
 
 	/// @brief The reading the last beat was stamped with.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 	last_beat_ns() const noexcept;
 
 	/// @brief The silence this monitor treats as a dead feed, or @c NO_TIMEOUT.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 	timeout_ns() const noexcept;
 
 	/// @brief Beats seen since construction - the denominator an operator
 	///        compares against the venue's advertised heartbeat rate.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t beats() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t beats() const noexcept;
 
 	/// @brief Times this monitor has tripped the breaker.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t trips() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t trips() const noexcept;
 
 private:
 	circuit_breaker *breaker_;

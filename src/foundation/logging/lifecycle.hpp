@@ -1,7 +1,7 @@
 #pragma once
 
 #include "foundation/logging/settings.hpp"
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 
 // Installing, draining, and tearing down the process-wide logger.
 //
@@ -38,7 +38,7 @@ namespace exchange::foundation::logging {
  *          logger races with any other thread reading it, so this must be
  * called once, before the threads that will log are started.
  */
-FOUNDATION_EXPORT void init(const settings &config);
+EXCHANGE_EXPORT void init(const settings &config);
 
 /**
  * @brief Emit the held-back backtrace ring, then clear it. No-op when
@@ -54,7 +54,7 @@ FOUNDATION_EXPORT void init(const settings &config);
  *       briefly rather than race. That mutex is also why this belongs on an
  *       error path and not in a loop.
  */
-FOUNDATION_EXPORT void dump_backtrace() noexcept;
+EXCHANGE_EXPORT void dump_backtrace() noexcept;
 
 /**
  * @brief Push every buffered message to its sinks, keeping the logger usable.
@@ -71,7 +71,7 @@ FOUNDATION_EXPORT void dump_backtrace() noexcept;
  *       the log file complete at a particular instant - a test reading it
  *       back - needs that or a synchronous logger, not this.
  */
-FOUNDATION_EXPORT void flush() noexcept;
+EXCHANGE_EXPORT void flush() noexcept;
 
 /**
  * @brief Flush every sink and drop the default logger.
@@ -96,6 +96,6 @@ FOUNDATION_EXPORT void flush() noexcept;
  * no guard to do it - a test binary whose @c main belongs to gtest, or code
  * reconfiguring sinks wholesale.
  */
-FOUNDATION_EXPORT void shutdown() noexcept;
+EXCHANGE_EXPORT void shutdown() noexcept;
 
 } // namespace exchange::foundation::logging

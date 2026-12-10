@@ -25,7 +25,7 @@
 // frames it like any other.
 
 #include "command.hpp"
-#include "event_export.hpp" // EVENT_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "fwd.hpp"
 
 #include <array>
@@ -107,7 +107,7 @@ static_assert(sizeof(journal_record) < sizeof(command),
  * command can only be built through a factory that matches its tag to its
  * payload. There is no failure mode to report.
  */
-[[nodiscard]] EVENT_EXPORT journal_record encode(const command &cmd) noexcept;
+[[nodiscard]] EXCHANGE_EXPORT journal_record encode(const command &cmd) noexcept;
 
 /**
  * @brief Read @p record back into a command, or say why it is not one.
@@ -128,7 +128,7 @@ static_assert(sizeof(journal_record) < sizeof(command),
  *          to it is undefined behaviour rather than a strange value. That byte is
  *          checked before the cast, not after.
  */
-[[nodiscard]] EVENT_EXPORT std::expected<command, std::string>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<command, std::string>
 decode(const journal_record &record) noexcept;
 
 } // namespace exchange::engine::event

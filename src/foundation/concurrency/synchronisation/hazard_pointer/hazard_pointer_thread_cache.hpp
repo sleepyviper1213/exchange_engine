@@ -1,5 +1,5 @@
 #pragma once
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "hazard_pointer_record.hpp"
 
 #include <array>
@@ -31,14 +31,14 @@ public:
 	hazard_pointer_thread_cache &
 	operator=(const hazard_pointer_thread_cache &) = delete;
 
-	FOUNDATION_AUTOTEST_EXPORT ~hazard_pointer_thread_cache();
+	EXCHANGE_EXPORT ~hazard_pointer_thread_cache();
 
 	// Take a recycled record, or nullptr if the stash is empty.
-	FOUNDATION_EXPORT hazard_pointer_record *pop() noexcept;
+	EXCHANGE_EXPORT hazard_pointer_record *pop() noexcept;
 
 	// Stash a record for reuse; false if the stash is full (caller should then
 	// return it to the domain's free pool instead).
-	FOUNDATION_EXPORT bool push(hazard_pointer_record *record) noexcept;
+	EXCHANGE_EXPORT bool push(hazard_pointer_record *record) noexcept;
 
 private:
 	// Value-initialized so that, even if a broken toolchain fails to run this
@@ -48,6 +48,6 @@ private:
 	std::size_t count_ = 0;
 };
 
-FOUNDATION_EXPORT hazard_pointer_thread_cache &default_thread_cache() noexcept;
+EXCHANGE_EXPORT hazard_pointer_thread_cache &default_thread_cache() noexcept;
 
 } // namespace exchange::foundation::concurrency::synchronisation::detail

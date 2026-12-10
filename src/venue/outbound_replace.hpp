@@ -8,7 +8,7 @@
 // @see session::venue_legs, which is what chooses them.
 
 #include "venue/outbound_order.hpp"
-#include "venue_export.hpp" // VENUE_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <string>
 

@@ -5,7 +5,7 @@
 // reason spelled out below: our id exists from the moment we mint it, the
 // venue's only from the moment it acks. @see outbound_order.hpp
 
-#include "venue_export.hpp" // VENUE_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <string>
 

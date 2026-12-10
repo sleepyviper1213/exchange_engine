@@ -38,7 +38,6 @@ target_link_libraries(market_data
 )
 
 
-generate_module_export_header(market_data)
 enable_coverage(market_data)
 set_warnings(market_data)
 enable_hardening(market_data)

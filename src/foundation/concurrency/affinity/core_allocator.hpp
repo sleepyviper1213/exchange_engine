@@ -2,7 +2,7 @@
 
 #include "affinity.hpp"    // thread_priority
 #include "foundation/util/string_hash.hpp"
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "fwd.hpp"
 #include "topology.hpp"
 
@@ -44,7 +44,7 @@ struct reservation {
 
 class core_allocator {
 public:
-	FOUNDATION_EXPORT explicit core_allocator(topology topo);
+	EXCHANGE_EXPORT explicit core_allocator(topology topo);
 
 	/// Reserve a dedicated logical CPU for @p role.
 	/// @param priority Scheduling priority applied by pin_this_thread_to when
@@ -62,13 +62,13 @@ public:
 	/// @return The assigned core_id; the role's existing reservation if it was
 	///         already reserved (idempotent); or std::nullopt when no logical
 	///         CPU remains free.
-	FOUNDATION_EXPORT std::optional<core_id>
+	EXCHANGE_EXPORT std::optional<core_id>
 	reserve(std::string_view role,
 			thread_priority priority = thread_priority::normal,
 			bool distinct_physical   = true);
 
 	/// The core_id reserved for @p role, or std::nullopt if never reserved.
-	[[nodiscard]] FOUNDATION_EXPORT std::optional<core_id>
+	[[nodiscard]] EXCHANGE_EXPORT std::optional<core_id>
 	core_for(std::string_view role) const;
 
 	/// Pin the CALLING thread to the core reserved for @p role AND apply the
@@ -88,13 +88,13 @@ public:
 	///         platform, denied permission). Both are best-effort - a false
 	///         return costs scheduling determinism, never correctness, so it is
 	///         still returned for the callers that want to escalate it.
-	[[nodiscard]] FOUNDATION_EXPORT bool
+	[[nodiscard]] EXCHANGE_EXPORT bool
 	pin_this_thread_to(std::string_view role) const;
 
-	[[nodiscard]] FOUNDATION_EXPORT const topology &get_topology() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT const topology &get_topology() const noexcept;
 
 	/// Logical CPUs not yet handed to any role.
-	[[nodiscard]] FOUNDATION_EXPORT unsigned free_cores() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT unsigned free_cores() const noexcept;
 
 private:
 	// First unused core, in ascending core_id order. When fresh_physical is

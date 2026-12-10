@@ -8,7 +8,7 @@
 // Kept out of cache.hpp because probing drags in <windows.h> or <unistd.h>,
 // and cache.hpp is included by half the tree.
 
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <cstddef>
 
@@ -31,7 +31,7 @@ namespace exchange::foundation::concurrency {
  *       start-up and sizing decisions, not the matching path. Do not put this
  *       in a loop.
  */
-[[nodiscard]] FOUNDATION_EXPORT std::size_t last_level_cache_size() noexcept;
+[[nodiscard]] EXCHANGE_EXPORT std::size_t last_level_cache_size() noexcept;
 
 /**
  * @brief Bytes in one cache line, as the OS reports it.
@@ -49,6 +49,6 @@ namespace exchange::foundation::concurrency {
  *
  * @note Probes the OS on each call. @see last_level_cache_size
  */
-[[nodiscard]] FOUNDATION_EXPORT std::size_t cache_line_size() noexcept;
+[[nodiscard]] EXCHANGE_EXPORT std::size_t cache_line_size() noexcept;
 
 } // namespace exchange::foundation::concurrency

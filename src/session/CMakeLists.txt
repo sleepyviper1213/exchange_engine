@@ -30,7 +30,6 @@ target_link_libraries(session
     exchange_engine::simulation
 )
 
-generate_module_export_header(session)
 enable_coverage(session)
 set_warnings(session)
 enable_hardening(session)

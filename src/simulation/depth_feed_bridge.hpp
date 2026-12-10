@@ -6,7 +6,7 @@
 #include "market_data/l2_book.hpp"
 #include "market_data/reconstructor.hpp"
 #include "orders/types.hpp"
-#include "simulation_export.hpp"
+#include "foundation/config.hpp"
 #include "symbol/symbol_spec.hpp"
 
 
@@ -72,7 +72,7 @@ public:
 	 * sessions, not between frames.
 	 * @param options Passed to the reconstructor that gap-checks the feed.
 	 */
-	SIMULATION_EXPORT explicit depth_feed_bridge(
+	EXCHANGE_EXPORT explicit depth_feed_bridge(
 		const engine::symbol_spec &spec,
 		market_data::reconstructor_options options = {}) noexcept;
 
@@ -87,7 +87,7 @@ public:
 	 *         the appended commands withdraw the depth it had seeded.
 	 *         @c buffer and @c discard normally append nothing.
 	 */
-	SIMULATION_EXPORT market_data::sequence_action
+	EXCHANGE_EXPORT market_data::sequence_action
 	on_event(market_data::depth_event event, std::vector<command> &out);
 
 	/**
@@ -98,7 +98,7 @@ public:
 	 * @return Whether the replica is live afterwards. When it is not, a newer
 	 *         snapshot is needed and nothing has been seeded.
 	 */
-	SIMULATION_EXPORT bool
+	EXCHANGE_EXPORT bool
 	on_snapshot(const market_data::book_snapshot &snapshot,
 				std::vector<command> &out);
 
@@ -106,7 +106,7 @@ public:
 	 * @brief Declare the replica stale - a transport reconnect, a dropped
 	 *        frame - and withdraw the depth it seeded.
 	 */
-	SIMULATION_EXPORT void invalidate(std::vector<command> &out);
+	EXCHANGE_EXPORT void invalidate(std::vector<command> &out);
 
 	/**
 	 * @brief Note that a match took @p lots of the seeded depth at @p price.
@@ -147,13 +147,13 @@ public:
 	 *       did not seed what was consumed - an order matching another
 	 *       identified order, say - which is not this class's business.
 	 */
-	SIMULATION_EXPORT void consumed(side_t side, price_t price, volume_t lots);
+	EXCHANGE_EXPORT void consumed(side_t side, price_t price, volume_t lots);
 
 	/// @brief The listing every emitted command is addressed to.
-	[[nodiscard]] SIMULATION_EXPORT symbol_id_t symbol() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT symbol_id_t symbol() const noexcept;
 
 	/// @brief The venue replica. Meaningful only while @c is_alive().
-	[[nodiscard]] SIMULATION_EXPORT const market_data::l2_book &
+	[[nodiscard]] EXCHANGE_EXPORT const market_data::l2_book &
 	replica() const noexcept;
 
 	/**
@@ -169,24 +169,24 @@ public:
 	 *       venue publishes, and the mirror follows the engine. The next diff
 	 *       restores both.
 	 */
-	[[nodiscard]] SIMULATION_EXPORT const market_data::l2_book &
+	[[nodiscard]] EXCHANGE_EXPORT const market_data::l2_book &
 	mirror() const noexcept;
 
 	/// @brief Whether the feed is seeded and in sequence.
-	[[nodiscard]] SIMULATION_EXPORT bool is_alive() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool is_alive() const noexcept;
 
 	/// @brief Whether the caller owes this bridge a snapshot fetch.
-	[[nodiscard]] SIMULATION_EXPORT bool needs_snapshot() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool needs_snapshot() const noexcept;
 
 	/// @brief Note that a snapshot fetch is in flight. @see
 	///        depth_reconstructor::snapshot_requested
-	SIMULATION_EXPORT void snapshot_requested() noexcept;
+	EXCHANGE_EXPORT void snapshot_requested() noexcept;
 
 	/// @brief Note that the in-flight fetch failed.
-	SIMULATION_EXPORT void snapshot_failed() noexcept;
+	EXCHANGE_EXPORT void snapshot_failed() noexcept;
 
 	/// @brief The reconstructor, for its feed-health counters.
-	[[nodiscard]] SIMULATION_EXPORT const market_data::depth_reconstructor &
+	[[nodiscard]] EXCHANGE_EXPORT const market_data::depth_reconstructor &
 	reconstructor() const noexcept;
 
 	/**
@@ -208,13 +208,13 @@ public:
 	 * emitting a mis-priced order - but it is why this counter exists to be
 	 * watched rather than merely available.
 	 */
-	[[nodiscard]] SIMULATION_EXPORT std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 	dropped_levels() const noexcept;
 
 	/// @brief Lots of seeded depth reported consumed by a match. The size of
 	///        the no-market-impact assumption this bridge is running under.
 	///        @see consumed
-	[[nodiscard]] SIMULATION_EXPORT volume_t consumed_lots() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT volume_t consumed_lots() const noexcept;
 
 private:
 	/// @brief Append whatever turns @c mirror_ into the replica, then adopt it.

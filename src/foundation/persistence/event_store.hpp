@@ -14,7 +14,7 @@
 // Event -> Execution -> Persistence -> Util and a journal of commands would
 // otherwise point an edge back up it.
 
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "manifest.hpp"
 #include "record_log.hpp"
 
@@ -29,15 +29,15 @@
 namespace exchange::foundation::persistence {
 
 /// @brief Create @p root and any missing parent, or say why it could not be.
-[[nodiscard]] FOUNDATION_EXPORT std::expected<void, std::string>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<void, std::string>
 ensure_directory(const std::filesystem::path &root);
 
 /// @brief Where the command journal lives inside a store rooted at @p root.
-[[nodiscard]] FOUNDATION_EXPORT std::filesystem::path
+[[nodiscard]] EXCHANGE_EXPORT std::filesystem::path
 journal_path(const std::filesystem::path &root);
 
 /// @brief Where the checkpoint pointer lives inside a store rooted at @p root.
-[[nodiscard]] FOUNDATION_EXPORT std::filesystem::path
+[[nodiscard]] EXCHANGE_EXPORT std::filesystem::path
 manifest_path(const std::filesystem::path &root);
 
 /**
@@ -48,7 +48,7 @@ manifest_path(const std::filesystem::path &root);
  * matters exactly once - when somebody is looking at the directory by hand
  * because recovery went wrong - which is when it matters most.
  */
-[[nodiscard]] FOUNDATION_EXPORT std::filesystem::path
+[[nodiscard]] EXCHANGE_EXPORT std::filesystem::path
 snapshot_path(const std::filesystem::path &root, std::uint64_t id);
 
 /**

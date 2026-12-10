@@ -17,7 +17,7 @@
 #include "venue/outbound_cancel.hpp"
 #include "venue/outbound_order.hpp"
 #include "venue/outbound_replace.hpp"
-#include "venue_export.hpp" // VENUE_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <cstdint>
 #include <expected>
@@ -89,7 +89,7 @@ enum class encode_error : std::uint8_t {
 };
 
 /// @brief One line naming @p why, for a log or a reject reason.
-[[nodiscard]] VENUE_EXPORT std::string_view describe(encode_error why) noexcept;
+[[nodiscard]] EXCHANGE_EXPORT std::string_view describe(encode_error why) noexcept;
 
 /**
  * @brief Encode @p order as a signed @c POST @c /api/v3/order.
@@ -106,7 +106,7 @@ enum class encode_error : std::uint8_t {
  *       computed over the finished query, because what is signed and what is
  *       sent have to be identical byte for byte. Do not reorder them.
  */
-[[nodiscard]] VENUE_EXPORT std::expected<signed_request, encode_error>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<signed_request, encode_error>
 place_order(const outbound_order &order, const credentials &creds,
 			std::int64_t timestamp_ms, environment env = environment::testnet);
 
@@ -114,7 +114,7 @@ place_order(const outbound_order &order, const credentials &creds,
  * @brief Encode @p cancel as a signed @c DELETE @c /api/v3/order.
  * @see place_order for the parameters and the ordering rule.
  */
-[[nodiscard]] VENUE_EXPORT std::expected<signed_request, encode_error>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<signed_request, encode_error>
 cancel_order(const outbound_cancel &cancel, const credentials &creds,
 			 std::int64_t timestamp_ms, environment env = environment::testnet);
 
@@ -130,7 +130,7 @@ cancel_order(const outbound_cancel &cancel, const credentials &creds,
  * @see place_order for the parameters and the ordering rule, and
  *      classify_replace_failure for reading a refusal.
  */
-[[nodiscard]] VENUE_EXPORT std::expected<signed_request, encode_error>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<signed_request, encode_error>
 cancel_replace_order(const outbound_replace &replace, const credentials &creds,
 					 std::int64_t timestamp_ms,
 					 environment env = environment::testnet);
@@ -161,7 +161,7 @@ enum class replace_failure : std::uint8_t {
 /// @brief Read @p body - a refused cancel-replace's - as a @c replace_failure.
 /// @note Anything unreadable is @c unchanged, the reading that keeps the old
 ///       order's cancel addressed to an order that may still be working.
-[[nodiscard]] VENUE_EXPORT replace_failure
+[[nodiscard]] EXCHANGE_EXPORT replace_failure
 classify_replace_failure(std::string_view body) noexcept;
 
 /// @brief The cancel-replace's own error codes. @see replace_failure
@@ -175,7 +175,7 @@ inline constexpr int REPLACE_FAILED           = -2022;
  * only way to find out what an unanswered placement actually did. @see
  * may_resend, which is why that question has to be askable.
  */
-[[nodiscard]] VENUE_EXPORT std::expected<signed_request, encode_error>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<signed_request, encode_error>
 open_orders(std::string_view symbol, const credentials &creds,
 			std::int64_t timestamp_ms, environment env = environment::testnet);
 
@@ -187,7 +187,7 @@ open_orders(std::string_view symbol, const credentials &creds,
  *         read an unreadable body as "no orders open" would conclude every
  *         order it believes working is gone.
  */
-[[nodiscard]] VENUE_EXPORT std::optional<std::vector<std::string>>
+[[nodiscard]] EXCHANGE_EXPORT std::optional<std::vector<std::string>>
 parse_open_order_ids(std::string_view json);
 
 /**
@@ -197,7 +197,7 @@ parse_open_order_ids(std::string_view json);
  * a run on an account with none of the base asset says so before it spends
  * its order allowance on sells the venue refuses with @c -2010.
  */
-[[nodiscard]] VENUE_EXPORT std::expected<signed_request, encode_error>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<signed_request, encode_error>
 account_info(const credentials &creds, std::int64_t timestamp_ms,
 			 environment env = environment::testnet);
 
@@ -209,11 +209,11 @@ struct asset_balance {
 
 /// @brief The balances in an @c /api/v3/account response, or nothing if it is
 ///        not one. An asset absent from the list holds nothing.
-[[nodiscard]] VENUE_EXPORT std::optional<std::vector<asset_balance>>
+[[nodiscard]] EXCHANGE_EXPORT std::optional<std::vector<asset_balance>>
 parse_free_balances(std::string_view json);
 
 /// @brief The price in a @c /api/v3/ticker/price response, as decimal text.
-[[nodiscard]] VENUE_EXPORT std::optional<std::string>
+[[nodiscard]] EXCHANGE_EXPORT std::optional<std::string>
 parse_ticker_price(std::string_view json);
 
 /**
@@ -228,7 +228,7 @@ parse_ticker_price(std::string_view json);
  *        instead, for a session that has not yet booked a trade to count from.
  * @see app/commands/serve.cpp, live_session::on_trade_history
  */
-[[nodiscard]] VENUE_EXPORT std::expected<signed_request, encode_error>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<signed_request, encode_error>
 my_trades(std::string_view symbol, std::int64_t from_id,
 		  const credentials &creds, std::int64_t timestamp_ms,
 		  environment env = environment::testnet, std::int64_t start_ms = 0);
@@ -248,7 +248,7 @@ struct venue_trade {
 
 /// @brief The trades in a @c /api/v3/myTrades response, or nothing if it is
 ///        not one.
-[[nodiscard]] VENUE_EXPORT std::optional<std::vector<venue_trade>>
+[[nodiscard]] EXCHANGE_EXPORT std::optional<std::vector<venue_trade>>
 parse_my_trades(std::string_view json);
 
 /**
@@ -260,17 +260,17 @@ parse_my_trades(std::string_view json);
  * Binance's. Decimal text is read at the listing's scales; a field that does
  * not parse reads as zero, which @c execution_report::has_fill then refuses.
  */
-[[nodiscard]] VENUE_EXPORT execution_report
+[[nodiscard]] EXCHANGE_EXPORT execution_report
 to_execution_report(const venue_trade &trade, int price_scale, int qty_scale);
 
 /// @brief Encode a signed @c GET @c /api/v3/order looking @p order_id up.
-[[nodiscard]] VENUE_EXPORT std::expected<signed_request, encode_error>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<signed_request, encode_error>
 query_order(std::string_view symbol, std::int64_t order_id,
 			const credentials &creds, std::int64_t timestamp_ms,
 			environment env = environment::testnet);
 
 /// @brief The client order id in a @c /api/v3/order response, or nothing.
-[[nodiscard]] VENUE_EXPORT std::optional<std::string>
+[[nodiscard]] EXCHANGE_EXPORT std::optional<std::string>
 parse_order_client_id(std::string_view json);
 
 } // namespace exchange::venue::binance

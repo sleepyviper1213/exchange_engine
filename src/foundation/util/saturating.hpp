@@ -1,4 +1,5 @@
 #pragma once
+#include "foundation/config.hpp"
 
 #include <concepts>
 #include <limits>
@@ -8,7 +9,7 @@
 
 #ifdef __cpp_lib_saturation_arithmetic
 #include <numeric>
-#elif defined(_MSC_VER) && !defined(__clang__)
+#elif EXCHANGE_MSVC
 #include <intrin.h>
 #endif
 
@@ -48,7 +49,7 @@ template <std::integral T>
 	}
 	// 2. Runtime optimized paths using compiler intrinsics
 	else if constexpr (std::is_signed_v<T>) {
-#if defined(__GNUC__) || defined(__clang__)
+#if EXCHANGE_GNU_LIKE
 		T res;
 		if (__builtin_sub_overflow(x, y, &res)) {
 			return (x < 0) ? std::numeric_limits<T>::min()
@@ -71,7 +72,7 @@ template <std::integral T>
 		return static_cast<T>(diff);
 #endif
 	} else { // Unsigned runtime execution
-#if defined(_MSC_VER) && !defined(__clang__)
+#if EXCHANGE_MSVC
 		// MSVC Unsigned Intrinsic Implementation
 		if constexpr (sizeof(T) == 8) {
 			unsigned __int64 result;
@@ -94,7 +95,7 @@ template <std::integral T>
 			}
 			return static_cast<T>(result);
 		}
-#elif defined(__GNUC__) || defined(__clang__)
+#elif EXCHANGE_GNU_LIKE
 		T res;
 		if (__builtin_sub_overflow(x, y, &res)) return 0;
 		return res;

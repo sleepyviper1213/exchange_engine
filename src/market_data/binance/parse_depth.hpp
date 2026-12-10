@@ -12,7 +12,7 @@
 #include "depth_update_meta.hpp"
 #include "fwd.hpp"
 #include "market_data/l2_book.hpp"
-#include "market_data_export.hpp" // MARKET_DATA_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <expected>
 #include <string_view>
@@ -28,7 +28,7 @@ namespace exchange::market_data::binance {
  * @return The parsed snapshot, or an error message on malformed input.
  * @see Binance exchangeInfo tickSize/stepSize.
  */
-[[nodiscard]] MARKET_DATA_EXPORT
+[[nodiscard]] EXCHANGE_EXPORT
 	std::expected<depth_snapshot, depth_parse_error>
 	parse_binance_depth(std::string_view json, int priceDecimals,
 						int qtyDecimals);
@@ -42,7 +42,7 @@ namespace exchange::market_data::binance {
  * @return The parsed diff event, or an error message on malformed input.
  * @note @c e (event type) and @c s (symbol) fields, if present, are ignored.
  */
-[[nodiscard]] MARKET_DATA_EXPORT std::expected<depth_update, depth_parse_error>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<depth_update, depth_parse_error>
 parse_binance_depth_update(std::string_view json, int priceDecimals,
 						   int qtyDecimals);
 
@@ -58,7 +58,7 @@ parse_binance_depth_update(std::string_view json, int priceDecimals,
  * @return The parsed events in file order, or the first line's error
  * (1-indexed).
  */
-[[nodiscard]] MARKET_DATA_EXPORT
+[[nodiscard]] EXCHANGE_EXPORT
 	std::expected<std::vector<depth_update>, depth_parse_error>
 	parse_binance_depth_updates(std::string_view jsonl, int priceDecimals,
 								int qtyDecimals);
@@ -79,7 +79,7 @@ parse_binance_depth_update(std::string_view json, int priceDecimals,
  * @param book The book to mutate.
  * @param update The diff event whose bid/ask levels are set.
  */
-MARKET_DATA_EXPORT void apply_depth_update(l2_book &book,
+EXCHANGE_EXPORT void apply_depth_update(l2_book &book,
 										   const depth_update &update);
 
 /**
@@ -101,7 +101,7 @@ MARKET_DATA_EXPORT void apply_depth_update(l2_book &book,
  *          before it already applied. Prefer the parse-then-apply pair when a
  *          frame must be all-or-nothing.
  */
-[[nodiscard]] MARKET_DATA_EXPORT
+[[nodiscard]] EXCHANGE_EXPORT
 	std::expected<depth_update_meta, depth_parse_error>
 	apply_binance_depth_update(l2_book &book, std::string_view json,
 							   int priceDecimals, int qtyDecimals);

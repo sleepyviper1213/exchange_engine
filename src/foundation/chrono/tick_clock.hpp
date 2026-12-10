@@ -1,8 +1,9 @@
 #pragma once
+#include "foundation/config.hpp"
 
 #include <chrono>
 
-#if defined(__APPLE__)
+#if EXCHANGE_APPLE
 #include <mach/mach_time.h>
 #endif
 
@@ -38,7 +39,7 @@ struct tick_clock {
 	[[nodiscard]] static time_point now() noexcept;
 };
 
-#if defined(__APPLE__)
+#if EXCHANGE_APPLE
 
 namespace detail {
 

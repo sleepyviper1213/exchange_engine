@@ -1,11 +1,12 @@
 #pragma once
+#include "foundation/config.hpp"
 
 // NUMA-aware arena allocator: each of up to kMaxNodes NUMA nodes owns a
 // bump-allocated memory pool sitting in that node's local memory, plus a
 // lock-free free list of returned blocks for O(1) reuse. Allocation routes to
 // the arena for the caller's current NUMA node, so hot allocations stay on the
 // same node as the thread touching them.
-#if defined(__linux__) && defined(EXCHANGE_WITH_NUMA)
+#if EXCHANGE_LINUX && defined(EXCHANGE_WITH_NUMA)
 #include "arena.hpp"
 
 #include <atomic>

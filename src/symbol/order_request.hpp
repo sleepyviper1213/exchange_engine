@@ -6,7 +6,7 @@
 #include "orders/reject_reason.hpp"
 #include "orders/order.hpp"
 #include "orders/types.hpp"
-#include "symbol_export.hpp" // SYMBOL_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "symbol_spec.hpp"
 
 #include <expected>
@@ -62,7 +62,7 @@ struct order_request {
  *         The caller turns that reason into an @c order_outcome::rejected, so a
  *         refusal reaches the client on the same stream as a fill.
  */
-[[nodiscard]] SYMBOL_EXPORT std::expected<orders::order, reject_reason>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<orders::order, reject_reason>
 validate(const order_request &request, const symbol_spec &spec) noexcept;
 
 } // namespace exchange::engine

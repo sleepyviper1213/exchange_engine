@@ -12,7 +12,7 @@
 // @see
 // https://developers.binance.com/docs/binance-spot-api-docs/rest-api/endpoint-security-type
 
-#include "venue_export.hpp" // VENUE_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <string>
 #include <string_view>
@@ -37,7 +37,7 @@ inline constexpr std::size_t SIGNATURE_CHARS = 64;
  *       signature, which is what makes it testable against the vector Binance
  *       publishes.
  */
-[[nodiscard]] VENUE_EXPORT std::string sign(std::string_view payload,
+[[nodiscard]] EXCHANGE_EXPORT std::string sign(std::string_view payload,
 											std::string_view secret);
 
 } // namespace exchange::venue::binance

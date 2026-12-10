@@ -3,7 +3,7 @@
 // venue symbol for a stream name is not market_data knowledge, it is a string
 // operation that happens to be needed there.
 
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <string>
 #include <string_view>
@@ -25,6 +25,6 @@ namespace exchange::foundation::util {
  *      lowercase and must not be used as one.
  * @post The result has the same size as @p text.
  */
-[[nodiscard]] FOUNDATION_EXPORT std::string lowered(std::string_view text);
+[[nodiscard]] EXCHANGE_EXPORT std::string lowered(std::string_view text);
 
 } // namespace exchange::foundation::util

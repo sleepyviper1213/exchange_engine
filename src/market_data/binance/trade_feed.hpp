@@ -17,7 +17,7 @@
 #include "market_data/fwd.hpp"
 #include "market_data/trade_feed.hpp"  // trade_pull, trade_feed
 #include "market_data/trade_print.hpp" // trade_print
-#include "market_data_export.hpp"
+#include "foundation/config.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -46,11 +46,11 @@ public:
 	 * @param price_decimals Tick precision for the symbol.
 	 * @param qty_decimals Step precision for the symbol.
 	 */
-	MARKET_DATA_EXPORT trade_frame_decoder(int price_decimals,
+	EXCHANGE_EXPORT trade_frame_decoder(int price_decimals,
 										   int qty_decimals);
-	MARKET_DATA_EXPORT ~trade_frame_decoder();
-	MARKET_DATA_EXPORT trade_frame_decoder(trade_frame_decoder &&) noexcept;
-	MARKET_DATA_EXPORT trade_frame_decoder &
+	EXCHANGE_EXPORT ~trade_frame_decoder();
+	EXCHANGE_EXPORT trade_frame_decoder(trade_frame_decoder &&) noexcept;
+	EXCHANGE_EXPORT trade_frame_decoder &
 	operator=(trade_frame_decoder &&) noexcept;
 	trade_frame_decoder(const trade_frame_decoder &)            = delete;
 	trade_frame_decoder &operator=(const trade_frame_decoder &) = delete;
@@ -74,15 +74,15 @@ public:
 	 * the coroutine resume into the decode cost, and leave whoever owns the
 	 * socket unable to say otherwise.
 	 */
-	[[nodiscard]] MARKET_DATA_EXPORT std::expected<trade_print, feed_status>
+	[[nodiscard]] EXCHANGE_EXPORT std::expected<trade_print, feed_status>
 	decode(std::string_view frame, std::uint64_t position = 0,
 		   foundation::chrono::ingress_time ingress = {});
 
 	/// @brief Frames decoded successfully.
-	[[nodiscard]] MARKET_DATA_EXPORT std::uint64_t frames() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t frames() const noexcept;
 
 	/// @brief Frames that failed to decode.
-	[[nodiscard]] MARKET_DATA_EXPORT std::uint64_t malformed() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t malformed() const noexcept;
 
 private:
 	/// Owned so its structural-index and input buffers amortise across frames -
@@ -118,12 +118,12 @@ public:
 	 * @param price_decimals Tick precision for the symbol.
 	 * @param qty_decimals Step precision for the symbol.
 	 */
-	MARKET_DATA_EXPORT jsonl_trade_feed(std::string_view jsonl,
+	EXCHANGE_EXPORT jsonl_trade_feed(std::string_view jsonl,
 										int price_decimals, int qty_decimals);
 
-	MARKET_DATA_EXPORT ~jsonl_trade_feed();
-	MARKET_DATA_EXPORT jsonl_trade_feed(jsonl_trade_feed &&) noexcept;
-	MARKET_DATA_EXPORT jsonl_trade_feed &
+	EXCHANGE_EXPORT ~jsonl_trade_feed();
+	EXCHANGE_EXPORT jsonl_trade_feed(jsonl_trade_feed &&) noexcept;
+	EXCHANGE_EXPORT jsonl_trade_feed &
 	operator=(jsonl_trade_feed &&) noexcept;
 	jsonl_trade_feed(const jsonl_trade_feed &)            = delete;
 	jsonl_trade_feed &operator=(const jsonl_trade_feed &) = delete;
@@ -150,7 +150,7 @@ public:
 	 *       the harness drifts from the live path it stands in for.
 	 *       @see foundation::chrono::ingress_clock
 	 */
-	[[nodiscard]] MARKET_DATA_EXPORT trade_pull next();
+	[[nodiscard]] EXCHANGE_EXPORT trade_pull next();
 
 	/// @brief Lines consumed so far, 1-based - the position a
 	///        @c feed_stop::malformed reports.

@@ -7,7 +7,7 @@
 // reference back.
 
 #include "foundation/util/function_ref.hpp"
-#include "execution_export.hpp" // EXECUTION_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "fwd.hpp"
 #include "order_book/allocation_policy.hpp"
 #include "order_book/order_book.hpp"
@@ -63,7 +63,7 @@ public:
 	 * 		  which is why that overload takes one at all.
 	 * @see allocation_policy
 	 */
-	EXECUTION_EXPORT explicit book_manager(
+	EXCHANGE_EXPORT explicit book_manager(
 		std::size_t default_book_capacity = DEFAULT_BOOK_CAPACITY,
 		allocation_policy policy = allocation_policy::PRICE_TIME) noexcept;
 
@@ -103,17 +103,17 @@ public:
 	 *        its life. @see order_book
 	 * @return The listing's book, at an address that will not change.
 	 */
-	EXECUTION_EXPORT order_book &
+	EXCHANGE_EXPORT order_book &
 	create(symbol_id_t symbol, std::size_t capacity, allocation_policy policy);
 
 	/// @brief Create with the manager's default allocation policy.
 	/// @see create(symbol_id_t, std::size_t, allocation_policy)
-	EXECUTION_EXPORT order_book &create(symbol_id_t symbol,
+	EXCHANGE_EXPORT order_book &create(symbol_id_t symbol,
 										std::size_t capacity);
 
 	/// @brief Create with the manager's default capacity and policy.
 	/// @see create(symbol_id_t, std::size_t, allocation_policy)
-	EXECUTION_EXPORT order_book &create(symbol_id_t symbol);
+	EXCHANGE_EXPORT order_book &create(symbol_id_t symbol);
 
 	/**
 	 * @brief The book for @p symbol, or @c nullptr if the listing has none.
@@ -123,15 +123,15 @@ public:
 	 * empty book would turn a misroute into an order silently accepted onto a
 	 * book nobody reads. The caller rejects it instead.
 	 */
-	[[nodiscard]] EXECUTION_EXPORT order_book *
+	[[nodiscard]] EXCHANGE_EXPORT order_book *
 	lookup(symbol_id_t symbol) noexcept;
 
 	/// @brief The book for @p symbol, or @c nullptr. @see lookup(symbol_id_t)
-	[[nodiscard]] EXECUTION_EXPORT const order_book *
+	[[nodiscard]] EXCHANGE_EXPORT const order_book *
 	lookup(symbol_id_t symbol) const noexcept;
 
 	/// @brief Whether @p symbol has a book here.
-	[[nodiscard]] EXECUTION_EXPORT bool
+	[[nodiscard]] EXCHANGE_EXPORT bool
 	contains(symbol_id_t symbol) const noexcept;
 
 	/**
@@ -143,18 +143,18 @@ public:
 	 * Cancel the orders first if anyone is owed a report.
 	 * @return @c true if a book was there and is now gone.
 	 */
-	EXECUTION_EXPORT bool remove(symbol_id_t symbol) noexcept;
+	EXCHANGE_EXPORT bool remove(symbol_id_t symbol) noexcept;
 
 	/// @brief How many listings have a book. Not the slot count - ids arriving
 	///        out of order leave holes, and a hole is not a book.
-	[[nodiscard]] EXECUTION_EXPORT std::size_t size() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::size_t size() const noexcept;
 
 	/// @brief Whether no listing has a book.
-	[[nodiscard]] EXECUTION_EXPORT bool empty() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool empty() const noexcept;
 
 	/// @brief Destroy every book. The slot vector keeps its storage.
 	/// @warning Emits no outcomes. @see remove
-	EXECUTION_EXPORT void clear() noexcept;
+	EXCHANGE_EXPORT void clear() noexcept;
 
 	/**
 	 * @brief Visit every listing this manager carries, in symbol order.

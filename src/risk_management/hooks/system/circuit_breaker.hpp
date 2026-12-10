@@ -2,10 +2,10 @@
 // The emergency stop: one byte anybody may read, two parties may write, and no
 // lock anywhere.
 
-// RISK_MANAGEMENT_EXPORT is used on every member below, so it is included
+// EXCHANGE_EXPORT is used on every member below, so it is included
 // here rather than inherited from a forward-declaration header.
 #include "../../window.hpp"  // monotonic_time, window_of
-#include "risk_management_export.hpp"
+#include "foundation/config.hpp"
 #include "trading_state.hpp" // IWYU pragma: export
 
 #include <atomic>
@@ -69,34 +69,34 @@ public:
 	 *        to @c CANCEL_ONLY, or @c NO_AUTO_TRIP for manual operation only.
 	 * @param window_log2_ns Base-2 log of the counting window in nanoseconds.
 	 */
-	RISK_MANAGEMENT_EXPORT explicit circuit_breaker(
+	EXCHANGE_EXPORT explicit circuit_breaker(
 		std::uint32_t breaches_to_trip = NO_AUTO_TRIP,
 		unsigned window_log2_ns        = DEFAULT_WINDOW_LOG2_NS) noexcept;
 
 	/// @brief The current state. Relaxed - see the class note.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT trading_state state() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT trading_state state() const noexcept;
 
 	/// @brief Whether new liquidity may be sent.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT bool
+	[[nodiscard]] EXCHANGE_EXPORT bool
 	passes_new_orders() const noexcept;
 
 	/// @brief Whether risk-reducing commands may be sent. True in every state
 	///        but @c HALTED.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT bool passes_cancels() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool passes_cancels() const noexcept;
 
 	/// @brief Move to @p to, recording @p why. An operator action by default;
 	///        also how the automatic trips record themselves.
-	RISK_MANAGEMENT_EXPORT void
+	EXCHANGE_EXPORT void
 	trip(trading_state to, trip_cause why = trip_cause::OPERATOR) noexcept;
 
 	/// @brief Back to @c NORMAL. Does not clear the breach counter - a re-arm
 	///        into a still-looping strategy should trip again immediately, not
 	///        start it a fresh allowance - and does not clear @c cause(), which
 	///        is history rather than current state.
-	RISK_MANAGEMENT_EXPORT void arm() noexcept;
+	EXCHANGE_EXPORT void arm() noexcept;
 
 	/// @brief Why the breaker last tripped, or @c NONE if it never has.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT trip_cause cause() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT trip_cause cause() const noexcept;
 
 	/**
 	 * @brief Count one refused command, and trip if that is the last straw.
@@ -109,19 +109,19 @@ public:
 	 * and a breach window measured on a clock NTP can step is a breaker that
 	 * stops counting or trips on nothing. @see foundation::chrono::engine_clock
 	 */
-	RISK_MANAGEMENT_EXPORT bool
+	EXCHANGE_EXPORT bool
 	record_breach(foundation::chrono::monotonic_time now) noexcept;
 
 	/// @brief Breaches counted in the window @p now falls in.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint32_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint32_t
 	breaches(foundation::chrono::monotonic_time now) const noexcept;
 
 	/// @brief How many times this breaker has left @c NORMAL since construction
 	///        - the number an operator looks at first.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t trips() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t trips() const noexcept;
 
 	/// @brief The auto-trip threshold, or @c NO_AUTO_TRIP.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint32_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint32_t
 	threshold() const noexcept;
 
 private:

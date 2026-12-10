@@ -26,7 +26,7 @@
 #include "orders/types.hpp"
 #include "risk_management/hooks/detail/fixed_window.hpp"
 #include "risk_management/hooks/system/circuit_breaker.hpp"
-#include "risk_management_export.hpp" // RISK_MANAGEMENT_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <cstdint>
 #include <string_view>
@@ -151,7 +151,7 @@ public:
 	 *       asserting. It is configuration, and the permissive reading is the
 	 *       one that does not stop a process from starting.
 	 */
-	RISK_MANAGEMENT_EXPORT
+	EXCHANGE_EXPORT
 	fill_burst(system::circuit_breaker &breaker,
 			   const post_trade_limits &limits) noexcept;
 
@@ -170,49 +170,49 @@ public:
 	 *       has the record - the ids on it are simply not something this rule
 	 *       can use. @see post_trade/fwd.hpp
 	 */
-	RISK_MANAGEMENT_EXPORT bool record(foundation::chrono::monotonic_time now,
+	EXCHANGE_EXPORT bool record(foundation::chrono::monotonic_time now,
 									   const engine::trade &execution) noexcept;
 
 	/// @brief Whether either cap is exceeded as of @p now. Pure.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT bool
+	[[nodiscard]] EXCHANGE_EXPORT bool
 	is_bursting(foundation::chrono::monotonic_time now) const noexcept;
 
 	/// @brief Whether the run is over its cap. Pure, and windowless - see the
 	///        class note.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT bool is_running() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool is_running() const noexcept;
 
 	/// @brief Prints counted in @p now's window.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 	executions(foundation::chrono::monotonic_time now) const noexcept;
 
 	/// @brief Lots printed in @p now's window.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 	volume(foundation::chrono::monotonic_time now) const noexcept;
 
 	/// @brief Consecutive moves the tape has made in @c direction().
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint32_t run() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::uint32_t run() const noexcept;
 
 	/// @brief Which way the tape is going, or @c UNKNOWN before it has moved.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT tape_direction
+	[[nodiscard]] EXCHANGE_EXPORT tape_direction
 	direction() const noexcept;
 
 	/// @brief The last price seen, in ticks. Zero before the first print.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT price_t last_price() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT price_t last_price() const noexcept;
 
 	/// @brief Prints seen since construction.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 	total_executions() const noexcept;
 
 	/// @brief Lots printed since construction.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 	total_volume() const noexcept;
 
 	/// @brief The window's width in nanoseconds.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 	window_ns() const noexcept;
 
 	/// @brief Times this rule has tripped the breaker.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t trips() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t trips() const noexcept;
 
 private:
 	/// @brief Fold @p price into the run counter. @return the new run length.

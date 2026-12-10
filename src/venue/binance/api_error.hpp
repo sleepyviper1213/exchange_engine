@@ -18,7 +18,7 @@
 // order with the identical envelope, and one decoder is the difference between
 // one place to fix a wire change and two. @see docs/directory_layout.md
 
-#include "venue_export.hpp" // VENUE_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <optional>
 #include <string>
@@ -56,7 +56,7 @@ struct api_error {
  * @note Never throws and allocates only the message. A failure path that can
  *       itself fail loudly is worse than the failure it is reporting.
  */
-[[nodiscard]] VENUE_EXPORT std::optional<api_error>
+[[nodiscard]] EXCHANGE_EXPORT std::optional<api_error>
 parse_api_error(std::string_view body) noexcept;
 
 /**
@@ -66,7 +66,7 @@ parse_api_error(std::string_view body) noexcept;
  * The shape a log line wants, so callers do not each re-write the same
  * "did it parse, and if so how do I say it" branch.
  */
-[[nodiscard]] VENUE_EXPORT std::string
+[[nodiscard]] EXCHANGE_EXPORT std::string
 describe_api_error(std::string_view body, std::string_view fallback);
 
 /**

@@ -9,7 +9,7 @@
 
 #include "detail/probe_table.hpp"
 #include "orders/types.hpp"
-#include "risk_management_export.hpp"
+#include "foundation/config.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -94,30 +94,30 @@ public:
 	 * kilobytes against a check that has to stay in the single-digit
 	 * nanoseconds.
 	 */
-	RISK_MANAGEMENT_EXPORT explicit working_ledger(std::uint32_t max_orders);
+	EXCHANGE_EXPORT explicit working_ledger(std::uint32_t max_orders);
 
 	/// @brief Orders currently tracked.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint32_t size() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::uint32_t size() const noexcept;
 
 	/// @brief Most orders that may be tracked at once.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint32_t limit() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::uint32_t limit() const noexcept;
 
 	/// @brief Table slots allocated - always a power of two, always more than
 	///        @c limit().
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::size_t
+	[[nodiscard]] EXCHANGE_EXPORT std::size_t
 	slot_count() const noexcept;
 
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT bool is_empty() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool is_empty() const noexcept;
 
 	/// @brief Whether another order would fit.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT bool is_full() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool is_full() const noexcept;
 
 	/// @brief Whether @p id is being tracked.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT bool
+	[[nodiscard]] EXCHANGE_EXPORT bool
 	contains(order_id_t id) const noexcept;
 
 	/// @brief What is working under @p id, if anything.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::optional<working_order>
+	[[nodiscard]] EXCHANGE_EXPORT std::optional<working_order>
 	find(order_id_t id) const noexcept;
 
 	/**
@@ -159,7 +159,7 @@ public:
 	 *          bug and is left as one: the check would cost a branch on every
 	 *          chunk to catch a call nobody has reason to make.
 	 */
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT ledger_scan snapshot(
+	[[nodiscard]] EXCHANGE_EXPORT ledger_scan snapshot(
 		std::span<working_order> out, ledger_cursor from = {}) const noexcept;
 
 	/**
@@ -172,7 +172,7 @@ public:
 	 *         from - see @c breach::DUPLICATE_ORDER and
 	 *         @c breach::WORKING_ORDERS.
 	 */
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT bool
+	[[nodiscard]] EXCHANGE_EXPORT bool
 	insert(order_id_t id, side_t side, price_t price, quantity_t lots) noexcept;
 
 	/**
@@ -187,7 +187,7 @@ public:
 	 *        check rather than only this one.
 	 * @return What was taken, or @c nullopt if @p id is not tracked.
 	 */
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::optional<ledger_take>
+	[[nodiscard]] EXCHANGE_EXPORT std::optional<ledger_take>
 	take(order_id_t id, quantity_t lots) noexcept;
 
 	/**
@@ -208,7 +208,7 @@ public:
 	 *          book turns one into a cancel - so @p lots must be positive, and
 	 *          an order that is finished is @c retire's business.
 	 */
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::optional<working_order>
+	[[nodiscard]] EXCHANGE_EXPORT std::optional<working_order>
 	amend(order_id_t id, price_t price, quantity_t lots) noexcept;
 
 	/**
@@ -219,11 +219,11 @@ public:
 	 *
 	 * @return What was still working, or @c nullopt if @p id is not tracked.
 	 */
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::optional<ledger_take>
+	[[nodiscard]] EXCHANGE_EXPORT std::optional<ledger_take>
 	retire(order_id_t id) noexcept;
 
 	/// @brief Forget everything. A session boundary, not a recovery step.
-	RISK_MANAGEMENT_EXPORT void clear() noexcept;
+	EXCHANGE_EXPORT void clear() noexcept;
 
 private:
 	std::uint32_t limit_;

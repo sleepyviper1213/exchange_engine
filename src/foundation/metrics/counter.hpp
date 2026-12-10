@@ -16,7 +16,7 @@
 // value that is one update stale, which is what a metric snapshot is for.
 
 #include "foundation/concurrency/cache.hpp"
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "fwd.hpp"
 
 #include <atomic>
@@ -69,16 +69,16 @@ public:
 	~counter()                          = default;
 
 	/// @brief Writer side: add @p delta. One thread only - see the class note.
-	FOUNDATION_EXPORT void add(std::uint64_t delta) noexcept;
+	EXCHANGE_EXPORT void add(std::uint64_t delta) noexcept;
 
 	/// @brief Writer side: add one.
-	FOUNDATION_EXPORT void increment() noexcept;
+	EXCHANGE_EXPORT void increment() noexcept;
 
 	/// @brief Reader side: the current value. Any thread.
-	[[nodiscard]] FOUNDATION_EXPORT std::uint64_t load() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t load() const noexcept;
 
 	/// @brief Writer side: back to zero. A session boundary, not a decrement.
-	FOUNDATION_EXPORT void reset() noexcept;
+	EXCHANGE_EXPORT void reset() noexcept;
 
 private:
 	std::atomic<std::uint64_t> value_{0};

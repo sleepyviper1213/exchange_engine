@@ -19,7 +19,7 @@
 #include "market_data/book_snapshot.hpp"
 #include "market_data/depth_event.hpp"
 #include "market_data/trade_print.hpp"
-#include "market_data_export.hpp" // MARKET_DATA_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "price_level.hpp"
 
 namespace exchange::market_data::binance {
@@ -34,11 +34,11 @@ namespace exchange::market_data::binance {
  * @param meta The bookkeeping fields of a decoded @c depthUpdate.
  * @return The inclusive range @c [U, u].
  */
-[[nodiscard]] MARKET_DATA_EXPORT foundation::util::inclusive_range<sequence_t>
+[[nodiscard]] EXCHANGE_EXPORT foundation::util::inclusive_range<sequence_t>
 sequence_of(const depth_update_meta &meta) noexcept;
 
 /// @copydoc sequence_of(const depth_update_meta &)
-[[nodiscard]] MARKET_DATA_EXPORT foundation::util::inclusive_range<sequence_t>
+[[nodiscard]] EXCHANGE_EXPORT foundation::util::inclusive_range<sequence_t>
 sequence_of(const depth_update &update) noexcept;
 
 /**
@@ -56,7 +56,7 @@ sequence_of(const depth_update &update) noexcept;
  *       steady in-sequence path, prefer @c depth_parser::apply_update with @c
  *       sequence_of - no event is retained there, so none needs building.
  */
-[[nodiscard]] MARKET_DATA_EXPORT depth_event
+[[nodiscard]] EXCHANGE_EXPORT depth_event
 normalise(const depth_update &update);
 
 /**
@@ -73,7 +73,7 @@ normalise(const depth_update &update);
  * @param update The decoded diff event; its level vectors are left empty.
  * @return The neutral event.
  */
-[[nodiscard]] MARKET_DATA_EXPORT depth_event normalise(depth_update &&update);
+[[nodiscard]] EXCHANGE_EXPORT depth_event normalise(depth_update &&update);
 
 /**
  * @brief Normalise a decoded REST depth payload into a neutral snapshot.
@@ -84,14 +84,14 @@ normalise(const depth_update &update);
  * @param snapshot The decoded @c /api/v3/depth payload.
  * @return The neutral snapshot, ready to seed a book.
  */
-[[nodiscard]] MARKET_DATA_EXPORT book_snapshot
+[[nodiscard]] EXCHANGE_EXPORT book_snapshot
 normalise(const depth_snapshot &snapshot);
 
 /// @brief Normalise a decoded REST depth payload, taking its levels rather than
 ///        copying them. @see normalise(depth_update &&) for why this is free.
 /// @param snapshot The decoded payload; its level vectors are left empty.
 /// @return The neutral snapshot.
-[[nodiscard]] MARKET_DATA_EXPORT book_snapshot
+[[nodiscard]] EXCHANGE_EXPORT book_snapshot
 normalise(depth_snapshot &&snapshot);
 
 /**
@@ -115,7 +115,7 @@ normalise(depth_snapshot &&snapshot);
  * @return The neutral print, with no ingress stamp - whoever received the bytes
  *         owns that and sets it afterwards. @see trade_frame_decoder::decode
  */
-[[nodiscard]] MARKET_DATA_EXPORT trade_print
+[[nodiscard]] EXCHANGE_EXPORT trade_print
 normalise(const trade_message &trade);
 
 } // namespace exchange::market_data::binance

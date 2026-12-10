@@ -5,7 +5,7 @@
 // reason there are atomics anywhere in it.
 
 #include "detail/position_entry.hpp"
-#include "risk_management_export.hpp" // RISK_MANAGEMENT_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "orders/types.hpp"
 
 #include <cstddef>
@@ -42,7 +42,7 @@ struct position_snapshot {
 	 * charge an account for reducing its risk. Taking the max charges it for
 	 * whichever side could actually grow.
 	 */
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT volume_t gross_lots() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT volume_t gross_lots() const noexcept;
 
 	/**
 	 * @brief Realised plus unrealised profit at @p mark, in tick-lots.
@@ -68,7 +68,7 @@ struct position_snapshot {
 	 * @warning Tick-lots, so it is comparable across time on one listing and
 	 * not across listings. @see risk_limits on why nothing here converts.
 	 */
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT notional_t
+	[[nodiscard]] EXCHANGE_EXPORT notional_t
 	pnl(price_t mark) const noexcept;
 };
 
@@ -127,7 +127,7 @@ public:
 	///        in use.
 	static constexpr std::size_t DEFAULT_CAPACITY = 1024;
 
-	RISK_MANAGEMENT_EXPORT explicit position_book(
+	EXCHANGE_EXPORT explicit position_book(
 		std::size_t capacity = DEFAULT_CAPACITY);
 
 	/**
@@ -149,10 +149,10 @@ public:
 	~position_book()                                = default;
 
 	/// @brief How many listings this book can hold.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::size_t capacity() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::size_t capacity() const noexcept;
 
 	/// @brief Whether @p symbol is inside this book's range.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT bool
+	[[nodiscard]] EXCHANGE_EXPORT bool
 	carries(symbol_id_t symbol) const noexcept;
 
 	// --- writer side: one thread per symbol -------------------------------
@@ -170,7 +170,7 @@ public:
 	 *       twice, once per side, and nets to zero. That is the right answer
 	 * and it falls out rather than being special-cased.
 	 */
-	RISK_MANAGEMENT_EXPORT void apply_fill(symbol_id_t symbol, side_t side,
+	EXCHANGE_EXPORT void apply_fill(symbol_id_t symbol, side_t side,
 										   price_t price,
 										   quantity_t lots) noexcept;
 
@@ -180,26 +180,26 @@ public:
 	/// @note Takes @c volume_t rather than @c quantity_t because a caller
 	///       publishes a whole batch's worth at once, and a batch can hold more
 	///       lots than any one order may.
-	RISK_MANAGEMENT_EXPORT void add_working(symbol_id_t symbol, side_t side,
+	EXCHANGE_EXPORT void add_working(symbol_id_t symbol, side_t side,
 											volume_t lots) noexcept;
 
 	/// @brief Note that @p lots on @p side are no longer working - filled,
 	///        cancelled, or refused by the book.
-	RISK_MANAGEMENT_EXPORT void remove_working(symbol_id_t symbol, side_t side,
+	EXCHANGE_EXPORT void remove_working(symbol_id_t symbol, side_t side,
 											   volume_t lots) noexcept;
 
 	/// @brief Forget everything about @p symbol. A session boundary, not
 	///        something to do while orders are working.
-	RISK_MANAGEMENT_EXPORT void reset(symbol_id_t symbol) noexcept;
+	EXCHANGE_EXPORT void reset(symbol_id_t symbol) noexcept;
 
 	// --- reader side: any thread ------------------------------------------
 
 	/// @brief Signed net position in lots. Positive is long.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT volume_t
+	[[nodiscard]] EXCHANGE_EXPORT volume_t
 	net_lots(symbol_id_t symbol) const noexcept;
 
 	/// @brief Working quantity on @p side, in lots.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT volume_t
+	[[nodiscard]] EXCHANGE_EXPORT volume_t
 	working_lots(symbol_id_t symbol, side_t side) const noexcept;
 
 	// No `pnl(symbol, mark)` overload here, deliberately: both parameters are
@@ -210,7 +210,7 @@ public:
 
 	/// @brief Every counter for @p symbol. @see position_snapshot on
 	///        field-wise, not set-wise, atomicity.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT position_snapshot
+	[[nodiscard]] EXCHANGE_EXPORT position_snapshot
 	snapshot(symbol_id_t symbol) const noexcept;
 
 private:

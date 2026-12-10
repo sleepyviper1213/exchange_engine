@@ -1,7 +1,7 @@
 #pragma once
 #include "fwd.hpp"
 #include "orders/types.hpp"
-#include "orders_export.hpp" // ORDERS_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "order_status.hpp"
 #include <cstdint>
 #include <type_traits>
@@ -52,13 +52,13 @@ public:
 	 *        NON_POSITIVE_QUANTITY), because there is no representable
 	 *        @c order_state for a non-positive order.
 	 */
-	ORDERS_EXPORT explicit order_state(
+	EXCHANGE_EXPORT explicit order_state(
 		quantity_t initial_quantity) noexcept;
 
 	/// @brief Execute @p lots against this order.
 	/// @pre The order is active and @c 0 < lots <= remaining() - an overfill is
 	///      a caller bug, not a case to clamp.
-	ORDERS_EXPORT void apply_fill(quantity_t lots) noexcept;
+	EXCHANGE_EXPORT void apply_fill(quantity_t lots) noexcept;
 
 	/**
 	 * @brief Resize the order to @p new_quantity, keeping executed quantity.
@@ -69,7 +69,7 @@ public:
 	 *          FIFO. A downsize to at or below @c traded() is a cancel, and
 	 *          violates the precondition rather than silently clamping.
 	 */
-	ORDERS_EXPORT void modify(quantity_t new_quantity) noexcept;
+	EXCHANGE_EXPORT void modify(quantity_t new_quantity) noexcept;
 
 	/**
 	 * @brief Withdraw the unexecuted remainder - terminal.
@@ -79,22 +79,22 @@ public:
 	 * @pre The order is active. An order that filled first is already terminal,
 	 *      and its cancel request must be declined by the caller.
 	 */
-	ORDERS_EXPORT void cancel() noexcept;
+	EXCHANGE_EXPORT void cancel() noexcept;
 
 	/// @brief The initial quantity, or the latest @c modify.
-	[[nodiscard]] ORDERS_EXPORT quantity_t quantity() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT quantity_t quantity() const noexcept;
 
 	/// @brief Cumulative executed quantity. Never decreases.
-	[[nodiscard]] ORDERS_EXPORT quantity_t traded() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT quantity_t traded() const noexcept;
 
 	/// @brief Unexecuted quantity still resting.
-	[[nodiscard]] ORDERS_EXPORT quantity_t remaining() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT quantity_t remaining() const noexcept;
 
 	/// @brief The derived status. @see the class note on why it is not stored.
-	[[nodiscard]] ORDERS_EXPORT OrderStatus status() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT OrderStatus status() const noexcept;
 
 	/// @brief Can still fill or be cancelled (LIVE or PARTIALLY_FILLED).
-	[[nodiscard]] ORDERS_EXPORT bool is_active() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool is_active() const noexcept;
 
 	bool operator==(const order_state &) const noexcept = default;
 

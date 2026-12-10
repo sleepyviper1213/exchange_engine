@@ -14,7 +14,7 @@
 
 #include "foundation/util/enum_format.hpp"
 #include "orders/types.hpp"
-#include "session_export.hpp"
+#include "foundation/config.hpp"
 #include "symbol/symbol_spec.hpp"
 #include "venue/execution_report.hpp"
 
@@ -60,25 +60,25 @@ struct valued_fee {
  */
 class venue_fill_book {
 public:
-	SESSION_EXPORT venue_fill_book() noexcept;
+	EXCHANGE_EXPORT venue_fill_book() noexcept;
 
 	/// @brief Note that venue order @p venue_id is our order @p id.
-	SESSION_EXPORT void remember(std::int64_t venue_id, order_id_t id) noexcept;
+	EXCHANGE_EXPORT void remember(std::int64_t venue_id, order_id_t id) noexcept;
 
 	/// @brief Our order behind venue order @p venue_id, or 0 if not one we
 	///        heard of.
-	[[nodiscard]] SESSION_EXPORT order_id_t
+	[[nodiscard]] EXCHANGE_EXPORT order_id_t
 	engine_id_of(std::int64_t venue_id) const noexcept;
 
 	/// @brief Whether @p trade_id was already booked; records it if not. A
 	///        negative id - a report that names no trade - is never a repeat.
-	[[nodiscard]] SESSION_EXPORT bool
+	[[nodiscard]] EXCHANGE_EXPORT bool
 	is_repeated_trade(std::int64_t trade_id) noexcept;
 
 	/// @brief The highest venue trade id booked, or -1 before the first. The
 	///        venue numbers a listing's trades in order, so anything above it
 	///        is a fill the account stream never delivered.
-	[[nodiscard]] SESSION_EXPORT std::int64_t newest_trade_id() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::int64_t newest_trade_id() const noexcept;
 
 	/**
 	 * @brief Value @p report's execution on @p spec's grid.
@@ -95,7 +95,7 @@ public:
 	 * - both slots are looked up the same way - but a log line and a post-trade
 	 * rule should not be told we aggressed when we did not.
 	 */
-	[[nodiscard]] SESSION_EXPORT static std::expected<valued_fill,
+	[[nodiscard]] EXCHANGE_EXPORT static std::expected<valued_fill,
 													  unbooked_fill>
 	value_fill(const venue::execution_report &report,
 			   const engine::symbol_spec &spec,
@@ -112,7 +112,7 @@ public:
 	 *         an asset that is neither @p quote_asset nor @p base_asset, or on
 	 * a listing with no USDT grid.
 	 */
-	[[nodiscard]] SESSION_EXPORT static std::optional<valued_fee>
+	[[nodiscard]] EXCHANGE_EXPORT static std::optional<valued_fee>
 	value_fee(const venue::execution_report &report,
 			  const engine::symbol_spec &spec, std::string_view quote_asset,
 			  std::string_view base_asset);

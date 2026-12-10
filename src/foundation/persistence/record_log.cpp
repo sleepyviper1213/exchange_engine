@@ -1,4 +1,5 @@
 #include "record_log.hpp"
+#include "foundation/config.hpp"
 
 #include <crc32c/crc32c.h>
 #include <fmt/format.h>
@@ -16,7 +17,7 @@
 #include <utility>
 
 
-#if defined(_WIN32)
+#if EXCHANGE_WINDOWS
 #include <io.h>
 #else
 #include <unistd.h>
@@ -50,7 +51,7 @@ std::string describe(const std::filesystem::path &path, std::string_view what,
 /// an @c std::ofstream has no portable way to reach the descriptor, and so no
 /// way to offer a durability barrier that survives losing the machine.
 bool sync_to_device(std::FILE *file) noexcept {
-#if defined(_WIN32)
+#if EXCHANGE_WINDOWS
 	const int descriptor = ::_fileno(file);
 	if (descriptor < 0) return false;
 	return ::_commit(descriptor) == 0;
@@ -503,7 +504,7 @@ std::size_t raw_record_log::read_at(std::uint64_t from, void *out,
 	const std::size_t frame = frame_stride(stride_);
 	const auto offset =
 		static_cast<long long>(LOG_HEADER_SIZE + (from * frame));
-#if defined(_WIN32)
+#if EXCHANGE_WINDOWS
 	if (::_fseeki64(file_.get(), offset, SEEK_SET) != 0) {
 #else
 	if (::fseeko(file_.get(), static_cast<off_t>(offset), SEEK_SET) != 0) {

@@ -10,7 +10,7 @@
 
 #include "book_manager.hpp"
 #include "event/command.hpp"
-#include "execution_export.hpp" // EXECUTION_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "fwd.hpp"
 #include "order_book.hpp"
 #include "order_manager.hpp"
@@ -64,7 +64,7 @@ public:
 	 *        sized to worst-case live orders: a full one refuses new orders
 	 *        with @c BOOK_AT_CAPACITY rather than forgetting a live one.
 	 */
-	EXECUTION_EXPORT matching_engine(book_manager &books,
+	EXCHANGE_EXPORT matching_engine(book_manager &books,
 									 order_manager &orders) noexcept;
 
 	/**
@@ -134,16 +134,16 @@ public:
 	 * @return @c true if a book took the command, @c false if the symbol has no
 	 *         book on this partition.
 	 */
-	EXECUTION_EXPORT bool process(const command &cmd,
+	EXCHANGE_EXPORT bool process(const command &cmd,
 								  engine_sequence_t sequence,
 								  std::vector<trade> &trades,
 								  std::vector<order_outcome> &outcomes);
 
 	/// @brief The listings this engine executes against.
-	[[nodiscard]] EXECUTION_EXPORT book_manager &books() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT book_manager &books() const noexcept;
 
 	/// @brief The venue's record of every order this engine has accepted.
-	[[nodiscard]] EXECUTION_EXPORT order_manager &orders() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT order_manager &orders() const noexcept;
 
 private:
 	/// @brief Record that @p cmd named a listing this partition does not carry.

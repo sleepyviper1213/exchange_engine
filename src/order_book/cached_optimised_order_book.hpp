@@ -1,7 +1,7 @@
 #pragma once
 #include "core/optimisation/branchless_binary_search.hpp"
 #include "core/optimisation/prefetch.hpp"
-#include "foundation/util/attributes.hpp"
+#include "foundation/config.hpp"
 #include "orders/cached_optimised_level.hpp"
 #include "orders/types.hpp"
 

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "foundation/util/function_ref.hpp"
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <atomic>
 #include <cstddef>
@@ -61,11 +61,11 @@ public:
 	 *        means it found nothing, which ends the final drain.
 	 * @param idle Called after a turn that found nothing, before the stop.
 	 */
-	FOUNDATION_EXPORT void run(foundation::util::function_ref<size_t() const noexcept> turn,
+	EXCHANGE_EXPORT void run(foundation::util::function_ref<size_t() const noexcept> turn,
 						 foundation::util::function_ref<void() const noexcept> idle);
 
 	/// @brief @c run with a yielding idle.
-	FOUNDATION_EXPORT void
+	EXCHANGE_EXPORT void
 	run(foundation::util::function_ref<size_t() const noexcept> turn);
 
 	/**
@@ -76,11 +76,11 @@ public:
 	 * @post @c run has returned. What it published on its way out may still be
 	 *       in the return ring - one more pump after the join collects it.
 	 */
-	FOUNDATION_EXPORT void
+	EXCHANGE_EXPORT void
 	stop(foundation::util::function_ref<size_t() const noexcept> pump);
 
 	/// @brief Whether @c run has returned. Producer side.
-	[[nodiscard]] FOUNDATION_EXPORT bool has_finished() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool has_finished() const noexcept;
 
 private:
 	std::atomic<bool> stopping_{false};

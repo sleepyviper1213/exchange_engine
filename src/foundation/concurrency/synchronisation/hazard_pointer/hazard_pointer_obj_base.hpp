@@ -1,5 +1,5 @@
 #pragma once
-#include "foundation/util/attributes.hpp"
+#include "foundation/config.hpp"
 #include "hazard_pointer_obj.hpp"
 #include "hazard_pointer_domain.hpp"
 

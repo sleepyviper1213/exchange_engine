@@ -6,7 +6,7 @@
 
 #include "fwd.hpp"
 #include "orders/types.hpp"
-#include "simulation_export.hpp"
+#include "foundation/config.hpp"
 
 #include <cstddef>
 #include <vector>
@@ -95,7 +95,7 @@ public:
 	 * price and returning to it later re-measures the queue instead of
 	 * inheriting a position we paid for on the previous visit.
 	 */
-	SIMULATION_EXPORT void open_side(side_t side) noexcept;
+	EXCHANGE_EXPORT void open_side(side_t side) noexcept;
 
 	/**
 	 * @brief Note that we hold liquidity at @p price with @p published_lots of
@@ -106,7 +106,7 @@ public:
 	 * the same call: doing them separately would leave an order in which
 	 * observing before joining silently discards the join.
 	 */
-	SIMULATION_EXPORT void track(side_t side, price_t price,
+	EXCHANGE_EXPORT void track(side_t side, price_t price,
 							   volume_t published_lots);
 
 	/**
@@ -125,10 +125,10 @@ public:
 	 * venue's touch is to have got there by consuming everything that was in
 	 * front, and an order that did that really is first in line.
 	 */
-	SIMULATION_EXPORT void hold(side_t side, price_t price);
+	EXCHANGE_EXPORT void hold(side_t side, price_t price);
 
 	/// @brief Forget the prices on @p side we no longer rest at.
-	SIMULATION_EXPORT void close_side(side_t side);
+	EXCHANGE_EXPORT void close_side(side_t side);
 
 	/**
 	 * @brief Spend up to @p lots of crossing volume on the queue ahead of us at
@@ -142,12 +142,12 @@ public:
 	 * @return How much was absorbed - never more than the queue that was there.
 	 *         The caller's remainder is what actually reaches our orders.
 	 */
-	SIMULATION_EXPORT volume_t absorb(side_t side, price_t price,
+	EXCHANGE_EXPORT volume_t absorb(side_t side, price_t price,
 									volume_t lots) noexcept;
 
 	/// @brief Venue lots still ahead of us at @p price. Zero for a price we do
 	///        not rest at, which is also the answer for one we are first at.
-	[[nodiscard]] SIMULATION_EXPORT volume_t ahead(side_t side,
+	[[nodiscard]] EXCHANGE_EXPORT volume_t ahead(side_t side,
 												 price_t price) const noexcept;
 
 	/**
@@ -161,15 +161,15 @@ public:
 	 * progress a surviving order had earned, which is the pessimistic
 	 * direction and the right one. @see session::on_event
 	 */
-	SIMULATION_EXPORT void clear() noexcept;
+	EXCHANGE_EXPORT void clear() noexcept;
 
 	/// @brief Venue liquidity that went to orders ahead of ours rather than
 	///        filling us. The size of the front-of-queue assumption we are no
 	///        longer making, made countable.
-	[[nodiscard]] SIMULATION_EXPORT volume_t absorbed_lots() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT volume_t absorbed_lots() const noexcept;
 
 	/// @brief Prices we currently hold an estimate for.
-	[[nodiscard]] SIMULATION_EXPORT std::size_t tracked() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::size_t tracked() const noexcept;
 
 private:
 	struct row {

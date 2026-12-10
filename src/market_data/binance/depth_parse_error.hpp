@@ -6,7 +6,7 @@
 
 #include "depth_error.hpp"        // IWYU pragma: export
 #include "fwd.hpp"
-#include "market_data_export.hpp" // MARKET_DATA_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <cstdint>
 #include <string>
@@ -31,7 +31,7 @@ struct depth_parse_error {
 };
 
 /// @brief Render a @c depth_parse_error as "[line L: ][context: ]category".
-[[nodiscard]] MARKET_DATA_EXPORT std::string
+[[nodiscard]] EXCHANGE_EXPORT std::string
 message(const depth_parse_error &error);
 
 } // namespace exchange::market_data::binance

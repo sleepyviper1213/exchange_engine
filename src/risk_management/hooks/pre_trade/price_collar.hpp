@@ -20,7 +20,7 @@
 #include "orders/types.hpp"
 #include "risk_management/hooks/breach.hpp"
 #include "risk_management/hooks/detail/screening.hpp" // bit_if
-#include "risk_management_export.hpp" // RISK_MANAGEMENT_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <cstdint>
 
@@ -48,14 +48,14 @@ struct price_band {
 	 * @return An open band - every price within @c span of zero - when there is
 	 *         no width to apply or no mark to apply it to.
 	 */
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT static price_band
+	[[nodiscard]] EXCHANGE_EXPORT static price_band
 	around(price_t mark, std::int64_t half_width_bps) noexcept;
 
 	/// @brief The highest price admitted, in ticks.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT price_t high() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT price_t high() const noexcept;
 
 	/// @brief Whether @p price is inside the band. One unsigned compare.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT bool
+	[[nodiscard]] EXCHANGE_EXPORT bool
 	admits(price_t price) const noexcept;
 };
 
@@ -71,7 +71,7 @@ struct price_band {
  * costs the same as the size rules despite being the only one defined by
  *       reference to the market.
  */
-[[nodiscard]] RISK_MANAGEMENT_EXPORT breach_bits
+[[nodiscard]] EXCHANGE_EXPORT breach_bits
 collar_breach(const price_band &band, price_t price) noexcept;
 
 } // namespace exchange::risk::hooks::pre_trade

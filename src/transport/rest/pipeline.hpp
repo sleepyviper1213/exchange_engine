@@ -47,7 +47,7 @@
 #include "transport/rest/options.hpp"  // IWYU pragma: export
 #include "transport/rest/request.hpp"  // IWYU pragma: export
 #include "transport/rest/response.hpp" // IWYU pragma: export
-#include "transport_export.hpp"        // TRANSPORT_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <boost/asio/awaitable.hpp>
 
@@ -150,9 +150,9 @@ public:
 	 *        @c Host header.
 	 * @param options Window, deadline and degrade policy.
 	 */
-	TRANSPORT_EXPORT explicit request_pipeline(std::string host,
+	EXCHANGE_EXPORT explicit request_pipeline(std::string host,
 											   pipeline_options options = {});
-	TRANSPORT_EXPORT ~request_pipeline();
+	EXCHANGE_EXPORT ~request_pipeline();
 	/**
 	 * @brief Not copyable, and with @c foundation::util::indirect that is now a
 	 *        decision rather than a consequence.
@@ -180,8 +180,8 @@ public:
 	 * @post The moved-from object owns no @c impl. @see
 	 * indirect::valueless_after_move
 	 */
-	TRANSPORT_EXPORT request_pipeline(request_pipeline &&) noexcept;
-	TRANSPORT_EXPORT request_pipeline &operator=(request_pipeline &&) noexcept;
+	EXCHANGE_EXPORT request_pipeline(request_pipeline &&) noexcept;
+	EXCHANGE_EXPORT request_pipeline &operator=(request_pipeline &&) noexcept;
 
 	/**
 	 * @brief Fetch every target, pipelined, over this connection.
@@ -199,7 +199,7 @@ public:
 	 * on. Only a transport fault drops the connection, and only the requests
 	 *       that were never answered are retried. @see degrade_on_failure
 	 */
-	[[nodiscard]] TRANSPORT_EXPORT boost::asio::awaitable<std::vector<response>>
+	[[nodiscard]] EXCHANGE_EXPORT boost::asio::awaitable<std::vector<response>>
 	get(std::span<const std::string> targets);
 
 	/**
@@ -217,14 +217,14 @@ public:
 	 *       have been acted on by the server, and only the caller knows how to
 	 *       find out. Do not paper over it with a retry.
 	 */
-	[[nodiscard]] TRANSPORT_EXPORT boost::asio::awaitable<std::vector<response>>
+	[[nodiscard]] EXCHANGE_EXPORT boost::asio::awaitable<std::vector<response>>
 	send(std::span<const request> requests);
 
 	/// @brief Close the connection gracefully; the next send reopens it.
-	TRANSPORT_EXPORT boost::asio::awaitable<void> close();
+	EXCHANGE_EXPORT boost::asio::awaitable<void> close();
 
 	/// @brief Counters since construction. @see pipeline_stats
-	[[nodiscard]] TRANSPORT_EXPORT const pipeline_stats &stats() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT const pipeline_stats &stats() const noexcept;
 
 private:
 	struct impl;

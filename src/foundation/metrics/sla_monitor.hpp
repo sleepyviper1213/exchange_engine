@@ -14,7 +14,7 @@
 // acceptable here when neither would be on the path they watch.
 
 #include "foundation/util/move_only_function.hpp"
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "fwd.hpp"
 
 #include <chrono>
@@ -57,7 +57,7 @@ public:
 	///        timer.
 	/// @param on_breach Called with @p target when a poll finds it
 	///        unhealthy.
-	FOUNDATION_EXPORT sla_monitor(const histogram &target,
+	EXCHANGE_EXPORT sla_monitor(const histogram &target,
 							std::chrono::milliseconds interval,
 							breach_callback on_breach);
 
@@ -73,7 +73,7 @@ public:
 	/// its own reason to ask - e.g. the gap between the last periodic tick
 	/// and the moment it stops watching - reuses the one callback instead of
 	/// hand-rolling the same @c is_healthy()-then-warn a second time.
-	FOUNDATION_EXPORT void check_now();
+	EXCHANGE_EXPORT void check_now();
 
 	/// @brief Stops the polling thread and joins it, ahead of destruction.
 	///
@@ -83,10 +83,10 @@ public:
 	/// a no-op once a stop has been requested, and the second call finds
 	/// @c worker_ no longer joinable, so neither call risks joining a thread
 	/// twice.
-	FOUNDATION_EXPORT void stop_monitoring();
+	EXCHANGE_EXPORT void stop_monitoring();
 
 	/// @brief @copybrief stop_monitoring
-	FOUNDATION_EXPORT ~sla_monitor();
+	EXCHANGE_EXPORT ~sla_monitor();
 
 private:
 	void run(const std::stop_token &token);

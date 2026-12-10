@@ -20,7 +20,7 @@
 // What stays here is the pair that is *venue* knowledge - the header's name and
 // the format of its value - rather than being split across two modules.
 
-#include "venue_export.hpp" // VENUE_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <charconv>
 #include <optional>

@@ -17,7 +17,7 @@
 
 #include "foundation/util/indirect.hpp"
 #include "tls_verify.hpp"       // IWYU pragma: export - a constructor parameter
-#include "transport_export.hpp" // TRANSPORT_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <boost/asio/awaitable.hpp>
 
@@ -98,10 +98,10 @@ public:
 	 *       descriptor (e.g. @c binance::diff_depth_stream) rather than
 	 *       spelling a venue's stream name at the call site.
 	 */
-	TRANSPORT_EXPORT stream_reader(std::string host, std::string port,
+	EXCHANGE_EXPORT stream_reader(std::string host, std::string port,
 								   std::string target,
 								   tls_verify verify = tls_verify::peer);
-	TRANSPORT_EXPORT ~stream_reader();
+	EXCHANGE_EXPORT ~stream_reader();
 	/**
 	 * @brief Not copyable
 	 * Because a second reader on one socket is not a copy of anything: the SSL
@@ -124,8 +124,8 @@ public:
 	 *       operation after a move was destruction, which is a sharp edge on
 	 *       something the session layer moves into a coroutine frame.
 	 */
-	TRANSPORT_EXPORT stream_reader(stream_reader &&) noexcept;
-	TRANSPORT_EXPORT stream_reader &operator=(stream_reader &&) noexcept;
+	EXCHANGE_EXPORT stream_reader(stream_reader &&) noexcept;
+	EXCHANGE_EXPORT stream_reader &operator=(stream_reader &&) noexcept;
 
 	/**
 	 * @brief Resolve, connect, and complete both the TLS and WebSocket
@@ -138,7 +138,7 @@ public:
 	 * be told its replica is stale.
 	 * @return Nothing on success, or a human-readable error string.
 	 */
-	[[nodiscard]] TRANSPORT_EXPORT
+	[[nodiscard]] EXCHANGE_EXPORT
 		boost::asio::awaitable<std::expected<void, std::string>>
 		connect();
 
@@ -155,7 +155,7 @@ public:
 	 * @note A failed read closes the stream, so @c is_open() is false
 	 *       afterwards and the reader is ready to be reconnected.
 	 */
-	[[nodiscard]] TRANSPORT_EXPORT
+	[[nodiscard]] EXCHANGE_EXPORT
 		boost::asio::awaitable<std::expected<std::string_view, stream_status>>
 		read();
 
@@ -182,23 +182,23 @@ public:
 	 *          then read - and not full duplex. @c rest::request_pipeline draws
 	 *          the same line and its header argues it at length.
 	 */
-	[[nodiscard]] TRANSPORT_EXPORT
+	[[nodiscard]] EXCHANGE_EXPORT
 		boost::asio::awaitable<std::expected<void, std::string>>
 		send(std::string_view text);
 
 	/// @brief Close gracefully. A truncated close from the peer is not an
 	///        error; nothing here is worth failing over on the way out.
-	TRANSPORT_EXPORT boost::asio::awaitable<void> close();
+	EXCHANGE_EXPORT boost::asio::awaitable<void> close();
 
 	/// @brief Whether the stream is connected and readable.
-	[[nodiscard]] TRANSPORT_EXPORT bool is_open() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool is_open() const noexcept;
 
 	/// @brief Frames handed over since construction, across reconnects.
-	[[nodiscard]] TRANSPORT_EXPORT std::uint64_t frames() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t frames() const noexcept;
 
 	/// @brief Successful connects since construction. Above one means the feed
 	///        dropped and was rebuilt, and therefore that a gap occurred.
-	[[nodiscard]] TRANSPORT_EXPORT std::uint64_t connects() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t connects() const noexcept;
 
 private:
 	struct impl;
@@ -220,7 +220,7 @@ private:
  *       (e.g. @c binance::diff_depth_stream) rather than spelling a venue's
  *       stream name at the call site.
  */
-TRANSPORT_EXPORT boost::asio::awaitable<std::expected<void, std::string>>
+EXCHANGE_EXPORT boost::asio::awaitable<std::expected<void, std::string>>
 capture_to_file(std::string host, std::string port, std::string target,
 				std::string outfile, std::chrono::seconds duration,
 				tls_verify verify = tls_verify::peer);
@@ -230,7 +230,7 @@ capture_to_file(std::string host, std::string port, std::string target,
  *        local io_context and records for @p duration.
  * @return Nothing on success, or a human-readable error string.
  */
-TRANSPORT_EXPORT std::expected<void, std::string>
+EXCHANGE_EXPORT std::expected<void, std::string>
 capture(std::string host, std::string port, std::string target,
 		std::string outfile, std::chrono::seconds duration,
 		tls_verify verify = tls_verify::peer);

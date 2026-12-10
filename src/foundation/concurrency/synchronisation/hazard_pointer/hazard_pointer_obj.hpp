@@ -1,5 +1,5 @@
 #pragma once
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "fwd.hpp"
 
 namespace exchange::foundation::concurrency::synchronisation::detail {

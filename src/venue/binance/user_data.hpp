@@ -56,7 +56,7 @@
 #include "venue/execution_report.hpp"
 #include "venue/http_endpoint.hpp"
 #include "venue/stream_endpoint.hpp"
-#include "venue_export.hpp" // VENUE_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <chrono>
 #include <cstdint>
@@ -123,7 +123,7 @@ struct keyed_request {
 };
 
 /// @brief @c POST @c /api/v3/userDataStream - obtain a listen key.
-[[nodiscard]] VENUE_EXPORT std::expected<keyed_request, user_data_error>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<keyed_request, user_data_error>
 open_listen_key(const credentials &creds,
 				environment env = environment::testnet);
 
@@ -132,19 +132,19 @@ open_listen_key(const credentials &creds,
  * @note Must be sent at least every @c LISTEN_KEY_LIFETIME; @see
  *       KEEPALIVE_INTERVAL for the interval to actually use.
  */
-[[nodiscard]] VENUE_EXPORT std::expected<keyed_request, user_data_error>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<keyed_request, user_data_error>
 keepalive_listen_key(std::string_view listen_key, const credentials &creds,
 					 environment env = environment::testnet);
 
 /// @brief @c DELETE @c /api/v3/userDataStream - close the stream early.
 /// @note Worth sending on a clean shutdown: an abandoned key holds a stream
 ///       slot until it expires, and an account has a limited number of them.
-[[nodiscard]] VENUE_EXPORT std::expected<keyed_request, user_data_error>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<keyed_request, user_data_error>
 close_listen_key(std::string_view listen_key, const credentials &creds,
 				 environment env = environment::testnet);
 
 /// @brief Read the @c listenKey field out of a @c POST response body.
-[[nodiscard]] VENUE_EXPORT std::expected<std::string, user_data_error>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<std::string, user_data_error>
 parse_listen_key(std::string_view json);
 
 /**
@@ -154,7 +154,7 @@ parse_listen_key(std::string_view json);
  *          account's event stream - do not log this endpoint, and note that the
  *          @c stream_endpoint formatter prints the target verbatim.
  */
-[[nodiscard]] VENUE_EXPORT stream_endpoint user_data_stream(
+[[nodiscard]] EXCHANGE_EXPORT stream_endpoint user_data_stream(
 	std::string_view listen_key, environment env = environment::testnet);
 
 /**
@@ -165,7 +165,7 @@ parse_listen_key(std::string_view json);
  *       URL, which is the one unambiguous improvement in the change: this
  *       endpoint is safe to log.
  */
-[[nodiscard]] VENUE_EXPORT stream_endpoint
+[[nodiscard]] EXCHANGE_EXPORT stream_endpoint
 ws_api_endpoint(environment env = environment::testnet);
 
 /**
@@ -182,7 +182,7 @@ ws_api_endpoint(environment env = environment::testnet);
  * @warning The result carries the API key and a signature over the request. It
  *          is a credential - do not log it.
  */
-[[nodiscard]] VENUE_EXPORT std::expected<std::string, user_data_error>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<std::string, user_data_error>
 subscribe_request(const credentials &creds, std::int64_t timestamp_ms,
 				  std::string_view request_id);
 
@@ -195,7 +195,7 @@ subscribe_request(const credentials &creds, std::int64_t timestamp_ms,
  * an event type nobody has modelled yet from being read as a malformed
  * response.
  */
-[[nodiscard]] VENUE_EXPORT bool is_user_data_event(std::string_view json);
+[[nodiscard]] EXCHANGE_EXPORT bool is_user_data_event(std::string_view json);
 
 /**
  * @brief Confirm a subscribe response, or say why the venue refused.
@@ -205,7 +205,7 @@ subscribe_request(const credentials &creds, std::int64_t timestamp_ms,
  *         The venue's own words are not carried out: a caller that wants them
  *         still has the frame, and copying them into an enum would lose them.
  */
-[[nodiscard]] VENUE_EXPORT std::expected<std::int64_t, user_data_error>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<std::int64_t, user_data_error>
 parse_subscribe_reply(std::string_view json);
 
 /**
@@ -218,7 +218,7 @@ parse_subscribe_reply(std::string_view json);
  *         would.
  * @note Returns a view *into* @p json, so it does not outlive it.
  */
-[[nodiscard]] VENUE_EXPORT std::string_view
+[[nodiscard]] EXCHANGE_EXPORT std::string_view
 unwrap_event(std::string_view json) noexcept;
 
 /**
@@ -240,7 +240,7 @@ unwrap_event(std::string_view json) noexcept;
  *       @c other rather than failing: the venue may add one at any time, and
  *       dropping the whole frame would discard the fill it also carried.
  */
-[[nodiscard]] VENUE_EXPORT std::expected<execution_report, user_data_error>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<execution_report, user_data_error>
 parse_execution_report(std::string_view json, int price_decimals,
 					   int qty_decimals);
 } // namespace exchange::venue::binance

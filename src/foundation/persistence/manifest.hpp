@@ -11,7 +11,7 @@
 // That asymmetry is why this file is written the way it is - replaced
 // atomically, and in text. @see manifest for both arguments.
 
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <cstdint>
 #include <expected>
@@ -100,7 +100,7 @@ struct manifest {
  *          commit; the previous manifest and its snapshot are what survive it,
  *          which is a stale recovery rather than a broken one.
  */
-[[nodiscard]] FOUNDATION_EXPORT std::expected<void, std::string>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<void, std::string>
 save(const std::filesystem::path &path, const manifest &current);
 
 /**
@@ -116,7 +116,7 @@ save(const std::filesystem::path &path, const manifest &current);
  *       different situations and only the caller knows which one is expected,
  * so distinguishing them is its business and not this function's.
  */
-[[nodiscard]] FOUNDATION_EXPORT std::expected<manifest, std::string>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<manifest, std::string>
 load(const std::filesystem::path &path);
 
 } // namespace exchange::foundation::persistence

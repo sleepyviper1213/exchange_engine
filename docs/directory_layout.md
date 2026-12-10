@@ -157,8 +157,7 @@ if that stops being true.
 
 The split was made by what a module *knows*, not by how often the book uses it:
 `util` is the most-included header in the tree and is still foundation. Each
-layer is its own library target with its own export macro (`FOUNDATION_EXPORT`,
-`CORE_EXPORT`), and modules link the lower one when their sources include nothing
+layer is its own library target (all of them exported with `EXCHANGE_EXPORT`), and modules link the lower one when their sources include nothing
 from the upper: `event`, `simulation` and `strategy` link `foundation` only.
 
 Namespaces follow the directories: `exchange::foundation::util`,
@@ -651,8 +650,8 @@ risk_management/
         └── heartbeat.hpp/.cpp        silence from the venue
 ```
 
-A library like every other module, not a pile of headers: it gets the generated
-export header, the warning set and the hardening the rest of the tree runs
+A library like every other module, not a pile of headers: it gets the
+warning set and the hardening the rest of the tree runs
 under.
 
 **The directory listing is the list of checks.** An operator asking "what runs

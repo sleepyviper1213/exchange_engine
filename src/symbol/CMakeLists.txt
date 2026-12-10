@@ -23,7 +23,6 @@ target_link_libraries(symbol
 	exchange_engine::orders
 )
 
-generate_module_export_header(symbol)
 enable_coverage(symbol)
 set_warnings(symbol)
 enable_hardening(symbol)

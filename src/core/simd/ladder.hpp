@@ -17,7 +17,7 @@
 // once, so `width` interior branches become one.
 //
 
-#include "core_export.hpp" // CORE_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -40,11 +40,11 @@ namespace exchange::core::simd {
  * partial sum over `size() / width` levels. It costs half the lanes per
  * register and buys an answer that is right.
  */
-[[nodiscard]] CORE_EXPORT std::int64_t
+[[nodiscard]] EXCHANGE_EXPORT std::int64_t
 total(std::span<const std::int64_t> sizes) noexcept;
 
 /// @copydoc total(std::span<const std::int64_t>)
-[[nodiscard]] CORE_EXPORT std::int64_t
+[[nodiscard]] EXCHANGE_EXPORT std::int64_t
 total(std::span<const std::int32_t> sizes) noexcept;
 
 /**
@@ -60,7 +60,7 @@ total(std::span<const std::int32_t> sizes) noexcept;
  *       ignored rather than diagnosed, because this runs on the read path and
  *       the shape is a property of the caller's type, not of its data.
  */
-[[nodiscard]] CORE_EXPORT std::int64_t
+[[nodiscard]] EXCHANGE_EXPORT std::int64_t
 total_interleaved(std::span<const std::int64_t> pairs) noexcept;
 
 /**
@@ -110,18 +110,18 @@ struct consumption {
  * clearing @c k levels costs @c k shifts of the whole side where one bulk
  * erase costs one. The scan being branchless is the smaller half of the win.
  */
-[[nodiscard]] CORE_EXPORT consumption
+[[nodiscard]] EXCHANGE_EXPORT consumption
 consume(std::span<const std::int64_t> sizes, std::int64_t wanted) noexcept;
 
 /// @copydoc consume(std::span<const std::int64_t>, std::int64_t)
-[[nodiscard]] CORE_EXPORT consumption
+[[nodiscard]] EXCHANGE_EXPORT consumption
 consume(std::span<const std::int32_t> sizes, std::int64_t wanted) noexcept;
 
 /// @brief Walk an array of {key, size} pairs until @p wanted is exhausted.
 /// @copydetails total_interleaved
 /// @see consume(std::span<const std::int64_t>, std::int64_t) for everything
 ///      the two share, which is everything but where the sizes are.
-[[nodiscard]] CORE_EXPORT consumption
+[[nodiscard]] EXCHANGE_EXPORT consumption
 consume_interleaved(std::span<const std::int64_t> pairs,
 					std::int64_t wanted) noexcept;
 

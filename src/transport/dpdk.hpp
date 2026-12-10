@@ -2,7 +2,7 @@
 
 #ifdef EXCHANGE_WITH_DPDK
 
-#include "transport_export.hpp"
+#include "foundation/config.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -42,7 +42,7 @@ using packet_handler = void (*)(packet_view packet, void *context) noexcept;
  * raw frames only, keeping protocol parsing and order-book mutation outside
  * the transport layer.
  */
-class TRANSPORT_EXPORT receiver {
+class EXCHANGE_EXPORT receiver {
 public:
 	explicit receiver(receiver_config config = {});
 	~receiver();
@@ -54,20 +54,20 @@ public:
 
 	/// Initialise DPDK EAL, the mbuf pool, and the configured RX queue.
 	/// @p argv must contain DPDK EAL arguments and may be modified by DPDK.
-	[[nodiscard]] TRANSPORT_EXPORT std::expected<void, std::string>
+	[[nodiscard]] EXCHANGE_EXPORT std::expected<void, std::string>
 	initialise(int argc, char **argv);
 
 	/// Poll at most kMaxBurst frames and synchronously dispatch contiguous
 	/// ones. Non-contiguous frames are dropped and counted; every received mbuf
 	/// is released before this call returns.
-	[[nodiscard]] TRANSPORT_EXPORT std::uint16_t poll(packet_handler handler,
+	[[nodiscard]] EXCHANGE_EXPORT std::uint16_t poll(packet_handler handler,
 													  void *context) noexcept;
 
 	/// Stop the port, release the mempool, and clean up the EAL instance.
-	TRANSPORT_EXPORT void shutdown() noexcept;
+	EXCHANGE_EXPORT void shutdown() noexcept;
 
-	[[nodiscard]] TRANSPORT_EXPORT bool is_initialised() const noexcept;
-	[[nodiscard]] TRANSPORT_EXPORT std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT bool is_initialised() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 	dropped_noncontiguous() const noexcept;
 
 	static constexpr std::uint16_t kMaxBurst = 32;

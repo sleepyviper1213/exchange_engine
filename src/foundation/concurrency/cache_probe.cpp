@@ -1,7 +1,8 @@
 #include "cache_probe.hpp"
 
+#include "foundation/config.hpp"
 
-#ifdef _WIN32
+#if EXCHANGE_WINDOWS
 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -11,18 +12,16 @@
 #include <vector>
 #include <windows.h>
 
-#elifdef __APPLE__
+#elif EXCHANGE_APPLE
 #include <sys/sysctl.h>
 #include <sys/types.h>
 
 #include <cstdint>
 #include <initializer_list>
 
-
-#elifdef __linux__
+#elif EXCHANGE_LINUX
 #include <initializer_list>
 #include <unistd.h>
-
 
 #endif
 
@@ -37,7 +36,7 @@ constexpr std::size_t CACHE_SIZE_FALLBACK = 8U * 1024U * 1024U;
 constexpr std::size_t LINE_SIZE_FALLBACK = 64U;
 } // namespace
 
-#ifdef _WIN32
+#if EXCHANGE_WINDOWS
 
 std::size_t last_level_cache_size() noexcept {
 	DWORD len = 0;
@@ -106,7 +105,7 @@ std::size_t cache_line_size() noexcept {
 	return out > 0 ? out : LINE_SIZE_FALLBACK;
 }
 
-#elifdef __APPLE__
+#elif EXCHANGE_APPLE
 
 std::size_t last_level_cache_size() noexcept {
 	// hw.l3cachesize is absent or 0 on Apple silicon, so fall back through the
@@ -130,7 +129,7 @@ std::size_t cache_line_size() noexcept {
 	return LINE_SIZE_FALLBACK;
 }
 
-#elifdef __linux__
+#elif EXCHANGE_LINUX
 
 std::size_t last_level_cache_size() noexcept {
 	for (const int name :

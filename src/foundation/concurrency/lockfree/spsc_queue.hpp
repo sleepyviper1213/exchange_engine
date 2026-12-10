@@ -1,6 +1,6 @@
 #pragma once
 #include "foundation/concurrency/cache.hpp"
-#include "foundation/util/attributes.hpp"
+#include "foundation/config.hpp"
 #include "foundation/util/function_ref.hpp"
 #include "foundation/util/start_lifetime_as.hpp"
 #include "fwd.hpp"
@@ -122,7 +122,7 @@ public:
 	 * @endcode
 	 */
 	template <class... Args>
-	EXCHANGE_HOT EXCHANGE_FLATTEN [[nodiscard]]
+	EXCHANGE_ATTR(hot, flatten, nodiscard("false means the queue was full"))
 	bool try_emplace(Args &&...args) noexcept {
 		const size_t old_write = write_position_local_;
 		if (!has_room(1U)) [[unlikely]]
@@ -163,7 +163,7 @@ public:
 	template <std::ranges::contiguous_range Rg>
 		requires std::ranges::sized_range<Rg> &&
 				 std::convertible_to<std::ranges::range_reference_t<Rg>, T>
-	EXCHANGE_HOT EXCHANGE_FLATTEN [[nodiscard]]
+	EXCHANGE_ATTR(hot, flatten, nodiscard("false means the queue was full"))
 	bool try_emplace_range(Rg &&r) noexcept {
 		const size_t count              = std::ranges::size(r);
 		const size_t old_write_position = write_position_local_;
@@ -243,7 +243,7 @@ public:
 		requires std::ranges::output_range<Rg, T> &&
 				 std::ranges::sized_range<Rg> &&
 				 std::ranges::contiguous_range<Rg>
-	EXCHANGE_HOT EXCHANGE_FLATTEN [[nodiscard]]
+	EXCHANGE_ATTR(hot, flatten, nodiscard("the count is how many moved"))
 	size_t try_dequeue_range(Rg &&out) noexcept {
 		static_assert(std::is_nothrow_move_assignable_v<T>);
 
@@ -325,7 +325,8 @@ public:
 	 * while (std::optional<int> v = q.try_dequeue()) process(*v);
 	 * @endcode
 	 */
-	EXCHANGE_HOT EXCHANGE_FLATTEN [[nodiscard]]
+	EXCHANGE_ATTR(hot, flatten, nodiscard("an empty queue yields nullopt"))
+
 	std::optional<T> try_dequeue() noexcept {
 		const size_t old_read = read_position_local_;
 		if (readable() == 0U) return std::nullopt;
@@ -358,7 +359,8 @@ public:
 	 * for (int v; q.try_dequeue(v);) process(v);   // hot consumer loop
 	 * @endcode
 	 */
-	EXCHANGE_HOT EXCHANGE_FLATTEN [[nodiscard]]
+	EXCHANGE_ATTR(hot, flatten, nodiscard("false means out is untouched"))
+
 	bool try_dequeue(T &out) noexcept {
 		static_assert(std::is_nothrow_move_assignable_v<T>);
 
@@ -417,7 +419,8 @@ public:
 	 * const size_t drained = q.consume_all([&](int &v) noexcept { sink += v;
 	 * });
 	 */
-	EXCHANGE_HOT EXCHANGE_FLATTEN [[nodiscard]]
+	EXCHANGE_ATTR(hot, flatten, nodiscard("the count is how many ran"))
+
 	size_t consume_all(util::function_ref<void(T &) noexcept> fn) noexcept {
 		const size_t old_read = read_position_local_;
 		const size_t count    = readable();

@@ -1,6 +1,6 @@
 #pragma once
 // IWYU pragma: begin_exports
-#include "util/attributes.hpp"
+#include "config.hpp"
 #include "util/counted.hpp"
 #include "util/enum_format.hpp"
 #include "util/inclusive_range.hpp"

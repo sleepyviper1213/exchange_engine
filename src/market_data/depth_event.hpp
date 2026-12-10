@@ -6,7 +6,7 @@
 #include "foundation/util/inclusive_range.hpp"
 #include "fwd.hpp"                 // sequence_t
 #include "l2_book.hpp"
-#include "market_data_export.hpp"
+#include "foundation/config.hpp"
 #include "normalised.hpp"          // book_level, timestamp
 #include "orders/types.hpp" // IWYU pragma: keep - Price/Volume via book_level
 
@@ -61,6 +61,6 @@ struct depth_event {
  *          (or @c depth_reconstructor, which owns both) rather than calling
  *          this on a raw feed.
  */
-MARKET_DATA_EXPORT void apply(l2_book &book, const depth_event &event);
+EXCHANGE_EXPORT void apply(l2_book &book, const depth_event &event);
 
 } // namespace exchange::market_data

@@ -43,7 +43,6 @@ target_link_libraries(risk_management
 	exchange_engine::event
 )
 
-generate_module_export_header(risk_management)
 enable_coverage(risk_management)
 set_warnings(risk_management)
 enable_hardening(risk_management)

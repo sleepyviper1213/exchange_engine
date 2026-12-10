@@ -6,7 +6,7 @@
 // should not compile Boost.Asio to do it.
 
 #include "transport/rest/request.hpp" // IWYU pragma: export - header, find_header
-#include "transport_export.hpp"       // TRANSPORT_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <chrono>
 #include <expected>
@@ -111,7 +111,7 @@ struct failure {
 	/// @brief One line, for a log.
 	/// @note The only member defined out of line - it is the one that needs
 	///       fmt, and this header is included by callers that do not.
-	[[nodiscard]] TRANSPORT_EXPORT std::string message() const;
+	[[nodiscard]] EXCHANGE_EXPORT std::string message() const;
 };
 
 /**

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "types.hpp"
 
 #include <string_view>
@@ -52,28 +52,28 @@ struct isolation {
 	std::vector<core_id> nohz_full;
 
 	/// @brief True when @p id is out of the scheduler's reach.
-	[[nodiscard]] FOUNDATION_EXPORT bool is_isolated(core_id id) const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool is_isolated(core_id id) const noexcept;
 
 	/// @brief True when @p id suppresses its periodic timer interrupt.
-	[[nodiscard]] FOUNDATION_EXPORT bool is_nohz_full(core_id id) const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool is_nohz_full(core_id id) const noexcept;
 
 	/// @brief True when the kernel isolated nothing - the dev-box case, and
 	///        the one where a latency tail is the scheduler's rather than the
 	///        engine's.
-	[[nodiscard]] FOUNDATION_EXPORT bool is_empty() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool is_empty() const noexcept;
 };
 
 /// @brief Read the host's isolation state. Never throws for platform reasons:
 ///        a missing file, an unreadable one or a non-Linux host all yield an
 ///        empty result, the same way @c discover() falls back to a flat
 ///        topology.
-[[nodiscard]] FOUNDATION_EXPORT isolation discover_isolation();
+[[nodiscard]] EXCHANGE_EXPORT isolation discover_isolation();
 
 namespace detail {
 
 // The two parsers are the seam the tests drive - a test cannot boot a kernel,
 // and the formats below are where this goes wrong in practice. They carry
-// FOUNDATION_AUTOTEST_EXPORT for the same reason from_sibling_groups does: exported
+// EXCHANGE_EXPORT for the same reason from_sibling_groups does: exported
 // into a test build, absent from the shipping library's export table.
 
 /// @brief Parse a kernel CPU list - @c "2-5,8", the format both
@@ -91,7 +91,7 @@ namespace detail {
 ///     kernels, and an empty file is what it reads back as on others.
 /// @li a reversed or malformed range yields nothing for that token.
 /// @return Sorted, duplicate-free CPU ids.
-[[nodiscard]] FOUNDATION_AUTOTEST_EXPORT std::vector<core_id>
+[[nodiscard]] EXCHANGE_EXPORT std::vector<core_id>
 parse_cpu_list(std::string_view list);
 
 /// @brief The value of @p key in a @c /proc/cmdline -shaped string, or empty
@@ -101,7 +101,7 @@ parse_cpu_list(std::string_view list);
 /// the @c "nohz_full=..." next to it, nor a vendor's @c "myisolcpus=", so the
 /// match has to begin at a token boundary. Quoted values are not unwrapped -
 /// no CPU list needs quoting.
-[[nodiscard]] FOUNDATION_AUTOTEST_EXPORT std::string_view
+[[nodiscard]] EXCHANGE_EXPORT std::string_view
 cmdline_value(std::string_view cmdline, std::string_view key);
 
 } // namespace detail

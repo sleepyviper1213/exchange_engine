@@ -21,10 +21,10 @@ else()
             "${CMAKE_CXX_COMPILER_ID} ships no libFuzzer runtime.")
 endif()
 
-if(BUILD_SHARED_LIBS)
+if(EXCHANGE_BUILD_SHARED_LIBS)
     message(
         WARNING
-            "EXCHANGE_BUILD_FUZZERS with BUILD_SHARED_LIBS=ON: "
+            "EXCHANGE_BUILD_FUZZERS with EXCHANGE_BUILD_SHARED_LIBS=ON: "
             "coverage inside a Windows DLL does not reach the fuzzer.")
 endif()
 

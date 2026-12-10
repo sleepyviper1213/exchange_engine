@@ -8,7 +8,7 @@
 // closer, the other a pointer to `fclose`. This is the first, for the reason the
 // static_assert below states.
 
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <cstdio>
 #include <filesystem>
@@ -74,7 +74,7 @@ static_assert(sizeof(owned_file) == sizeof(std::FILE *),
  * @note @c std::fopen is deprecated by MSVC and this project builds warnings as
  *       errors, so the platform split has to live somewhere. Once, here.
  */
-[[nodiscard]] FOUNDATION_EXPORT owned_file
+[[nodiscard]] EXCHANGE_EXPORT owned_file
 open_shared(const std::filesystem::path &path, const char *mode);
 
 } // namespace exchange::foundation::util

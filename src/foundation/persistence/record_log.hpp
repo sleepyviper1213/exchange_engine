@@ -15,12 +15,11 @@
 // the same file hold a command journal in one deployment and a book snapshot in
 // the next.
 
-#include "foundation/util/attributes.hpp"
+#include "foundation/config.hpp"
 #include "foundation/util/owned_file.hpp"
 #ifndef __cpp_lib_start_lifetime_as
 #include "foundation/util/start_lifetime_as.hpp"
 #endif
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
 
 #include <array>
 #include <cstddef>
@@ -51,7 +50,7 @@ namespace exchange::foundation::persistence {
  * @note Not for the record log's own writes - @c raw_record_log::sync does this
  *       on the handle it already holds, without the reopen.
  */
-[[nodiscard]] FOUNDATION_EXPORT bool sync_file(const std::filesystem::path &path);
+[[nodiscard]] EXCHANGE_EXPORT bool sync_file(const std::filesystem::path &path);
 
 /**
  * @brief Bytes of preamble before the first record of every log.
@@ -154,7 +153,7 @@ public:
 	 * @post Any torn tail has been truncated away, so the file is a whole
 	 *       number of frames and the next append lands on a boundary.
 	 */
-	[[nodiscard]] FOUNDATION_EXPORT static std::expected<raw_record_log, std::string>
+	[[nodiscard]] EXCHANGE_EXPORT static std::expected<raw_record_log, std::string>
 	open_for_append(const std::filesystem::path &path, std::size_t stride);
 
 	/**
@@ -165,14 +164,14 @@ public:
 	 *       a reader has no business editing the file it is recovering from,
 	 *       and a second reader must see the same thing this one did.
 	 */
-	[[nodiscard]] FOUNDATION_EXPORT static std::expected<raw_record_log, std::string>
+	[[nodiscard]] EXCHANGE_EXPORT static std::expected<raw_record_log, std::string>
 	open_for_read(const std::filesystem::path &path, std::size_t stride);
 
 	raw_record_log(const raw_record_log &)            = delete;
 	raw_record_log &operator=(const raw_record_log &) = delete;
-	FOUNDATION_EXPORT raw_record_log(raw_record_log &&) noexcept;
-	FOUNDATION_EXPORT raw_record_log &operator=(raw_record_log &&) noexcept;
-	FOUNDATION_EXPORT ~raw_record_log();
+	EXCHANGE_EXPORT raw_record_log(raw_record_log &&) noexcept;
+	EXCHANGE_EXPORT raw_record_log &operator=(raw_record_log &&) noexcept;
+	EXCHANGE_EXPORT ~raw_record_log();
 
 	/**
 	 * @brief Make room to frame @p records in one write, allocating if needed.
@@ -189,7 +188,7 @@ public:
 	 *       @c fwrite per chunk instead of one for the batch. It stays correct
 	 * and allocation-free either way; only the write count changes.
 	 */
-	FOUNDATION_EXPORT void reserve(std::size_t records);
+	EXCHANGE_EXPORT void reserve(std::size_t records);
 
 	/**
 	 * @brief Append @p count records from @p data.
@@ -203,7 +202,7 @@ public:
 	 * @note Buffered. This does **not** make anything durable - see @c sync,
 	 *       and the group-commit note on @c record_log.
 	 */
-	[[nodiscard]] FOUNDATION_EXPORT bool append(const void *data, std::size_t count);
+	[[nodiscard]] EXCHANGE_EXPORT bool append(const void *data, std::size_t count);
 
 	/**
 	 * @brief Force everything appended so far all the way to the device.
@@ -217,10 +216,10 @@ public:
 	 *
 	 * @return @c false if either step failed.
 	 */
-	[[nodiscard]] FOUNDATION_EXPORT bool sync();
+	[[nodiscard]] EXCHANGE_EXPORT bool sync();
 
 	/// @brief Whole records currently in the file. A torn tail is not counted.
-	[[nodiscard]] FOUNDATION_EXPORT std::uint64_t count() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t count() const noexcept;
 
 	/**
 	 * @brief Read up to @p count records starting at record @p from.
@@ -233,11 +232,11 @@ public:
 	 * @post A checksum failure has poisoned the log and set @c corrupt_record.
 	 *       Records read *before* it are still returned, because they verified.
 	 */
-	[[nodiscard]] FOUNDATION_EXPORT std::size_t read_at(std::uint64_t from, void *out,
+	[[nodiscard]] EXCHANGE_EXPORT std::size_t read_at(std::uint64_t from, void *out,
 												  std::size_t count);
 
 	/// @brief Whether every operation so far has succeeded.
-	[[nodiscard]] FOUNDATION_EXPORT bool is_good() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool is_good() const noexcept;
 
 	/**
 	 * @brief Which record failed its checksum, if one has.
@@ -251,11 +250,11 @@ public:
 	 *         first is kept - once one record is wrong the log is poisoned and
 	 *         nothing further is read, so there is no second to record.
 	 */
-	[[nodiscard]] FOUNDATION_EXPORT std::optional<std::uint64_t>
+	[[nodiscard]] EXCHANGE_EXPORT std::optional<std::uint64_t>
 	corrupt_record() const noexcept;
 
 	/// @brief The path this log was opened on.
-	[[nodiscard]] FOUNDATION_EXPORT const std::filesystem::path &
+	[[nodiscard]] EXCHANGE_EXPORT const std::filesystem::path &
 	path() const noexcept;
 
 private:

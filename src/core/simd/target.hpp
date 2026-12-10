@@ -8,7 +8,7 @@
 // merely looks unremarkable. These two reads are how a test names the path it
 // exercised and how a benchmark labels the number it produced.
 
-#include "core_export.hpp" // CORE_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <cstddef>
 #include <string_view>
@@ -31,7 +31,7 @@ namespace exchange::core::simd {
  *       the sanitizer presets take: a capability that is not really there is
  *       not offered.
  */
-[[nodiscard]] CORE_EXPORT std::string_view active_target() noexcept;
+[[nodiscard]] EXCHANGE_EXPORT std::string_view active_target() noexcept;
 
 /// @brief Bytes in one vector register on the dispatched target - 16 for SSE2
 ///        and NEON, 32 for AVX2, 64 for AVX-512.
@@ -39,6 +39,6 @@ namespace exchange::core::simd {
 ///       On a scalable target (SVE, RVV) this is the width the hardware
 ///       currently reports rather than a compile-time constant, which is the
 ///       reason it is a function.
-[[nodiscard]] CORE_EXPORT std::size_t register_bytes() noexcept;
+[[nodiscard]] EXCHANGE_EXPORT std::size_t register_bytes() noexcept;
 
 } // namespace exchange::core::simd

@@ -23,7 +23,7 @@
 #include "market_data/depth_event.hpp"
 #include "market_data/feed.hpp" // feed_pull, depth_feed
 #include "market_data/fwd.hpp"
-#include "market_data_export.hpp"
+#include "foundation/config.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -52,11 +52,11 @@ public:
 	 * @param price_decimals Tick precision for the symbol.
 	 * @param qty_decimals Step precision for the symbol.
 	 */
-	MARKET_DATA_EXPORT depth_frame_decoder(int price_decimals,
+	EXCHANGE_EXPORT depth_frame_decoder(int price_decimals,
 										   int qty_decimals);
-	MARKET_DATA_EXPORT ~depth_frame_decoder();
-	MARKET_DATA_EXPORT depth_frame_decoder(depth_frame_decoder &&) noexcept;
-	MARKET_DATA_EXPORT depth_frame_decoder &
+	EXCHANGE_EXPORT ~depth_frame_decoder();
+	EXCHANGE_EXPORT depth_frame_decoder(depth_frame_decoder &&) noexcept;
+	EXCHANGE_EXPORT depth_frame_decoder &
 	operator=(depth_frame_decoder &&) noexcept;
 	depth_frame_decoder(const depth_frame_decoder &)            = delete;
 	depth_frame_decoder &operator=(const depth_frame_decoder &) = delete;
@@ -82,15 +82,15 @@ public:
 	 * Whoever obtains the bytes owns their arrival time, the same division the
 	 * class comment already draws between the route and the meaning.
 	 */
-	[[nodiscard]] MARKET_DATA_EXPORT std::expected<depth_event, feed_status>
+	[[nodiscard]] EXCHANGE_EXPORT std::expected<depth_event, feed_status>
 	decode(std::string_view frame, std::uint64_t position = 0,
 		   foundation::chrono::ingress_time ingress = {});
 
 	/// @brief Frames decoded successfully.
-	[[nodiscard]] MARKET_DATA_EXPORT std::uint64_t frames() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t frames() const noexcept;
 
 	/// @brief Frames that failed to decode.
-	[[nodiscard]] MARKET_DATA_EXPORT std::uint64_t malformed() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t malformed() const noexcept;
 
 private:
 	/// Owned so its structural-index and input buffers amortise across frames -
@@ -148,7 +148,7 @@ public:
 	 * @param price_decimals Tick precision for the symbol.
 	 * @param qty_decimals Step precision for the symbol.
 	 */
-	MARKET_DATA_EXPORT jsonl_depth_feed(std::string_view jsonl,
+	EXCHANGE_EXPORT jsonl_depth_feed(std::string_view jsonl,
 										int price_decimals, int qty_decimals);
 
 	/**
@@ -158,13 +158,13 @@ public:
 	 * @param price_decimals Tick precision for the symbol.
 	 * @param qty_decimals Step precision for the symbol.
 	 */
-	MARKET_DATA_EXPORT jsonl_depth_feed(book_snapshot seed,
+	EXCHANGE_EXPORT jsonl_depth_feed(book_snapshot seed,
 										std::string_view jsonl,
 										int price_decimals, int qty_decimals);
 
-	MARKET_DATA_EXPORT ~jsonl_depth_feed();
-	MARKET_DATA_EXPORT jsonl_depth_feed(jsonl_depth_feed &&) noexcept;
-	MARKET_DATA_EXPORT jsonl_depth_feed &
+	EXCHANGE_EXPORT ~jsonl_depth_feed();
+	EXCHANGE_EXPORT jsonl_depth_feed(jsonl_depth_feed &&) noexcept;
+	EXCHANGE_EXPORT jsonl_depth_feed &
 	operator=(jsonl_depth_feed &&) noexcept;
 	jsonl_depth_feed(const jsonl_depth_feed &)            = delete;
 	jsonl_depth_feed &operator=(const jsonl_depth_feed &) = delete;
@@ -192,7 +192,7 @@ public:
 	 *       drifts from the live path it stands in for. A replay cannot measure
 	 *       a reaction it did not have. @see foundation::chrono::ingress_clock
 	 */
-	[[nodiscard]] MARKET_DATA_EXPORT feed_pull next();
+	[[nodiscard]] EXCHANGE_EXPORT feed_pull next();
 
 	/// @brief Lines consumed so far, 1-based - the position a
 	///        @c feed_stop::malformed reports.

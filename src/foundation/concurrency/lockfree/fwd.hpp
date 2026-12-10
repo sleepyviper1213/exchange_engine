@@ -1,5 +1,5 @@
 #pragma once
-#include "foundation_export.hpp"
+#include "foundation/config.hpp"
 
 #include <cstddef> // std::size_t
 #include <functional>

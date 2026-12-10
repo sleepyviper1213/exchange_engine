@@ -19,7 +19,7 @@
 // coroutine that owns the connection, and anything else asks it. @see
 // docs/directory_layout.md
 
-#include "venue_export.hpp" // VENUE_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <chrono>
 #include <cstdint>
@@ -67,14 +67,14 @@ public:
 	 *       construction, which is startup. Nothing on the request path
 	 *       allocates.
 	 */
-	VENUE_EXPORT explicit weight_budget(
+	EXCHANGE_EXPORT explicit weight_budget(
 		int limit                   = BINANCE_SPOT_WEIGHT_PER_MINUTE,
 		std::chrono::seconds window = std::chrono::seconds{60});
 
 	/// @brief Record @p weight spent at @p when.
 	/// @note A weight of 0 still advances the window, which is why a caller
 	///       that wants only to age the budget can spend nothing.
-	VENUE_EXPORT void spend(int weight, time_point when) noexcept;
+	EXCHANGE_EXPORT void spend(int weight, time_point when) noexcept;
 
 	/**
 	 * @brief Replace the local count with the venue's own, as of @p when.
@@ -93,30 +93,30 @@ public:
 	 *       ages out one full window from now, which again over-counts rather
 	 *       than under-counts.
 	 */
-	VENUE_EXPORT void reconcile(int used, time_point when) noexcept;
+	EXCHANGE_EXPORT void reconcile(int used, time_point when) noexcept;
 
 	/// @brief Weight spent in the window ending at @p when.
-	[[nodiscard]] VENUE_EXPORT int used(time_point when) noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT int used(time_point when) noexcept;
 
 	/// @brief Weight still admissible at @p when; never negative, and
 	///        @c INT_MAX when the budget is unlimited.
-	[[nodiscard]] VENUE_EXPORT int remaining(time_point when) noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT int remaining(time_point when) noexcept;
 
 	/// @brief Whether @p weight fits at @p when.
 	/// @note Ask before sending, not after: the point of the budget is to be
 	///       the thing that decides to wait, rather than the 429 that follows
 	///       not having decided.
-	[[nodiscard]] VENUE_EXPORT bool can_spend(int weight,
+	[[nodiscard]] EXCHANGE_EXPORT bool can_spend(int weight,
 											  time_point when) noexcept;
 
 	/// @brief The configured ceiling, as constructed.
-	[[nodiscard]] VENUE_EXPORT int limit() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT int limit() const noexcept;
 
 	/// @brief The rolling period, as constructed.
-	[[nodiscard]] VENUE_EXPORT std::chrono::seconds window() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::chrono::seconds window() const noexcept;
 
 	/// @brief Whether this budget imposes any ceiling at all.
-	[[nodiscard]] VENUE_EXPORT bool is_unlimited() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool is_unlimited() const noexcept;
 
 private:
 	/// Age the ring forward to @p when, subtracting whatever left the window.

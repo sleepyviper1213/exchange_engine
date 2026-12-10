@@ -3,7 +3,7 @@
 
 #include "orders/types.hpp"
 #include "risk_management/hooks/pre_trade/fwd.hpp"
-#include "session_export.hpp"
+#include "foundation/config.hpp"
 #include "simulation/resting_source.hpp"
 
 #include <optional>
@@ -61,12 +61,12 @@ namespace exchange::session {
  */
 class ledger_view {
 public:
-	SESSION_EXPORT explicit ledger_view(
+	EXCHANGE_EXPORT explicit ledger_view(
 		const risk::hooks::pre_trade::working_ledger &ledger) noexcept;
 
 	/// @brief @p id's side, price and working lots, or nothing if the gate no
 	///        longer counts it as exposure.
-	[[nodiscard]] SESSION_EXPORT
+	[[nodiscard]] EXCHANGE_EXPORT
 		std::optional<simulation::resting_quote>
 		resting(order_id_t id) const noexcept;
 

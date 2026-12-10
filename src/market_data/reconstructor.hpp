@@ -95,7 +95,7 @@ public:
 	 * @return What was done with it. Anything but @c apply leaves @c book()
 	 *         unchanged; @c gap additionally means it is no longer live.
 	 */
-	MARKET_DATA_EXPORT sequence_action on_event(depth_event event);
+	EXCHANGE_EXPORT sequence_action on_event(depth_event event);
 
 	/**
 	 * @brief Seed (or re-seed) from a snapshot, then replay the buffer onto it.
@@ -118,7 +118,7 @@ public:
 	 * @return @c true if the book is now live; @c false if a newer snapshot is
 	 *         needed.
 	 */
-	MARKET_DATA_EXPORT bool on_snapshot(const book_snapshot &snapshot);
+	EXCHANGE_EXPORT bool on_snapshot(const book_snapshot &snapshot);
 
 	/**
 	 * @brief Note that a snapshot fetch is now in flight.
@@ -143,7 +143,7 @@ public:
 	/// @note Abandons any in-flight snapshot: an explicit invalidate means the
 	///       caller decided the world changed underneath it, and a fetch issued
 	///       before that decision is not evidence about the world after it.
-	MARKET_DATA_EXPORT void invalidate() noexcept;
+	EXCHANGE_EXPORT void invalidate() noexcept;
 
 	/// @brief The replica. Meaningful only while @c is_alive().
 	[[nodiscard]] const l2_book &book() const noexcept { return book_; }

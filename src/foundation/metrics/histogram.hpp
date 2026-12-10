@@ -13,7 +13,7 @@
 // coarse, but the coarseness is known and constant, which is what an
 // always-on monitor needs more than a benchmark does.
 
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "fwd.hpp"
 #include "percentile.hpp"
 
@@ -80,10 +80,10 @@ public:
 
 	/// @brief Writer side: record one observation. Whatever unit the reader
 	///        is told to expect - this module always uses nanoseconds.
-	FOUNDATION_EXPORT void record(std::uint64_t value) noexcept;
+	EXCHANGE_EXPORT void record(std::uint64_t value) noexcept;
 
 	/// @brief The largest value bucket @p index can hold.
-	[[nodiscard]] FOUNDATION_EXPORT static std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT static std::uint64_t
 	upper_bound(std::size_t index) noexcept;
 
 	/// @brief A point-in-time read, snapshotted so percentiles are computed
@@ -95,7 +95,7 @@ public:
 		/// @brief The upper bound of the bucket holding the @p p percentile,
 		///        e.g. @c quantile(0.99) for p99. @p q outside [0,1] is
 		///        clamped.
-		[[nodiscard]] FOUNDATION_EXPORT std::uint64_t
+		[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 		quantile(percentile p) const noexcept;
 	};
 
@@ -109,17 +109,17 @@ public:
 	 *          latency distribution, not a quantity anything is reconciled
 	 *          against.
 	 */
-	[[nodiscard]] FOUNDATION_EXPORT snapshot read() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT snapshot read() const noexcept;
 
 	/// @brief Whether every budget passed at construction currently holds,
 	///        each against its own quantile (p99, p99.9, max). A disabled
 	///        budget (0) never fails, and a histogram with no budget at all
 	///        is always healthy - no evidence of a breach, not evidence of
 	///        none.
-	[[nodiscard]] FOUNDATION_EXPORT bool is_healthy() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool is_healthy() const noexcept;
 
 	/// @brief Writer side: every bucket back to zero.
-	FOUNDATION_EXPORT void reset() noexcept;
+	EXCHANGE_EXPORT void reset() noexcept;
 
 private:
 	[[nodiscard]] static std::size_t bucket_of(std::uint64_t value) noexcept;

@@ -79,7 +79,6 @@ target_compile_options(
 target_compile_definitions(foundation PUBLIC
     $<IF:$<CONFIG:Debug>,SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_TRACE,SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_INFO>)
 
-generate_module_export_header(foundation)
 enable_coverage(foundation)
 set_warnings(foundation)
 enable_hardening(foundation)

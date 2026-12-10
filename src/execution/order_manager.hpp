@@ -15,7 +15,7 @@
 #include "orders/order_status.hpp"
 #include "orders/reject_reason.hpp"
 #include "foundation/concurrency/cache.hpp"
-#include "execution_export.hpp" // EXECUTION_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "fwd.hpp"
 #include "orders.hpp"
 #include "record_flag.hpp"      // IWYU pragma: export
@@ -138,11 +138,11 @@ struct order_record {
 
 /// @brief Where the order sits in its lifecycle. @see order_record's class
 /// note.
-[[nodiscard]] EXECUTION_EXPORT OrderStatus
+[[nodiscard]] EXCHANGE_EXPORT OrderStatus
 status(const order_record &record) noexcept;
 
 /// @brief Whether @p record can still fill or be cancelled.
-[[nodiscard]] EXECUTION_EXPORT bool
+[[nodiscard]] EXCHANGE_EXPORT bool
 is_active(const order_record &record) noexcept;
 
 static_assert(std::is_trivially_copyable_v<order_record>,
@@ -251,7 +251,7 @@ public:
 	 *        history fits in what is left. Sized to worst-case live orders; use
 	 *        @c high_water() to find out whether you sized it right.
 	 */
-	EXECUTION_EXPORT explicit order_manager(
+	EXCHANGE_EXPORT explicit order_manager(
 		std::uint32_t capacity = DEFAULT_CAPACITY);
 
 	// Non-copyable, non-movable: handles name slots in *this* table.
@@ -282,7 +282,7 @@ public:
 	 * @param account The participant placing it.
 	 * @return A handle to the new record, LIVE with nothing executed.
 	 */
-	[[nodiscard]] EXECUTION_EXPORT std::expected<order_handle, reject_reason>
+	[[nodiscard]] EXCHANGE_EXPORT std::expected<order_handle, reject_reason>
 	admit(const orders::order &incoming, account_id_t account = 0);
 
 	/**
@@ -295,7 +295,7 @@ public:
 	 * @pre @p h is live and @c 0 < lots <= remaining. An overfill is a caller
 	 *      bug: @c order_state refuses it rather than clamping.
 	 */
-	EXECUTION_EXPORT void apply_fill(order_handle h, quantity_t lots) noexcept;
+	EXCHANGE_EXPORT void apply_fill(order_handle h, quantity_t lots) noexcept;
 
 	/**
 	 * @brief Move the order @p h names to @p price and @p quantity.
@@ -321,7 +321,7 @@ public:
 	 *      or below the executed quantity is a withdrawal, and @c order_book
 	 *      routes it to a cancel before any of this is reached.
 	 */
-	EXECUTION_EXPORT void amend(order_handle h, price_t price,
+	EXCHANGE_EXPORT void amend(order_handle h, price_t price,
 								quantity_t quantity) noexcept;
 
 	/**
@@ -331,7 +331,7 @@ public:
 	 *        @c TIME_IN_FORCE for a dropped IOC remainder.
 	 * @pre @p h is live.
 	 */
-	EXECUTION_EXPORT void
+	EXCHANGE_EXPORT void
 	cancel(order_handle h, reject_reason why = reject_reason::NONE) noexcept;
 
 	/**
@@ -345,27 +345,27 @@ public:
 	 * @pre @p h is live and has executed nothing. An order that traded cannot
 	 * be rejected - it entered the book by definition.
 	 */
-	EXECUTION_EXPORT void reject(order_handle h, reject_reason why) noexcept;
+	EXCHANGE_EXPORT void reject(order_handle h, reject_reason why) noexcept;
 
 	/// @brief The record @p h names, or @c nullptr if the handle is stale or
 	///        null. Live and retired records both answer; only recycling ends
 	///        it.
-	[[nodiscard]] EXECUTION_EXPORT order_record *get(order_handle h) noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT order_record *get(order_handle h) noexcept;
 
 	/// @brief @copydoc get(order_handle)
-	[[nodiscard]] EXECUTION_EXPORT const order_record *
+	[[nodiscard]] EXCHANGE_EXPORT const order_record *
 	get(order_handle h) const noexcept;
 
 	/// @brief A handle for @p id, or a null handle if no record is retained.
-	[[nodiscard]] EXECUTION_EXPORT order_handle
+	[[nodiscard]] EXCHANGE_EXPORT order_handle
 	find(order_id_t id) const noexcept;
 
 	/// @brief The record for @p id, or @c nullptr. @see find
-	[[nodiscard]] EXECUTION_EXPORT const order_record *
+	[[nodiscard]] EXCHANGE_EXPORT const order_record *
 	find_record(order_id_t id) const noexcept;
 
 	/// @brief Whether a record for @p id is retained, live or terminal.
-	[[nodiscard]] EXECUTION_EXPORT bool contains(order_id_t id) const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool contains(order_id_t id) const noexcept;
 
 	/**
 	 * @brief Whether a cancel naming @p id can be applied, and if not, why.
@@ -383,7 +383,7 @@ public:
 	 *         retained - which now means genuinely unknown *or* aged out of
 	 *         history, and those two really are indistinguishable.
 	 */
-	[[nodiscard]] EXECUTION_EXPORT reject_reason
+	[[nodiscard]] EXCHANGE_EXPORT reject_reason
 	cancellable(order_id_t id) const noexcept;
 
 	/// @brief Records the table holds. Fixed for the manager's life.
@@ -428,7 +428,7 @@ public:
 	 *          @c order_book::clear, and the two are cleared together or not at
 	 *          all.
 	 */
-	EXECUTION_EXPORT void clear() noexcept;
+	EXCHANGE_EXPORT void clear() noexcept;
 
 private:
 	/// @brief A record for a slot that holds no order. Id 0 is what marks it -

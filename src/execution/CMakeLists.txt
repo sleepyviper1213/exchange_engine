@@ -36,7 +36,6 @@ target_compile_options(execution PUBLIC
 	$<$<CXX_COMPILER_ID:MSVC>:/wd4251 /wd4275>
 )
 
-generate_module_export_header(execution)
 enable_coverage(execution)
 set_warnings(execution)
 enable_hardening(execution)

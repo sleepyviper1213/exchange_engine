@@ -8,7 +8,7 @@
 #include "options.hpp"          // IWYU pragma: export
 #include "request.hpp"          // IWYU pragma: export
 #include "response.hpp"         // IWYU pragma: export
-#include "transport_export.hpp" // TRANSPORT_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <boost/asio/awaitable.hpp>
 
@@ -32,7 +32,7 @@ namespace exchange::transport::rest {
  *       is not decided here - this function either completes or reports why it
  *       could not, once. @see may_resend for the rule a retrying caller owes.
  */
-TRANSPORT_EXPORT boost::asio::awaitable<response>
+EXCHANGE_EXPORT boost::asio::awaitable<response>
 https_request(std::string host, request req, request_options options = {});
 
 /**
@@ -43,7 +43,7 @@ https_request(std::string host, request req, request_options options = {});
  * @param options Certificate policy and deadline.
  * @return The response body, or why not. @see failure
  */
-TRANSPORT_EXPORT response send(std::string host, request req,
+EXCHANGE_EXPORT response send(std::string host, request req,
 							   request_options options = {});
 
 /**
@@ -59,7 +59,7 @@ TRANSPORT_EXPORT response send(std::string host, request req,
  *       the tree must still run on a machine with no CA bundle installed.
  *       Never send a credential through it. @see tls_verify
  */
-TRANSPORT_EXPORT boost::asio::awaitable<response> https_get(std::string host,
+EXCHANGE_EXPORT boost::asio::awaitable<response> https_get(std::string host,
 															std::string target);
 
 /**
@@ -70,6 +70,6 @@ TRANSPORT_EXPORT boost::asio::awaitable<response> https_get(std::string host,
  * @return The response body, or why not. @see failure
  * @note Unverified, exactly as @ref https_get. @see tls_verify
  */
-TRANSPORT_EXPORT response get(std::string host, std::string target);
+EXCHANGE_EXPORT response get(std::string host, std::string target);
 
 } // namespace exchange::transport::rest

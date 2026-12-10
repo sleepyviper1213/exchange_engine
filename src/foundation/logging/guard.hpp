@@ -1,7 +1,7 @@
 #pragma once
 
 #include "foundation/logging/settings.hpp"
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 
 // The scoped form of init/flush.
 namespace exchange::foundation::logging {
@@ -46,8 +46,8 @@ namespace exchange::foundation::logging {
  */
 class guard {
 public:
-	FOUNDATION_EXPORT explicit guard(const settings &config);
-	FOUNDATION_EXPORT ~guard();
+	EXCHANGE_EXPORT explicit guard(const settings &config);
+	EXCHANGE_EXPORT ~guard();
 
 	// Owns process-wide state, so neither copyable nor movable: two objects
 	// believing they own it is the nested-scope bug above.

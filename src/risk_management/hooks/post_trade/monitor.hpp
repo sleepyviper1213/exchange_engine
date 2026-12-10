@@ -22,7 +22,7 @@
 #include "orders/types.hpp"
 #include "outcome_silence.hpp"
 #include "risk_management/hooks/system/circuit_breaker.hpp"
-#include "risk_management_export.hpp" // RISK_MANAGEMENT_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <cstdint>
 #include <span>
@@ -106,7 +106,7 @@ public:
 	 * @param now Seeds the silence rule, which is the only one that measures
 	 *        from construction rather than from an event.
 	 */
-	RISK_MANAGEMENT_EXPORT
+	EXCHANGE_EXPORT
 	post_trade_monitor(system::circuit_breaker &breaker, symbol_id_t symbol,
 					   const post_trade_limits &limits,
 					   foundation::chrono::monotonic_time now) noexcept;
@@ -135,7 +135,7 @@ public:
 	 * rather than swallowed so a test can pin the boundary; a router ignores it
 	 *         because a trip is already published through the breaker.
 	 */
-	RISK_MANAGEMENT_EXPORT bool
+	EXCHANGE_EXPORT bool
 	on_trades(std::span<const engine::trade> executions,
 			  foundation::chrono::monotonic_time now) noexcept;
 
@@ -149,7 +149,7 @@ public:
 	 *
 	 * @return Whether any rule tripped the breaker on this span.
 	 */
-	RISK_MANAGEMENT_EXPORT bool
+	EXCHANGE_EXPORT bool
 	on_outcomes(std::span<const engine::order_outcome> records,
 				foundation::chrono::monotonic_time now) noexcept;
 
@@ -164,33 +164,33 @@ public:
 	 * events and an absence delivers no callback. Call it from whatever loop
 	 * already runs; a monitor nobody polls simply never fires that one rule.
 	 */
-	RISK_MANAGEMENT_EXPORT bool poll(foundation::chrono::monotonic_time now,
+	EXCHANGE_EXPORT bool poll(foundation::chrono::monotonic_time now,
 									 std::uint32_t working) noexcept;
 
 	// --- what an operator reads --------------------------------------------
 
 	/// @brief The listing this monitor watches.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT symbol_id_t symbol() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT symbol_id_t symbol() const noexcept;
 
 	/// @brief The thresholds in force.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT const post_trade_limits &
+	[[nodiscard]] EXCHANGE_EXPORT const post_trade_limits &
 	limits() const noexcept;
 
 	/// @brief The order-to-trade rule, for its counters.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT const order_trade_ratio &
+	[[nodiscard]] EXCHANGE_EXPORT const order_trade_ratio &
 	ratio() const noexcept;
 
 	/// @brief The burst and run rule, for its counters.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT const fill_burst &
+	[[nodiscard]] EXCHANGE_EXPORT const fill_burst &
 	fills() const noexcept;
 
 	/// @brief The return-path watchdog, for its counters.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT const outcome_silence &
+	[[nodiscard]] EXCHANGE_EXPORT const outcome_silence &
 	silence() const noexcept;
 
 	/// @brief Trips this monitor's three rules have caused between them - the
 	///        number to look at before deciding which one to read.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t trips() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t trips() const noexcept;
 
 private:
 	symbol_id_t symbol_;

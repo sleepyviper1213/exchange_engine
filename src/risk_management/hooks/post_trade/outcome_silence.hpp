@@ -22,7 +22,7 @@
 #include "risk_management/hooks/post_trade/fwd.hpp"
 #include "risk_management/hooks/post_trade/limits.hpp"
 #include "risk_management/hooks/system/circuit_breaker.hpp"
-#include "risk_management_export.hpp" // RISK_MANAGEMENT_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <cstdint>
 
@@ -107,7 +107,7 @@ public:
 	 *        first order anyway - there is no exposure to be silent about - but
 	 *        seeding it keeps @c silence_ns honest from the first reading.
 	 */
-	RISK_MANAGEMENT_EXPORT
+	EXCHANGE_EXPORT
 	outcome_silence(system::circuit_breaker &breaker,
 					const post_trade_limits &limits,
 					foundation::chrono::monotonic_time now) noexcept;
@@ -115,7 +115,7 @@ public:
 	/// @brief An outcome arrived at @p now. Any outcome counts: this is
 	///        evidence the return path is alive, not a measurement of what it
 	///        said.
-	RISK_MANAGEMENT_EXPORT void beat(foundation::chrono::monotonic_time now) noexcept;
+	EXCHANGE_EXPORT void beat(foundation::chrono::monotonic_time now) noexcept;
 
 	/**
 	 * @brief Check for silence as of @p now against @p working orders, and
@@ -128,12 +128,12 @@ public:
 	 *       contract: a re-arm into a condition that still holds does not buy a
 	 *       fresh allowance.
 	 */
-	RISK_MANAGEMENT_EXPORT bool poll(foundation::chrono::monotonic_time now,
+	EXCHANGE_EXPORT bool poll(foundation::chrono::monotonic_time now,
 									 std::uint32_t working) noexcept;
 
 	/// @brief Whether @p working orders are past the timeout as of @p now.
 	///        Always @c false when disabled or when nothing is working.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT bool
+	[[nodiscard]] EXCHANGE_EXPORT bool
 	is_silent(foundation::chrono::monotonic_time now,
 			  std::uint32_t working) const noexcept;
 
@@ -146,24 +146,24 @@ public:
 	 * here keeps @c is_silent a comparison of two durations rather than a
 	 * conversion and a comparison. @see foundation::chrono::engine_clock
 	 */
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 	silence_ns(foundation::chrono::monotonic_time now) const noexcept;
 
 	/// @brief The reading the last outcome was stamped with.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT foundation::chrono::monotonic_time
+	[[nodiscard]] EXCHANGE_EXPORT foundation::chrono::monotonic_time
 	last_outcome() const noexcept;
 
 	/// @brief The silence this rule treats as a dead return path, or
 	///        @c NO_TIMEOUT.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 	timeout_ns() const noexcept;
 
 	/// @brief Outcomes seen since construction.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 	outcomes() const noexcept;
 
 	/// @brief Times this rule has tripped the breaker.
-	[[nodiscard]] RISK_MANAGEMENT_EXPORT std::uint64_t trips() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t trips() const noexcept;
 
 private:
 	system::circuit_breaker *breaker_;

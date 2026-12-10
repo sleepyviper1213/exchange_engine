@@ -10,7 +10,7 @@ namespace exchange::foundation::util {
 using std::function_ref;
 }
 #else
-#include "foundation/util/attributes.hpp"
+#include "foundation/config.hpp"
 
 #include <concepts>
 #include <memory>

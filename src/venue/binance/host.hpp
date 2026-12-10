@@ -51,7 +51,7 @@ struct hosts {
  *          reason @c demo exists: its depth tracks the live order_book while its
  *          balances do not.
  */
-// Header-only and constexpr, so no VENUE_EXPORT: an inline function must not
+// Header-only and constexpr, so no EXCHANGE_EXPORT: an inline function must not
 // be declared dllimport, and a table of four names is worth resolving at
 // compile time rather than through a DLL call.
 [[nodiscard]] constexpr hosts host_for(environment env) noexcept {

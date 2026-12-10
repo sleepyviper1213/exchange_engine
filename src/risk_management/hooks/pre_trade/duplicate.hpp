@@ -15,7 +15,7 @@
 // Exported because the caller is `risk_gate`, a template instantiated in the
 // consumer's own translation unit - the definition lives in duplicate.cpp on
 // this side of the library boundary, so the symbol has to be visible across it.
-#include "risk_management_export.hpp"
+#include "foundation/config.hpp"
 #include "risk_management/hooks/breach.hpp"
 #include "risk_management/hooks/pre_trade/working_ledger.hpp"
 #include "orders/order.hpp"
@@ -53,7 +53,7 @@ namespace exchange::risk::hooks::pre_trade {
  *       give, @c DUPLICATE_ORDER_ID: the gate makes the refusal earlier, and a
  *       client should not be able to tell which boundary answered.
  */
-[[nodiscard]] RISK_MANAGEMENT_EXPORT breach_bits claim(working_ledger &ledger,
+[[nodiscard]] EXCHANGE_EXPORT breach_bits claim(working_ledger &ledger,
 								const engine::orders::order &o) noexcept;
 
 } // namespace exchange::risk::hooks::pre_trade

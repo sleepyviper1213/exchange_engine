@@ -1,6 +1,6 @@
 #pragma once
 
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "fwd.hpp"
 
 #include <cassert>
@@ -38,7 +38,7 @@ public:
 	/// @param blocks_per_slab Blocks carved per system allocation. Larger means
 	///        fewer, bigger system allocations.
 
-	FOUNDATION_AUTOTEST_EXPORT explicit slab(
+	EXCHANGE_EXPORT explicit slab(
 		std::size_t block_size,
 		std::align_val_t block_align = std::align_val_t{alignof(std::max_align_t)},
 		std::size_t blocks_per_slab = 1024);
@@ -46,32 +46,32 @@ public:
 	slab(const slab &)            = delete;
 	slab &operator=(const slab &) = delete;
 
-	FOUNDATION_AUTOTEST_EXPORT ~slab();
+	EXCHANGE_EXPORT ~slab();
 
 	/// @brief Allocate one block (>= the configured block_size, aligned to
 	///        block_align). Never returns nullptr - grows on exhaustion.
-	[[nodiscard]] FOUNDATION_AUTOTEST_EXPORT void *allocate();
+	[[nodiscard]] EXCHANGE_EXPORT void *allocate();
 
 	/// @brief Return a block previously handed out by this Slab.
-	FOUNDATION_AUTOTEST_EXPORT void deallocate(void *block) noexcept;
+	EXCHANGE_EXPORT void deallocate(void *block) noexcept;
 
 	/// @brief Resource-style allocate for allocator<T, Slab>. The request must
 	///        fit a block; a Slab is a single-size-class allocator by design.
-	[[nodiscard]] FOUNDATION_AUTOTEST_EXPORT void *allocate(std::size_t bytes,
+	[[nodiscard]] EXCHANGE_EXPORT void *allocate(std::size_t bytes,
 													  std::align_val_t align);
 
-	FOUNDATION_AUTOTEST_EXPORT void deallocate(void *block, std::size_t /*bytes*/,
+	EXCHANGE_EXPORT void deallocate(void *block, std::size_t /*bytes*/,
 										 std::align_val_t /*align*/) noexcept;
 
 	/// @brief Bytes guaranteed usable per block (>= the requested block_size).
-	[[nodiscard]] FOUNDATION_AUTOTEST_EXPORT std::size_t block_size() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::size_t block_size() const noexcept;
 
 	/// @brief Alignment guaranteed for every block.
-	[[nodiscard]] FOUNDATION_AUTOTEST_EXPORT std::align_val_t
+	[[nodiscard]] EXCHANGE_EXPORT std::align_val_t
 	block_align() const noexcept;
 
 	/// @brief Blocks currently handed out and not yet returned.
-	[[nodiscard]] FOUNDATION_AUTOTEST_EXPORT std::size_t outstanding() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::size_t outstanding() const noexcept;
 
 private:
 	[[nodiscard]] std::size_t slab_bytes() const noexcept;

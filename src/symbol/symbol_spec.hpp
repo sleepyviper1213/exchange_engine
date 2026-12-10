@@ -1,10 +1,9 @@
 #pragma once
 
-#include "foundation/util/attributes.hpp"
+#include "foundation/config.hpp"
 #include "fwd.hpp"
 #include "orders/reject_reason.hpp"
 #include "orders/types.hpp"
-#include "symbol_export.hpp" // SYMBOL_EXPORT (generated)
 
 #include <cstddef>
 #include <cstdint>
@@ -83,26 +82,26 @@ public:
 	 *          client, so a malformed listing is a deployment bug that should
 	 *          fail loudly at startup rather than reject orders all session.
 	 */
-	SYMBOL_EXPORT symbol_spec(symbol_id_t id, std::string_view symbol,
-							  int price_scale, int qty_scale,
-							  scaled_price_delta_t tick_scaled,
-							  scaled_qty_t lot_scaled,
-							  scaled_price_t reference_scaled,
-							  std::int64_t collar_bps = NO_COLLAR);
+	EXCHANGE_EXPORT symbol_spec(symbol_id_t id, std::string_view symbol,
+								int price_scale, int qty_scale,
+								scaled_price_delta_t tick_scaled,
+								scaled_qty_t lot_scaled,
+								scaled_price_t reference_scaled,
+								std::int64_t collar_bps = NO_COLLAR);
 
-	[[nodiscard]] SYMBOL_EXPORT symbol_id_t id() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT symbol_id_t id() const noexcept;
 
-	[[nodiscard]] SYMBOL_EXPORT std::string_view
+	[[nodiscard]] EXCHANGE_EXPORT std::string_view
 	symbol() const noexcept EXCHANGE_LIFETIMEBOUND;
 
-	[[nodiscard]] SYMBOL_EXPORT int price_scale() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT int price_scale() const noexcept;
 
-	[[nodiscard]] SYMBOL_EXPORT int qty_scale() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT int qty_scale() const noexcept;
 
-	[[nodiscard]] SYMBOL_EXPORT scaled_price_delta_t
+	[[nodiscard]] EXCHANGE_EXPORT scaled_price_delta_t
 	tick_scaled() const noexcept;
 
-	[[nodiscard]] SYMBOL_EXPORT scaled_qty_t lot_scaled() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT scaled_qty_t lot_scaled() const noexcept;
 
 	// --- decimal in -------------------------------------------------------
 
@@ -113,12 +112,12 @@ public:
 	 *         exact multiple of the tick, or @c MALFORMED_DECIMAL when it is
 	 *         not positive.
 	 */
-	[[nodiscard]] SYMBOL_EXPORT std::expected<price_t, reject_reason>
+	[[nodiscard]] EXCHANGE_EXPORT std::expected<price_t, reject_reason>
 	price_from_scaled(scaled_price_t price) const noexcept;
 
 	/// @brief The same for quantities, in lots. @c QUANTITY_NOT_ON_LOT off
 	/// grid.
-	[[nodiscard]] SYMBOL_EXPORT std::expected<quantity_t, reject_reason>
+	[[nodiscard]] EXCHANGE_EXPORT std::expected<quantity_t, reject_reason>
 	quantity_from_scaled(scaled_qty_t qty) const noexcept;
 
 	/**
@@ -133,7 +132,7 @@ public:
 	 *
 	 * @return Zero for a non-positive @p qty.
 	 */
-	[[nodiscard]] SYMBOL_EXPORT volume_t
+	[[nodiscard]] EXCHANGE_EXPORT volume_t
 	volume_from_scaled(scaled_qty_t qty) const noexcept;
 
 	/**
@@ -144,22 +143,22 @@ public:
 	 * @c price_scale rather than truncating it - see @c parse_exact_decimal,
 	 * which is where this differs from the market_data parser.
 	 */
-	[[nodiscard]] SYMBOL_EXPORT std::expected<price_t, reject_reason>
+	[[nodiscard]] EXCHANGE_EXPORT std::expected<price_t, reject_reason>
 	price_from_text(std::string_view text) const noexcept;
 
 	/// @brief The same for quantity text, in lots.
-	[[nodiscard]] SYMBOL_EXPORT std::expected<quantity_t, reject_reason>
+	[[nodiscard]] EXCHANGE_EXPORT std::expected<quantity_t, reject_reason>
 	quantity_from_text(std::string_view text) const noexcept;
 
 	// --- decimal out ------------------------------------------------------
 
 	/// @brief Ticks back to a scaled integer, for a report or a market_data
 	///        frame. Exact by construction - every tick count has a decimal.
-	[[nodiscard]] SYMBOL_EXPORT scaled_price_t
+	[[nodiscard]] EXCHANGE_EXPORT scaled_price_t
 	price_to_scaled(price_t ticks) const noexcept;
 
 	/// @brief Lots back to a scaled integer. @see price_to_scaled
-	[[nodiscard]] SYMBOL_EXPORT scaled_qty_t
+	[[nodiscard]] EXCHANGE_EXPORT scaled_qty_t
 	quantity_to_scaled(quantity_t lots) const noexcept;
 
 	// --- money --------------------------------------------------------------
@@ -176,16 +175,17 @@ public:
 	 *
 	 * @note The spec does not know its quote currency; @c usdt_t assumes USDT.
 	 *       Checking the venue's @c quoteAsset is the composition root's job,
-	 *       where the reference data arrives. @see venue::binance::symbol_filters
+	 *       where the reference data arrives. @see
+	 * venue::binance::symbol_filters
 	 */
-	[[nodiscard]] SYMBOL_EXPORT bool has_usdt_grid() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool has_usdt_grid() const noexcept;
 
 	/**
 	 * @brief What @p notional tick-lots are worth, exactly.
 	 * @return Nothing when the listing has no USDT grid, or when the amount
 	 *         would not fit a @c usdt_t.
 	 */
-	[[nodiscard]] SYMBOL_EXPORT std::optional<usdt_t>
+	[[nodiscard]] EXCHANGE_EXPORT std::optional<usdt_t>
 	usdt_from(notional_t notional) const noexcept;
 
 	/**
@@ -199,23 +199,23 @@ public:
 	 *
 	 * @return Nothing when the listing has no USDT grid.
 	 */
-	[[nodiscard]] SYMBOL_EXPORT std::optional<notional_t>
+	[[nodiscard]] EXCHANGE_EXPORT std::optional<notional_t>
 	notional_within(usdt_t amount) const noexcept;
 
 	// --- the price collar, and the array it sizes -------------------------
 
 	/// @brief Whether this listing has a price band at all.
-	[[nodiscard]] SYMBOL_EXPORT bool has_collar() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool has_collar() const noexcept;
 
 	/// @brief Lowest admissible price, in ticks. @c 1 when uncollared (a price
 	///        of 0 ticks is never a valid order).
-	[[nodiscard]] SYMBOL_EXPORT price_t collar_low() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT price_t collar_low() const noexcept;
 
 	/// @brief Highest admissible price, in ticks.
-	[[nodiscard]] SYMBOL_EXPORT price_t collar_high() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT price_t collar_high() const noexcept;
 
 	/// @brief Is @p ticks inside the band?
-	[[nodiscard]] SYMBOL_EXPORT bool
+	[[nodiscard]] EXCHANGE_EXPORT bool
 	within_collar(price_t ticks) const noexcept;
 
 	/**
@@ -233,11 +233,11 @@ public:
 	 * @return Slot count, or 0 when the listing is uncollared and therefore has
 	 *         no bounded price domain to index.
 	 */
-	[[nodiscard]] SYMBOL_EXPORT std::size_t collar_span() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::size_t collar_span() const noexcept;
 
 	/// @brief Byte cost of a price-indexed side holding @p level_bytes per
 	///        slot - @c collar_span() multiplied out, for the decision above.
-	[[nodiscard]] SYMBOL_EXPORT std::size_t
+	[[nodiscard]] EXCHANGE_EXPORT std::size_t
 	indexed_side_bytes(std::size_t level_bytes) const noexcept;
 
 	/**
@@ -245,11 +245,11 @@ public:
 	 * @pre @c within_collar(ticks). Callers reach here after validation, which
 	 *      is where an out-of-band price is turned into a rejection.
 	 */
-	[[nodiscard]] SYMBOL_EXPORT std::size_t
+	[[nodiscard]] EXCHANGE_EXPORT std::size_t
 	tick_index(price_t ticks) const noexcept;
 
 	/// @brief The inverse of @c tick_index.
-	[[nodiscard]] SYMBOL_EXPORT price_t
+	[[nodiscard]] EXCHANGE_EXPORT price_t
 	price_at_index(std::size_t index) const noexcept;
 
 private:
@@ -287,7 +287,7 @@ private:
  * @param scale Fractional digits to scale by. Must be in [0, 18].
  * @return The scaled integer, or @c MALFORMED_DECIMAL.
  */
-[[nodiscard]] SYMBOL_EXPORT std::expected<std::int64_t, reject_reason>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<std::int64_t, reject_reason>
 parse_exact_decimal(std::string_view text, int scale) noexcept;
 
 } // namespace exchange::engine

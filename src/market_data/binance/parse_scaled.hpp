@@ -2,7 +2,7 @@
 // Decimal text to a scaled integer - the one conversion every Binance payload
 // needs and none of them should each own.
 
-#include "market_data_export.hpp" // MARKET_DATA_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <cstdint>
 #include <expected>
@@ -29,7 +29,7 @@ namespace market_data::binance {
  * @return The scaled integer, or a @c core::scaled::parse_error on malformed
  * input.
  */
-[[nodiscard]] MARKET_DATA_EXPORT
+[[nodiscard]] EXCHANGE_EXPORT
 	std::expected<std::int64_t, core::scaled::parse_error>
 	parse_scaled(std::string_view text, int decimals);
 

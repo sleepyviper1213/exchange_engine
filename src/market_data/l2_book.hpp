@@ -1,8 +1,7 @@
 #pragma once
-#include "foundation/util/attributes.hpp"
+#include "foundation/config.hpp"
 #include "depth_sweep.hpp"
 #include "fwd.hpp"
-#include "market_data_export.hpp"
 #include "orders/types.hpp"
 
 #include <cstddef>
@@ -82,7 +81,7 @@ public:
 	 *
 	 * @param max_depth Levels retained per side. Must be positive.
 	 */
-	MARKET_DATA_EXPORT explicit l2_book(std::size_t max_depth = DEFAULT_DEPTH);
+	EXCHANGE_EXPORT explicit l2_book(std::size_t max_depth = DEFAULT_DEPTH);
 
 	/// Move-only: the cells are one owned block, and copying a book is not
 	/// something any call site in the tree wants to do by accident.
@@ -109,7 +108,7 @@ public:
 	 * touch. Depth is what the shift is linear in, which is what @c max_depth
 	 * exists to bound.
 	 */
-	MARKET_DATA_EXPORT void set_level(side_t side, scaled_price_t price,
+	EXCHANGE_EXPORT void set_level(side_t side, scaled_price_t price,
 									  scaled_qty_t volume);
 
 	/**
@@ -135,18 +134,18 @@ public:
 	 *       snapshot has none; one that does would otherwise break the binary
 	 *       search every other operation relies on.
 	 */
-	MARKET_DATA_EXPORT void load(side_t side,
+	EXCHANGE_EXPORT void load(side_t side,
 								 std::span<const price_level> levels);
 
 	/// @brief Drop every level on both sides. The storage stays where it is.
-	MARKET_DATA_EXPORT void clear() noexcept;
+	EXCHANGE_EXPORT void clear() noexcept;
 
 	/// @brief Best (highest) bid price, or std::nullopt if no bids rest.
-	[[nodiscard]] MARKET_DATA_EXPORT std::optional<scaled_price_t>
+	[[nodiscard]] EXCHANGE_EXPORT std::optional<scaled_price_t>
 	best_bid() const noexcept;
 
 	/// @brief Best (lowest) ask price, or std::nullopt if no asks rest.
-	[[nodiscard]] MARKET_DATA_EXPORT std::optional<scaled_price_t>
+	[[nodiscard]] EXCHANGE_EXPORT std::optional<scaled_price_t>
 	best_ask() const noexcept;
 
 	/**
@@ -175,15 +174,15 @@ public:
 	 *          transiently crossed part-way through an event that leaves it
 	 *          perfectly consistent.
 	 */
-	[[nodiscard]] MARKET_DATA_EXPORT bool is_crossed() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool is_crossed() const noexcept;
 
 	/// @brief Aggregate size at @p price on @p side, or 0 if no level rests
 	///        there.
-	[[nodiscard]] MARKET_DATA_EXPORT scaled_qty_t
+	[[nodiscard]] EXCHANGE_EXPORT scaled_qty_t
 	volume_at_price(scaled_price_t price, side_t side) const;
 
 	/// @brief Number of resting levels on @p side.
-	[[nodiscard]] MARKET_DATA_EXPORT std::size_t
+	[[nodiscard]] EXCHANGE_EXPORT std::size_t
 	depth(side_t side) const noexcept;
 
 	/**
@@ -205,11 +204,11 @@ public:
 	 *       whose worst levels were evicted reports less than the venue
 	 *       published, and @c dropped_levels is how that becomes visible.
 	 */
-	[[nodiscard]] MARKET_DATA_EXPORT scaled_qty_t
+	[[nodiscard]] EXCHANGE_EXPORT scaled_qty_t
 	total_volume(side_t side) const noexcept;
 
 	/// @brief The per-side retention cap, fixed at construction.
-	[[nodiscard]] MARKET_DATA_EXPORT std::size_t max_depth() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::size_t max_depth() const noexcept;
 
 	/**
 	 * @brief Levels the window refused or evicted since construction.
@@ -221,7 +220,7 @@ public:
 	 * its feed reports a small and stable number; one climbing steadily is
 	 * throwing away depth its consumers may be reading as zero.
 	 */
-	[[nodiscard]] MARKET_DATA_EXPORT std::uint64_t
+	[[nodiscard]] EXCHANGE_EXPORT std::uint64_t
 	dropped_levels() const noexcept;
 
 	/**
@@ -242,11 +241,11 @@ public:
 	 *       It stays valid for the book's lifetime - the storage never moves -
 	 *       but its @c size() changes as levels come and go.
 	 */
-	[[nodiscard]] MARKET_DATA_EXPORT std::span<const price_level>
+	[[nodiscard]] EXCHANGE_EXPORT std::span<const price_level>
 	bid_levels() const noexcept EXCHANGE_LIFETIMEBOUND;
 
 	/// @brief The ask side, best (lowest) price first. @see bid_levels
-	[[nodiscard]] MARKET_DATA_EXPORT std::span<const price_level>
+	[[nodiscard]] EXCHANGE_EXPORT std::span<const price_level>
 	ask_levels() const noexcept EXCHANGE_LIFETIMEBOUND;
 
 	/**
@@ -281,13 +280,13 @@ public:
 	 * @note Named for the side consumed, matching @c ask_levels rather than the
 	 *       intent of the caller: a *buyer* calls this one.
 	 */
-	[[nodiscard]] MARKET_DATA_EXPORT depth_sweep
+	[[nodiscard]] EXCHANGE_EXPORT depth_sweep
 	sweep_asks(scaled_qty_t size) const noexcept;
 
 	/// @brief What taking @p size from the bids would cost - the seller's side.
 	/// @see sweep_asks for everything the two share, which is everything but
 	///      the direction prices get worse in.
-	[[nodiscard]] MARKET_DATA_EXPORT depth_sweep
+	[[nodiscard]] EXCHANGE_EXPORT depth_sweep
 	sweep_bids(scaled_qty_t size) const noexcept;
 
 	/**
@@ -304,13 +303,13 @@ public:
 	 *       counts the live ones - it is 0 on a freshly constructed book of any
 	 *       depth.
 	 */
-	[[nodiscard]] MARKET_DATA_EXPORT std::size_t size() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT std::size_t size() const noexcept;
 
 	/// @brief True when no level rests on either side - @c size() @c == @c 0.
 	/// @note A book that has been @c clear()ed is empty; so is one whose every
 	///       level went to size 0 on the wire, since an absent price and a
 	///       zero-size price are the same state here.
-	[[nodiscard]] MARKET_DATA_EXPORT bool is_empty() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool is_empty() const noexcept;
 
 
 private:

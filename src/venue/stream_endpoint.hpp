@@ -12,7 +12,7 @@
 // is what lets `market_data/` depend on it without acquiring one. @see
 // docs/directory_layout.md
 
-#include "venue_export.hpp" // VENUE_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <string>
 

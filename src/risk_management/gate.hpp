@@ -3,7 +3,7 @@
 // gateway.
 
 #include "foundation/chrono/clock.hpp"
-#include "foundation/util/attributes.hpp"
+#include "foundation/config.hpp"
 #include "event/command.hpp"
 #include "event/command_sink.hpp"
 #include "fwd.hpp"

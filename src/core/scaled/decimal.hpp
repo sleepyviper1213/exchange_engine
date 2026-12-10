@@ -8,7 +8,7 @@
 // the only property that matters here - a price rendered even slightly wrong is
 // an order at a price nobody asked for.
 
-#include "core_export.hpp"
+#include "foundation/config.hpp"
 
 #include <cstdint>
 #include <string>
@@ -33,7 +33,7 @@ namespace exchange::core::scaled {
  * @note Integer arithmetic throughout. No @c double appears anywhere on the
  *       order path, here least of all.
  */
-[[nodiscard]] CORE_EXPORT std::string to_decimal(std::int64_t scaled,
+[[nodiscard]] EXCHANGE_EXPORT std::string to_decimal(std::int64_t scaled,
 												 int scale);
 
 } // namespace exchange::core::scaled

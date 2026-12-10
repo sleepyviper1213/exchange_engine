@@ -16,7 +16,7 @@
 // communication, not execution.
 
 #include "foundation/util/enum_format.hpp"
-#include "event_export.hpp" // EVENT_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "fwd.hpp"
 #include "orders/outcome.hpp"
 #include "orders/trade.hpp"
@@ -83,33 +83,33 @@ public:
 	 * the active member agreeing. Nothing reads a default-constructed event -
 	 * the dispatcher only ever looks at the prefix a dequeue filled.
 	 */
-	EVENT_EXPORT engine_event() noexcept;
+	EXCHANGE_EXPORT engine_event() noexcept;
 
 	/// @brief The execution a TRADE carries.
 	/// @pre @c kind is @c event_kind::TRADE. Reading the wrong arm of a union
 	///      is undefined behaviour rather than a wrong value. Checked by
 	///      @c assert, so only where @c NDEBUG is absent - @c enable_hardening
 	///      does not undefine it.
-	[[nodiscard]] EVENT_EXPORT const engine::trade &as_trade() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT const engine::trade &as_trade() const noexcept;
 
 	/// @brief The lifecycle record an OUTCOME carries.
 	/// @pre @c kind is @c event_kind::OUTCOME.
-	[[nodiscard]] EVENT_EXPORT const engine::order_outcome &
+	[[nodiscard]] EXCHANGE_EXPORT const engine::order_outcome &
 	as_outcome() const noexcept;
 
 	/// @brief Stamp @p execution as belonging to @p symbol.
-	[[nodiscard]] EVENT_EXPORT static engine_event
+	[[nodiscard]] EXCHANGE_EXPORT static engine_event
 	of(symbol_id_t symbol, const engine::trade &execution) noexcept;
 
 	/// @brief Stamp @p record as belonging to @p symbol.
-	[[nodiscard]] EVENT_EXPORT static engine_event
+	[[nodiscard]] EXCHANGE_EXPORT static engine_event
 	of(symbol_id_t symbol, const engine::order_outcome &record) noexcept;
 
-	EVENT_EXPORT bool operator==(const engine_event &other) const noexcept;
+	EXCHANGE_EXPORT bool operator==(const engine_event &other) const noexcept;
 
-	[[nodiscard]] EVENT_EXPORT symbol_id_t symbol() const;
+	[[nodiscard]] EXCHANGE_EXPORT symbol_id_t symbol() const;
 
-	[[nodiscard]] EVENT_EXPORT event_kind kind() const;
+	[[nodiscard]] EXCHANGE_EXPORT event_kind kind() const;
 
 private:
 	symbol_id_t symbol_; ///< the listing this event belongs to; the routing key

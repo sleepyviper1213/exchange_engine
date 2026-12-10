@@ -21,7 +21,6 @@ target_compile_options(strategy PUBLIC
     $<$<CXX_COMPILER_ID:MSVC>:/wd4251 /wd4275>
 )
 
-generate_module_export_header(strategy)
 enable_coverage(strategy)
 set_warnings(strategy)
 enable_hardening(strategy)

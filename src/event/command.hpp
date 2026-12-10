@@ -3,7 +3,7 @@
 #include "../orders/order.hpp"
 #include "../orders/types.hpp"
 #include "command_type.hpp"
-#include "event_export.hpp" // EVENT_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "fwd.hpp"
 
 #include <cassert>
@@ -62,29 +62,29 @@ struct command {
 	 * so only where @c NDEBUG is absent - @c enable_hardening does not undefine
 	 * it, and an optimised build trusts the caller.
 	 */
-	[[nodiscard]] EVENT_EXPORT const order &as_place() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT const order &as_place() const noexcept;
 
 	/// @brief The order id a CANCEL names. @pre @c type is @c
 	/// command_type::CANCEL.
-	[[nodiscard]] EVENT_EXPORT order_id_t as_cancel() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT order_id_t as_cancel() const noexcept;
 
 	/// @brief The side/price/size an ADD or REDUCE carries.
 	/// @pre @c type is @c command_type::ADD or @c command_type::REDUCE.
-	[[nodiscard]] EVENT_EXPORT const level_change &as_level() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT const level_change &as_level() const noexcept;
 
 	/// @brief The id/price/quantity a MODIFY carries.
 	/// @pre @c type is @c command_type::MODIFY.
-	[[nodiscard]] EVENT_EXPORT const amendment &as_modify() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT const amendment &as_modify() const noexcept;
 
 	/// @brief Place @p o. The symbol is taken from @c order::symbol_id, which
 	/// is
 	///        where a validated order already records it.
-	EVENT_EXPORT static command place(const order &o) noexcept;
-	EVENT_EXPORT static command cancel(symbol_id_t symbol,
+	EXCHANGE_EXPORT static command place(const order &o) noexcept;
+	EXCHANGE_EXPORT static command cancel(symbol_id_t symbol,
 									   order_id_t id) noexcept;
-	EVENT_EXPORT static command add(symbol_id_t symbol, side_t side,
+	EXCHANGE_EXPORT static command add(symbol_id_t symbol, side_t side,
 									price_t price, quantity_t volume) noexcept;
-	EVENT_EXPORT static command reduce(symbol_id_t symbol, side_t side,
+	EXCHANGE_EXPORT static command reduce(symbol_id_t symbol, side_t side,
 									   price_t price,
 									   quantity_t volume) noexcept;
 
@@ -94,7 +94,7 @@ struct command {
 	/// amendment names an order id and nothing else about where that order
 	/// lives, so there is no second copy of the listing for the two to disagree
 	/// about. @see amendment
-	EVENT_EXPORT static command modify(symbol_id_t symbol,
+	EXCHANGE_EXPORT static command modify(symbol_id_t symbol,
 									   const amendment &change) noexcept;
 
 private:

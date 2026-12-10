@@ -11,7 +11,7 @@
 
 #include "depth_speed.hpp"           // IWYU pragma: export
 #include "fwd.hpp"
-#include "market_data_export.hpp"
+#include "foundation/config.hpp"
 #include "venue/environment.hpp"     // IWYU pragma: export
 #include "venue/http_endpoint.hpp"   // IWYU pragma: export
 #include "venue/stream_endpoint.hpp" // IWYU pragma: export
@@ -44,7 +44,7 @@ namespace exchange::market_data::binance {
  *        path is pointed at - testnet keeps its own book. @see host_for
  * @return The endpoint to hand to @c transport::ws::capture.
  */
-[[nodiscard]] MARKET_DATA_EXPORT venue::stream_endpoint
+[[nodiscard]] EXCHANGE_EXPORT venue::stream_endpoint
 diff_depth_stream(std::string_view symbol,
 				  depth_speed speed      = depth_speed::every_100ms,
 				  venue::environment env = venue::environment::production);
@@ -68,7 +68,7 @@ diff_depth_stream(std::string_view symbol,
  *       @c \@aggTrade. @see trade_message for why the finer feed is the one
  *       this tree decodes.
  */
-[[nodiscard]] MARKET_DATA_EXPORT venue::stream_endpoint
+[[nodiscard]] EXCHANGE_EXPORT venue::stream_endpoint
 trade_stream(std::string_view symbol,
 			 venue::environment env = venue::environment::production);
 
@@ -79,7 +79,7 @@ trade_stream(std::string_view symbol,
  * @param limit Number of levels per side to request.
  * @return The endpoint to hand to @c transport::rest::get.
  */
-[[nodiscard]] MARKET_DATA_EXPORT venue::http_endpoint depth_snapshot_endpoint(
+[[nodiscard]] EXCHANGE_EXPORT venue::http_endpoint depth_snapshot_endpoint(
 	std::string_view symbol, int limit,
 	venue::environment env = venue::environment::production);
 

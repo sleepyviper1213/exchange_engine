@@ -1,5 +1,5 @@
 #pragma once
-#include "foundation_export.hpp" // FOUNDATION_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "fwd.hpp"
 #include "arena.hpp"
 
@@ -26,14 +26,14 @@ namespace exchange::foundation::memory {
  */
 class malloc_resource {
 public:
-	[[nodiscard]] FOUNDATION_AUTOTEST_EXPORT void *allocate(std::size_t bytes, std::align_val_t align);
+	[[nodiscard]] EXCHANGE_EXPORT void *allocate(std::size_t bytes, std::align_val_t align);
 
-	FOUNDATION_AUTOTEST_EXPORT void deallocate(void *price, std::size_t bytes,
+	EXCHANGE_EXPORT void deallocate(void *price, std::size_t bytes,
 					std::align_val_t align) noexcept;
 };
 
 /// @brief The process-wide malloc_resource instance (stateless, so shared).
-[[nodiscard]] FOUNDATION_AUTOTEST_EXPORT malloc_resource &default_resource() noexcept;
+[[nodiscard]] EXCHANGE_EXPORT malloc_resource &default_resource() noexcept;
 
 /**
  * @brief Adapts an Arena to the resource interface.
@@ -50,12 +50,12 @@ public:
 	arena_resource &operator=(const arena_resource &) = default;
 	arena_resource &operator=(arena_resource &&)      = default;
 
-	FOUNDATION_AUTOTEST_EXPORT explicit arena_resource(arena &arena) noexcept;
+	EXCHANGE_EXPORT explicit arena_resource(arena &arena) noexcept;
 
-	[[nodiscard]] FOUNDATION_AUTOTEST_EXPORT void *allocate(std::size_t bytes,
+	[[nodiscard]] EXCHANGE_EXPORT void *allocate(std::size_t bytes,
 								 std::align_val_t align) const noexcept;
 
-	FOUNDATION_AUTOTEST_EXPORT void deallocate(void *price, std::size_t bytes,
+	EXCHANGE_EXPORT void deallocate(void *price, std::size_t bytes,
 					std::align_val_t align) const noexcept;
 
 private:

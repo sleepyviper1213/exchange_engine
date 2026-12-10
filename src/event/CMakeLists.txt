@@ -21,7 +21,6 @@ target_compile_options(event PUBLIC
 	$<$<CXX_COMPILER_ID:MSVC>:/wd4251 /wd4275>
 )
 
-generate_module_export_header(event)
 enable_coverage(event)
 set_warnings(event)
 enable_hardening(event)

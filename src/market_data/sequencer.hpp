@@ -30,7 +30,7 @@
 // book to give the whole procedure.
 
 #include "foundation/util/inclusive_range.hpp"
-#include "market_data_export.hpp"
+#include "foundation/config.hpp"
 #include "fwd.hpp"
 #include "sequencer_state.hpp" // IWYU pragma: export
 
@@ -92,7 +92,7 @@ public:
 	 * @param sequence The range the event covers.
 	 * @return What the caller must do with the event.
 	 */
-	[[nodiscard]] MARKET_DATA_EXPORT sequence_action
+	[[nodiscard]] EXCHANGE_EXPORT sequence_action
 	observe(foundation::util::inclusive_range<sequence_t> sequence) noexcept;
 
 	/**
@@ -104,7 +104,7 @@ public:
 	 * how a gap is repaired, and how a periodic re-sync works.
 	 * @param snapshot_sequence The snapshot's last covered sequence number.
 	 */
-	MARKET_DATA_EXPORT void seed(sequence_t snapshot_sequence) noexcept;
+	EXCHANGE_EXPORT void seed(sequence_t snapshot_sequence) noexcept;
 
 	/**
 	 * @brief Declare the local book stale and require a new snapshot.
@@ -113,24 +113,24 @@ public:
 	 * decode failure that dropped a frame, a consumer that fell behind. Not
 	 * counted as a gap: the sequence numbers never said anything was wrong.
 	 */
-	MARKET_DATA_EXPORT void invalidate() noexcept;
+	EXCHANGE_EXPORT void invalidate() noexcept;
 
 	/// @brief Whether the book is seeded and in sequence.
-	[[nodiscard]] MARKET_DATA_EXPORT sync_state state() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT sync_state state() const noexcept;
 
 	/// @brief Whether events currently apply straight to the book.
-	[[nodiscard]] MARKET_DATA_EXPORT bool is_streaming() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT bool is_streaming() const noexcept;
 
 	/// @brief Last sequence number applied (or seeded); 0 before the first
 	/// seed.
-	[[nodiscard]] MARKET_DATA_EXPORT sequence_t last_sequence() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT sequence_t last_sequence() const noexcept;
 
 	/// @brief The sequence number the next event must cover. Meaningful only
 	///        while @c streaming.
-	[[nodiscard]] MARKET_DATA_EXPORT sequence_t expected_sequence() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT sequence_t expected_sequence() const noexcept;
 
 	/// @brief Running counts of the decisions made so far.
-	[[nodiscard]] MARKET_DATA_EXPORT const sequencer_stats &stats() const noexcept;
+	[[nodiscard]] EXCHANGE_EXPORT const sequencer_stats &stats() const noexcept;
 
 private:
 	sequencer_stats stats_{};

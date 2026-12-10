@@ -1,6 +1,6 @@
 #pragma once
 
-#include "foundation_export.hpp"
+#include "foundation/config.hpp"
 
 #include <cstddef>
 #include <memory>

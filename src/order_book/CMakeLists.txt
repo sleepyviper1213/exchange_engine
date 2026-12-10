@@ -38,7 +38,6 @@ target_compile_options(order_book PUBLIC
 	$<$<CXX_COMPILER_ID:MSVC>:/wd4251 /wd4275>
 )
 
-generate_module_export_header(order_book)
 enable_coverage(order_book)
 set_warnings(order_book)
 enable_hardening(order_book)

@@ -21,7 +21,6 @@ target_compile_options(orders PUBLIC
     $<$<CXX_COMPILER_ID:MSVC>:/wd4251 /wd4275>
 )
 
-generate_module_export_header(orders)
 enable_coverage(orders)
 set_warnings(orders)
 enable_hardening(orders)

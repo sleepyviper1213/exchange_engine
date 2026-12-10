@@ -25,7 +25,6 @@ target_link_libraries(
 
 set_source_files_properties(simd/ladder.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
 
-generate_module_export_header(core)
 enable_coverage(core)
 set_warnings(core)
 enable_hardening(core)

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "orders_export.hpp"
+#include "foundation/config.hpp"
 
 #include <cstdint>
 
@@ -10,7 +10,7 @@
 // convention here leaves no other way to tell them apart.
 namespace exchange::engine::orders {
 
-struct ORDERS_EXPORT order;
+struct EXCHANGE_EXPORT order;
 struct amendment;
 
 struct stop_order;

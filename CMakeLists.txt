@@ -7,10 +7,8 @@ project(
 
 include(cmake/ProjectOptions.cmake)
 include(cmake/Dependencies.cmake)
-include(cmake/ExportHeaders.cmake)
 include(cmake/Coverage.cmake)
 include(cmake/Packaging.cmake)
-include(cmake/ExportHeaders.cmake)
 
 add_subdirectory(configured_files)
 add_subdirectory(src)

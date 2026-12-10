@@ -12,7 +12,7 @@
 #include "foundation/util/function_ref.hpp"
 #include "fwd.hpp"
 #include "orders/types.hpp"
-#include "risk_management_export.hpp"
+#include "foundation/config.hpp"
 
 namespace exchange::risk {
 struct risk_limits;
@@ -28,7 +28,7 @@ namespace exchange::risk::hooks::system {
  * the floor - the floor is the last admissible value, not the first refused
  *         one.
  */
-[[nodiscard]] RISK_MANAGEMENT_EXPORT bool
+[[nodiscard]] EXCHANGE_EXPORT bool
 through_floor(notional_t pnl, const risk_limits &limits) noexcept;
 
 /**
@@ -61,7 +61,7 @@ through_floor(notional_t pnl, const risk_limits &limits) noexcept;
  *       print. Recovering does not re-arm it either: coming back above the
  * floor means the position moved, not that anybody decided to keep trading.
  */
-RISK_MANAGEMENT_EXPORT bool trip_on_drawdown(
+EXCHANGE_EXPORT bool trip_on_drawdown(
 	circuit_breaker &breaker, const risk_limits &limits,
 	foundation::util::function_ref<notional_t() const noexcept> pnl_now) noexcept;
 

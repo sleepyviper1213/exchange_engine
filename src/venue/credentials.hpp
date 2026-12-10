@@ -7,7 +7,7 @@
 // The composition root reads it and hands the result down. @see
 // app/credentials_option.hpp
 
-#include "venue_export.hpp" // VENUE_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <string>
 #include <string_view>
@@ -42,7 +42,7 @@ struct credentials {
 	 * wrong account, which is the only question a log has to answer about a
 	 * credential. Never touches @c secret.
 	 */
-	[[nodiscard]] VENUE_EXPORT std::string fingerprint() const;
+	[[nodiscard]] EXCHANGE_EXPORT std::string fingerprint() const;
 };
 
 /**

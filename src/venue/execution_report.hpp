@@ -21,7 +21,7 @@
 
 #include "foundation/util/enum_format.hpp"
 #include "orders/side.hpp"
-#include "venue_export.hpp" // VENUE_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <cstdint>
 #include <optional>

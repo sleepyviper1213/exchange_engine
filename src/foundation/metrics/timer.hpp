@@ -14,7 +14,7 @@
 
 
 #include "fwd.hpp"
-#include "foundation_export.hpp"
+#include "foundation/config.hpp"
 #include <chrono>
 
 namespace exchange::foundation::metrics {
@@ -31,14 +31,14 @@ namespace exchange::foundation::metrics {
  */
 class scoped_timer {
 public:
-	FOUNDATION_EXPORT explicit scoped_timer(histogram &target) noexcept;
+	EXCHANGE_EXPORT explicit scoped_timer(histogram &target) noexcept;
 
 	scoped_timer(const scoped_timer &)            = delete;
 	scoped_timer &operator=(const scoped_timer &) = delete;
 	scoped_timer(scoped_timer &&)                 = delete;
 	scoped_timer &operator=(scoped_timer &&)      = delete;
 
-	FOUNDATION_EXPORT ~scoped_timer();
+	EXCHANGE_EXPORT ~scoped_timer();
 
 private:
 	histogram *target_;

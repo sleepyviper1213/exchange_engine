@@ -10,7 +10,7 @@
 // the digit run with SWAR - eight ASCII digits validated and folded per 64-bit
 // word - falling back to a scalar tail. See fixed_point.cpp for the SSE
 // variant.
-#include "core_export.hpp"
+#include "foundation/config.hpp"
 #include "parse_error.hpp"
 
 #include <cstdint>
@@ -34,7 +34,7 @@ namespace exchange::core::scaled {
  * @param scale Number of fractional digits to scale by; must be @c >= 0.
  * @return The scaled integer, or a @c parse_error on malformed input.
  */
-[[nodiscard]] CORE_EXPORT std::expected<std::int64_t, parse_error>
+[[nodiscard]] EXCHANGE_EXPORT std::expected<std::int64_t, parse_error>
 parse_fixed_point(std::string_view text, int scale) noexcept;
 
 } // namespace exchange::core::scaled

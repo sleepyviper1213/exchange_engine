@@ -1,6 +1,6 @@
 #pragma once
 #include "fwd.hpp"
-#include "orders_export.hpp" // ORDERS_EXPORT (generated)
+#include "foundation/config.hpp"
 #include "order_state.hpp"
 #include "orders/types.hpp"
 #include "outcome_type.hpp"      // IWYU pragma: export
@@ -64,28 +64,28 @@ struct order_outcome {
 	trade_id_t trade_id = 0;
 
 	/// @brief The book accepted @p id; nothing executed yet.
-	[[nodiscard]] ORDERS_EXPORT static order_outcome
+	[[nodiscard]] EXCHANGE_EXPORT static order_outcome
 	accepted(order_id_t id, quantity_t quantity) noexcept;
 
 	/// @brief @p id never entered the book.
-	[[nodiscard]] ORDERS_EXPORT static order_outcome
+	[[nodiscard]] EXCHANGE_EXPORT static order_outcome
 	rejected(order_id_t id, reject_reason reason, quantity_t quantity) noexcept;
 
 	/// @brief Quantity executed against @p id by execution @p trade, leaving it
 	///        in @p state.
 	/// @param trade The @c trade::id of the print this fill is one side of, so
 	///        a client can price the fill it is being told about.
-	[[nodiscard]] ORDERS_EXPORT static order_outcome
+	[[nodiscard]] EXCHANGE_EXPORT static order_outcome
 	fill(order_id_t id, const order_state &state, trade_id_t trade) noexcept;
 
 	/// @brief @p id's remainder was withdrawn, leaving it in @p state.
 	/// @param reason NONE for a client cancel, TIME_IN_FORCE for an IOC drop.
-	[[nodiscard]] ORDERS_EXPORT static order_outcome
+	[[nodiscard]] EXCHANGE_EXPORT static order_outcome
 	cancelled(order_id_t id, const order_state &state,
 			  reject_reason reason = reject_reason::NONE) noexcept;
 
 	/// @brief A cancel request for @p id could not be applied.
-	[[nodiscard]] ORDERS_EXPORT static order_outcome
+	[[nodiscard]] EXCHANGE_EXPORT static order_outcome
 	cancel_rejected(order_id_t id, reject_reason reason) noexcept;
 
 	/// @brief @p id's price or quantity was changed, leaving it in @p state.
@@ -93,11 +93,11 @@ struct order_outcome {
 	/// Emitted before whatever the amendment causes, the way ACCEPTED is: a
 	/// repriced order re-crosses the book, and the FILLs that follow are the
 	/// consequence of the change this record announces.
-	[[nodiscard]] ORDERS_EXPORT static order_outcome
+	[[nodiscard]] EXCHANGE_EXPORT static order_outcome
 	modified(order_id_t id, const order_state &state) noexcept;
 
 	/// @brief An amendment naming @p id could not be applied.
-	[[nodiscard]] ORDERS_EXPORT static order_outcome
+	[[nodiscard]] EXCHANGE_EXPORT static order_outcome
 	modify_rejected(order_id_t id, reject_reason reason) noexcept;
 
 	bool operator==(const order_outcome &) const noexcept = default;

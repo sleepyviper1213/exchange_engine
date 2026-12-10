@@ -1,6 +1,6 @@
 #pragma once
 
-#include "foundation_export.hpp"
+#include "foundation/config.hpp"
 
 namespace exchange::foundation::memory {
 #ifdef EXCHANGE_WITH_NUMA

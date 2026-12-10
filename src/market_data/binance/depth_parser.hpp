@@ -10,7 +10,7 @@
 #include "depth_update_meta.hpp"
 #include "fwd.hpp"
 #include "market_data/l2_book.hpp"
-#include "market_data_export.hpp" // MARKET_DATA_EXPORT (generated)
+#include "foundation/config.hpp"
 
 #include <expected>
 #include <string_view>
@@ -35,8 +35,8 @@ namespace exchange::market_data::binance {
  */
 class depth_parser {
 public:
-	MARKET_DATA_EXPORT depth_parser();
-	MARKET_DATA_EXPORT ~depth_parser();
+	EXCHANGE_EXPORT depth_parser();
+	EXCHANGE_EXPORT ~depth_parser();
 	/**
 	 * @brief Not copyable, and with @c foundation::util::indirect that is now a
 	 *        decision rather than a consequence.
@@ -63,8 +63,8 @@ public:
 	 * @post The moved-from object owns no @c impl. @see
 	 * indirect::valueless_after_move
 	 */
-	MARKET_DATA_EXPORT depth_parser(depth_parser &&) noexcept;
-	MARKET_DATA_EXPORT depth_parser &operator=(depth_parser &&) noexcept;
+	EXCHANGE_EXPORT depth_parser(depth_parser &&) noexcept;
+	EXCHANGE_EXPORT depth_parser &operator=(depth_parser &&) noexcept;
 
 	/**
 	 * @brief Parse a REST depth snapshot, reusing this parser's buffers.
@@ -101,7 +101,7 @@ public:
 	 * @return The update's ids/time, or an error message on malformed input.
 	 * @warning Not atomic (see @c apply_binance_depth_update).
 	 */
-	[[nodiscard]] MARKET_DATA_EXPORT
+	[[nodiscard]] EXCHANGE_EXPORT
 		std::expected<depth_update_meta, depth_parse_error>
 		apply_update(l2_book &book, std::string_view json, int priceDecimals,
 					 int qtyDecimals);

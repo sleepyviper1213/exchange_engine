@@ -24,7 +24,6 @@ target_link_libraries(venue
     OpenSSL::Crypto
 )
 
-generate_module_export_header(venue)
 enable_coverage(venue)
 set_warnings(venue)
 enable_hardening(venue)
