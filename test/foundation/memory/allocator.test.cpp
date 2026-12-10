@@ -27,6 +27,8 @@ TEST(Allocator, RebindProducesSameResourceAllocatorForU) {
 
 TEST(Allocator, DrivesStdVectorOffTheDefaultHeap) {
 	std::vector<int, allocator<int>> v;
+	// Deliberately unreserved: the growth is what the test exercises.
+	// NOLINTNEXTLINE(performance-inefficient-vector-operation)
 	for (int i = 0; i < 1000; ++i) v.push_back(i);
 	// Data survives the reallocations the growth triggered.
 	int expected = 0;
