@@ -30,24 +30,42 @@ namespace exchange::foundation::concurrency {
  * of the edge share, so the synchronisation is described to TSan explicitly.
  * Outside TSan they are exactly the fence.
  *
- * The builtin is used rather than @c std::atomic_thread_fence so the
+ * Under TSan the builtin is used rather than @c std::atomic_thread_fence so the
  * diagnostic lands in this file, where it can be silenced, and not inside
- * libstdc++'s @c atomic_base.h.
+ * libstdc++'s @c atomic_base.h; MSVC has no such builtin and never runs TSan.
  */
+namespace detail {
+
 #if defined(__GNUC__) && !defined(__clang__) && defined(EXCHANGE_TSAN_ENABLED)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wtsan"
 #endif
 
+inline void hardware_fence(std::memory_order order) noexcept {
+#ifdef EXCHANGE_TSAN_ENABLED
+	// The values of std::memory_order are the __ATOMIC_* constants on both
+	// libstdc++ and libc++; MSVC never reaches this branch.
+	__atomic_thread_fence(static_cast<int>(order));
+#else
+	std::atomic_thread_fence(order);
+#endif
+}
+
+#if defined(__GNUC__) && !defined(__clang__) && defined(EXCHANGE_TSAN_ENABLED)
+#pragma GCC diagnostic pop
+#endif
+
+} // namespace detail
+
 inline void fence_release([[maybe_unused]] const void *sync) noexcept {
 #ifdef EXCHANGE_TSAN_ENABLED
 	__tsan_release(const_cast<void *>(sync));
 #endif
-	__atomic_thread_fence(__ATOMIC_RELEASE);
+	detail::hardware_fence(std::memory_order_release);
 }
 
 inline void fence_acquire([[maybe_unused]] const void *sync) noexcept {
-	__atomic_thread_fence(__ATOMIC_ACQUIRE);
+	detail::hardware_fence(std::memory_order_acquire);
 #ifdef EXCHANGE_TSAN_ENABLED
 	__tsan_acquire(const_cast<void *>(sync));
 #endif
@@ -57,14 +75,10 @@ inline void fence_seq_cst([[maybe_unused]] const void *sync) noexcept {
 #ifdef EXCHANGE_TSAN_ENABLED
 	__tsan_release(const_cast<void *>(sync));
 #endif
-	__atomic_thread_fence(__ATOMIC_SEQ_CST);
+	detail::hardware_fence(std::memory_order_seq_cst);
 #ifdef EXCHANGE_TSAN_ENABLED
 	__tsan_acquire(const_cast<void *>(sync));
 #endif
 }
-
-#if defined(__GNUC__) && !defined(__clang__) && defined(EXCHANGE_TSAN_ENABLED)
-#pragma GCC diagnostic pop
-#endif
 
 } // namespace exchange::foundation::concurrency
