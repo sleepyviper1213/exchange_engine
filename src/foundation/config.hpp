@@ -9,6 +9,7 @@
 // so a misspelt one is a -Wundef warning instead of a silent 0.
 
 // NOLINTBEGIN(cppcoreguidelines-macro-usage)
+#include "foundation/preprocessor.hpp"
 #include <version> // IWYU pragma: keep (__cpp_lib_* feature-test macros)
 
 // ---- Probes, safe on compilers that lack them ------------------------------
@@ -247,26 +248,15 @@
 // [[nodiscard]] when no reason is due. An attribute the compiler lacks expands
 // to nothing, as the single-attribute macros above do.
 
-#define EXCHANGE_PP_PARENS ()
-#define EXCHANGE_PP_EXPAND(...)                                                \
-	EXCHANGE_PP_EXPAND4_(EXCHANGE_PP_EXPAND4_(__VA_ARGS__))
-#define EXCHANGE_PP_EXPAND4_(...)                                              \
-	EXCHANGE_PP_EXPAND3_(EXCHANGE_PP_EXPAND3_(__VA_ARGS__))
-#define EXCHANGE_PP_EXPAND3_(...)                                              \
-	EXCHANGE_PP_EXPAND2_(EXCHANGE_PP_EXPAND2_(__VA_ARGS__))
-#define EXCHANGE_PP_EXPAND2_(...)                                              \
-	EXCHANGE_PP_EXPAND1_(EXCHANGE_PP_EXPAND1_(__VA_ARGS__))
-#define EXCHANGE_PP_EXPAND1_(...) __VA_ARGS__
-
-#define EXCHANGE_PP_FOR_EACH(macro, ...)                                       \
-	__VA_OPT__(EXCHANGE_PP_EXPAND(EXCHANGE_PP_FOR_EACH_(macro, __VA_ARGS__)))
-#define EXCHANGE_PP_FOR_EACH_(macro, first, ...)                               \
-	macro(first) __VA_OPT__(                                                   \
-		EXCHANGE_PP_FOR_EACH_AGAIN_ EXCHANGE_PP_PARENS(macro, __VA_ARGS__))
-#define EXCHANGE_PP_FOR_EACH_AGAIN_() EXCHANGE_PP_FOR_EACH_
-
+// cppcheck 2.13 (Ubuntu 24.04) cannot expand the recursive __VA_OPT__ below and
+// stops the analysis with preprocessorErrorDirective; attributes do not change
+// what it checks, so it sees none.
+#ifdef __CPPCHECK__
+#define EXCHANGE_ATTR(...)
+#else
 #define EXCHANGE_ATTR(...)                                                     \
 	EXCHANGE_PP_FOR_EACH(EXCHANGE_ATTR_ITEM_, __VA_ARGS__)
+#endif
 #define EXCHANGE_ATTR_ITEM_(item) EXCHANGE_ATTR_CASE_##item
 #define EXCHANGE_ATTR_CASE_nodiscard(...) [[nodiscard(__VA_ARGS__)]]
 #define EXCHANGE_ATTR_CASE_deprecated(...) [[deprecated(__VA_ARGS__)]]
