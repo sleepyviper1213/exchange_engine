@@ -148,6 +148,7 @@ public:
 		// A pointer from another allocator cannot be handed to ours, so the
 		// value moves rather than the ownership - and other still ends up
 		// valueless, which is the postcondition.
+		// cppcheck-suppress throwInNoexceptFunction
 		p_ = create(alloc_, std::move(*other.p_));
 		other.reset();
 	}
