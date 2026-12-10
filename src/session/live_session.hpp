@@ -596,7 +596,8 @@ public:
 	/// @param observer Told about refusals and trips. Copied into the gate.
 	/// @param watcher Told about trades and outcomes. Copied into the fan-out.
 	explicit live_session(const engine::symbol_spec &spec,
-						  live_session_options options = {}, Clock clock = {},
+						  const live_session_options &options = {},
+						  Clock clock = {},
 						  Observer observer = {}, Watcher watcher = {})
 		: spec_(&spec),
 		  options_(options),
