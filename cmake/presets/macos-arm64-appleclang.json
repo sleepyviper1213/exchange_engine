@@ -15,7 +15,7 @@
                 "appleclang-toolchain"
             ],
             "cacheVariables": {
-                "EXCHANGE_SANITIZER": "Address;Thread"
+                "EXCHANGE_SANITIZER": "AUTO;Address;Thread"
             }
         }
     ],

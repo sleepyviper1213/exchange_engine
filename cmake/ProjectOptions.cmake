@@ -25,7 +25,7 @@ option(EXCHANGE_ENABLE_IPO
 option(EXCHANGE_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 
 option(EXCHANGE_ENABLE_PCH
-    "Precompile the test suite's common headers when unity batching is off"
+    "Precompile common headers for the modules and the test suite when unity batching is off"
     ${PROJECT_IS_TOP_LEVEL})
 option(EXCHANGE_ENABLE_UNITY_BUILD "Compile in unity batches" OFF)
 option(EXCHANGE_ENABLE_COVERAGE "Instrument for coverage reporting" OFF)
@@ -58,12 +58,13 @@ option(EXCHANGE_HARDENING_UBSAN_TRAP
     "Trap on undefined behaviour in Debug instead of continuing (Clang/GCC)" OFF)
 
 set(EXCHANGE_SANITIZER
-    "OFF"
-    CACHE STRING "Which sanitizer configs to register (one or more, ';'-separated): Address | Thread | Undefined | Leak | Memory | HWAddress")
+    "AUTO"
+    CACHE STRING "Which sanitizer configs to register (one or more, ';'-separated): AUTO | OFF | Address | Thread | Undefined | Leak | Memory | HWAddress")
 
 set_property(
     CACHE EXCHANGE_SANITIZER
     PROPERTY STRINGS
+    AUTO
     OFF
     Address
     Thread

@@ -106,6 +106,16 @@ foreach(_cfg IN LISTS EXCHANGE_SANITIZER_CONFIGS)
     endif()
 endforeach()
 
+if(EXCHANGE_SANITIZE_AUTO_ACTIVE)
+    foreach(_cfg Debug RelWithDebInfo)
+        if(_ob_san_cfg_genex STREQUAL "")
+            set(_ob_san_cfg_genex "$<CONFIG:${_cfg}>")
+        else()
+            set(_ob_san_cfg_genex "$<OR:${_ob_san_cfg_genex},$<CONFIG:${_cfg}>>")
+        endif()
+    endforeach()
+endif()
+
 # ---------------------------------------------------------------------------
 # Stdlib detection (compiler ID is not the stdlib)
 # ---------------------------------------------------------------------------
@@ -263,7 +273,7 @@ if(_enable_hardening)
     endif()
 
     # Trapping UBSan, Debug only: the checks land on the hot path.
-    if(EXCHANGE_HARDENING_UBSAN_TRAP AND NOT MSVC)
+    if(EXCHANGE_HARDENING_UBSAN_TRAP AND NOT MSVC AND NOT EXCHANGE_SANITIZE_AUTO_ACTIVE)
         _exchange_cxx_flag_supported("-fsanitize=undefined" _has_ubsan)
         _exchange_cxx_flag_supported("-fsanitize-trap=undefined" _has_ubsan_trap)
         if(_has_ubsan AND _has_ubsan_trap)

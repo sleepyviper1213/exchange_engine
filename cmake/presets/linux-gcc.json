@@ -15,7 +15,7 @@
                 "linux-gcc-toolchain"
             ],
             "cacheVariables": {
-                "EXCHANGE_SANITIZER": "Address;Thread;Undefined;Leak"
+                "EXCHANGE_SANITIZER": "AUTO;Address;Thread;Undefined;Leak"
             }
         },
         {

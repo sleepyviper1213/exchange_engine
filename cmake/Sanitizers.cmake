@@ -22,6 +22,8 @@ function(_exchange_sanitizer_uninstrumented config reason)
     message(STATUS "${reason}; '${config}' builds WITHOUT instrumentation.")
 endfunction()
 
+set(EXCHANGE_SANITIZE_AUTO_ACTIVE FALSE)
+
 if(NOT EXCHANGE_SANITIZER)
     set(EXCHANGE_SANITIZER_CONFIGS
         ""
@@ -100,6 +102,10 @@ function(_exchange_normalize_sanitizer_token token out_var)
         set(${out_var}
             Memory
             PARENT_SCOPE)
+    elseif(_u STREQUAL "AUTO")
+        set(${out_var}
+            Auto
+            PARENT_SCOPE)
     elseif(_u STREQUAL "HWADDRESS" OR _u STREQUAL "HWASAN")
         set(${out_var}
             HWAddress
@@ -119,7 +125,7 @@ foreach(_ob_san_token IN LISTS _ob_san_tokens)
         message(
             FATAL_ERROR
                 "EXCHANGE_SANITIZER='${EXCHANGE_SANITIZER}' has '${_ob_san_token}', "
-                "which is not one of: Address, Thread, Undefined, Leak, Memory, HWAddress.")
+                "which is not one of: AUTO, Address, Thread, Undefined, Leak, Memory, HWAddress.")
     endif()
     list(APPEND _ob_san_families "${_ob_san_family}")
 endforeach()
@@ -150,16 +156,18 @@ if(CMAKE_BUILD_TYPE MATCHES "Sanitizer" AND EXCHANGE_BUILD_BENCHMARKS)
                 "numbers are not representative. Build benches as Release.")
 endif()
 
-list(GET EXCHANGE_SANITIZER_CONFIGS 0 _ob_san_cfg)
-message(STATUS "sanitizers: extra build type: ${_ob_san_cfg}")
-if(NOT CMAKE_CONFIGURATION_TYPES)
-    message(
-        STATUS
-            "sanitizers: single-config — cmake -DCMAKE_BUILD_TYPE=${_ob_san_cfg}"
-    )
-else()
-    message(
-        STATUS
-            "sanitizers: multi-config  — cmake --build --config ${_ob_san_cfg}")
+if(EXCHANGE_SANITIZER_CONFIGS)
+    list(GET EXCHANGE_SANITIZER_CONFIGS 0 _ob_san_cfg)
+    message(STATUS "sanitizers: extra build type: ${_ob_san_cfg}")
+    if(NOT CMAKE_CONFIGURATION_TYPES)
+        message(
+            STATUS
+                "sanitizers: single-config — cmake -DCMAKE_BUILD_TYPE=${_ob_san_cfg}"
+        )
+    else()
+        message(
+            STATUS
+                "sanitizers: multi-config  — cmake --build --config ${_ob_san_cfg}")
+    endif()
+    unset(_ob_san_cfg)
 endif()
-unset(_ob_san_cfg)

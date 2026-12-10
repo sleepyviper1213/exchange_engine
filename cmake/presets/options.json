@@ -69,6 +69,7 @@
                 "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer",
                 "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined",
                 "EXCHANGE_BUILD_SHARED_LIBS": "OFF",
+                "EXCHANGE_SANITIZER": "OFF",
                 "EXCHANGE_BUILD_TESTS": "OFF",
                 "EXCHANGE_BUILD_BENCHMARKS": "OFF",
                 "EXCHANGE_BUILD_FUZZERS": "ON",

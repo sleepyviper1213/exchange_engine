@@ -15,7 +15,7 @@
                 "linux-clang-toolchain"
             ],
             "cacheVariables": {
-                "EXCHANGE_SANITIZER": "Address;Thread;Undefined;Leak;Memory;HWAddress"
+                "EXCHANGE_SANITIZER": "AUTO;Address;Thread;Undefined;Leak;Memory;HWAddress"
             }
         },
         {

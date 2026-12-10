@@ -15,7 +15,7 @@
                 "llvm-toolchain"
             ],
             "cacheVariables": {
-                "EXCHANGE_SANITIZER": "Address;Thread;Undefined"
+                "EXCHANGE_SANITIZER": "AUTO;Address;Thread;Undefined"
             }
         },
         {

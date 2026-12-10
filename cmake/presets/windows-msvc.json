@@ -16,7 +16,7 @@
             ],
             "cacheVariables": {
                 "CMAKE_CONFIGURATION_TYPES": "Debug;Release;RelWithDebInfo;AddressSanitizer",
-                "EXCHANGE_SANITIZER": "Address",
+                "EXCHANGE_SANITIZER": "AUTO;Address",
                 "EXCHANGE_ENABLE_UNITY_BUILD": "OFF"
             }
         }
