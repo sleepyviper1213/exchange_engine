@@ -19,7 +19,7 @@ enum class enum_parse_colour : std::uint8_t { red, green, blue };
 
 enum class enum_parse_phrase : std::uint8_t { red, green, blue, alias };
 
-enum class enum_parse_flag : std::uint32_t {
+enum class enum_parse_flag : std::uint8_t {
 	NONE       = 0U,
 	HALTED     = 1U << 0U,
 	PRICE_BAND = 1U << 3U,
